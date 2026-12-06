@@ -16,8 +16,8 @@ export async function CodeBlock({
   const lines = trimmed.split("\n").length;
 
   return (
-    <div className="mat-panel rounded-[20px] p-2">
-      <div className="flex h-9 items-center justify-between pb-1 pl-2.5 pr-0.5">
+    <div className="mat-panel overflow-hidden rounded-[20px]">
+      <div className="flex h-11 items-center justify-between border-b border-hairline pl-4 pr-2">
         <span className="truncate font-mono text-[12px] text-ink-2">{filename ?? lang}</span>
         <CopySource code={trimmed} />
       </div>

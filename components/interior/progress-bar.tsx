@@ -81,12 +81,12 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={max}
         {...measured}
-        className="mt-2 rounded-[4px] bg-neutral-200/60 p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
+        className="mt-2 rounded-[4px] bg-neutral-900/[0.08] p-[2px] dark:bg-white/[0.12]"
       >
         <div className="relative h-[8px] overflow-hidden rounded-[2px]">
           <motion.span
             aria-hidden
-            className="absolute inset-0 block origin-left rounded-[2px] bg-[linear-gradient(90deg,#0F6FFF,#00B3A1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.18)] dark:bg-[linear-gradient(90deg,#2E8BFF,#14E3C5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.25)]"
+            className="absolute inset-0 block origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
             initial={false}
             animate={{ scaleX: indeterminate ? 0 : fraction }}
             transition={reduced ? INSTANT : FILL}
@@ -95,7 +95,7 @@ export function ProgressBar({
           {indeterminate && !reduced ? (
             <motion.span
               aria-hidden
-              className="absolute inset-y-0 left-0 block w-2/5 rounded-[2px] bg-[linear-gradient(90deg,#0F6FFF,#00B3A1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.18)] dark:bg-[linear-gradient(90deg,#2E8BFF,#14E3C5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.25)]"
+              className="absolute inset-y-0 left-0 block w-2/5 rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
               initial={{ x: "-100%", opacity: 0 }}
               animate={{ x: "250%", opacity: 1 }}
               exit={{ opacity: 0 }}

@@ -150,7 +150,7 @@ export function HeatCells({
         onKeyDown={grid.onKeyDown}
         onBlur={grid.onBlur}
         onPointerLeave={grid.onPointerLeave}
-        className="grid grid-flow-col gap-[3px] rounded-[10px] bg-neutral-100 p-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]"
+        className="grid grid-flow-col gap-[3px] rounded-[10px] p-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]"
         style={{
           gridTemplateRows: `repeat(${ROWS}, 11px)`,
           gridTemplateColumns: `repeat(${columns}, 11px)`,

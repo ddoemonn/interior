@@ -206,7 +206,7 @@ export function useNumberStepper({
 }
 
 const KEY =
-  "grid size-7 place-items-center rounded-[7px] border border-black/[0.13] bg-white bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] text-neutral-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] outline-none transition-[color,opacity,transform] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:border-[#050505] dark:bg-[#2E2E2D] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] dark:text-neutral-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]";
+  "grid size-7 place-items-center rounded-[7px] border border-black/[0.13] bg-white text-neutral-700 outline-none transition-[color,opacity,transform] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]";
 
 export type NumberStepperProps = UseNumberStepperOptions & {
   label: string;
@@ -238,7 +238,7 @@ export function NumberStepper({
 
   return (
     <div
-      className={`relative inline-flex select-none items-center gap-1 rounded-[11px] bg-neutral-100 p-[4px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)] ${
+      className={`relative inline-flex select-none items-center gap-1 rounded-[11px] p-[4px] ${
         disabled ? "opacity-50" : ""
       } ${className}`}
       style={{ touchAction: "manipulation" }}
@@ -249,7 +249,7 @@ export function NumberStepper({
           className="pointer-events-none absolute inset-x-[38px] bottom-[5px] h-[2px] overflow-hidden rounded-full bg-neutral-900/[0.08] dark:bg-white/[0.1]"
         >
           <span
-            className="block h-full origin-left rounded-full bg-[linear-gradient(90deg,#0F6FFF,#7A3DFF)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] dark:bg-[linear-gradient(90deg,#2E8BFF,#9B6BFF)]"
+            className="block h-full origin-left rounded-full bg-[#0F6FFF] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] dark:bg-[#0F6FFF]"
             style={{ transform: `scaleX(${Math.round(((value - min) / (max - min)) * 1000) / 1000})` }}
           />
         </span>

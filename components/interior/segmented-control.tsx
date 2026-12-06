@@ -118,7 +118,7 @@ export function SegmentedControl({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`relative inline-block select-none rounded-[9px] border border-transparent bg-neutral-100/70 p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:border-transparent dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+      className={`relative inline-block select-none rounded-[9px] border border-transparent p-[3px] ${className}`}
     >
       <div
         className="relative grid"
@@ -128,10 +128,10 @@ export function SegmentedControl({
           <span
             key={option.value}
             aria-hidden
-            className={`${SEG} pointer-events-none ${
+            className={`${SEG} pointer-events-none transition-colors duration-150 ${
               option.disabled
                 ? "text-neutral-300 dark:text-neutral-600"
-                : hovered === i && i !== index
+                : hovered === i || i === index
                   ? "text-neutral-900 dark:text-neutral-100"
                   : "text-neutral-500 dark:text-neutral-400"
             }`}
@@ -142,7 +142,7 @@ export function SegmentedControl({
 
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[6px] bg-neutral-800 shadow-[0_0_0_1px_#0c0c0c,inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.22)] dark:bg-neutral-100 dark:shadow-[0_0_0_1px_#000,inset_0_1px_0_#fff,inset_0_-1px_0_rgba(0,0,0,0.22)] bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,#fff,rgba(214,214,210,0.9))]"
+          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[6px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
           style={{ width: `${100 / count}%`, x: thumbX }}
           initial={false}
         >
@@ -158,7 +158,7 @@ export function SegmentedControl({
               {options.map((option) => (
                 <span
                   key={option.value}
-                  className={`${SEG} text-neutral-50 dark:text-neutral-900`}
+                  className={`${SEG} text-neutral-900 dark:text-neutral-100`}
                 >
                   {option.label}
                 </span>

@@ -5,8 +5,6 @@ import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 
 const STEP = 16;
 const COUNT = { stiffness: 150, damping: 24, mass: 1 } as const;
-const HATCH =
-  "repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 4px)";
 
 const plain = (value: number) => value.toLocaleString("en-US");
 
@@ -43,15 +41,15 @@ export function useSegmentMeter({
 }
 
 const FILL: Record<MeterTone, string> = {
-  good: "bg-[#06B457] dark:bg-[#2FE582]",
+  good: "bg-[#06B457]",
   warn: "bg-[#F29D00] dark:bg-[#FFC21F]",
-  over: "bg-[#F2303F] dark:bg-[#FF4658]",
+  over: "bg-[#F0141E] dark:bg-[#FF2D2D]",
 };
 
 const INK: Record<MeterTone, string> = {
   good: "text-[#058A43] dark:text-[#2FE582]",
   warn: "text-[#B87400] dark:text-[#FFC21F]",
-  over: "text-[#D11F2E] dark:text-[#FF4658]",
+  over: "text-[#D11F2E] dark:text-[#FF2D2D]",
 };
 
 function Figure({
@@ -141,7 +139,7 @@ export function SegmentMeter({
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={`${format(value)} of ${format(max)}${unit ? ` ${unit}` : ""}, ${Math.round(ratio * 100)} percent`}
-        className="grid h-7 gap-[3px] rounded-[9px] bg-neutral-100 p-[5px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#1C1C1B] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.7),inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_0_rgba(255,255,255,0.04)]"
+        className="grid h-[18px] gap-[3px]"
         style={{ gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` }}
       >
         {tones.map((segmentTone, i) => {
@@ -152,11 +150,10 @@ export function SegmentMeter({
             <span
               key={i}
               aria-hidden
-              className="relative overflow-hidden rounded-[2px] text-neutral-300 dark:text-white/[0.14]"
+              className="relative overflow-hidden rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.1]"
             >
-              <span className="absolute inset-0" style={{ backgroundImage: HATCH }} />
               <span
-                className={`absolute inset-0 origin-bottom rounded-[2px] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${FILL[segmentTone]}`}
+                className={`absolute inset-0 origin-bottom rounded-[2px] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${FILL[segmentTone]}`}
                 style={{
                   transform: on ? "scaleY(1)" : "scaleY(0.2)",
                   opacity: on ? 1 : 0,

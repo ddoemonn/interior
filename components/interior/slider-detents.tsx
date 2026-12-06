@@ -353,7 +353,7 @@ export function SliderDetents({
               className="absolute inset-y-0 left-0 right-0"
               style={{ x: offset }}
             >
-              <div className="absolute inset-y-0 right-full w-[2000px] bg-[linear-gradient(180deg,#4D97FF,#0F6FFF)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:bg-[linear-gradient(180deg,#63A9FF,#2E8BFF)]" />
+              <div className="absolute inset-y-0 right-full w-[2000px] bg-[#0F6FFF] dark:bg-[#0F6FFF]" />
             </motion.div>
           </div>
         </div>
@@ -368,7 +368,7 @@ export function SliderDetents({
               aria-hidden
               className={`absolute top-[26px] block h-[5px] w-[2px] -translate-x-1/2 rounded-full transition-colors duration-200 ${
                 d.value <= value
-                  ? "bg-[#0F6FFF] dark:bg-[#2E8BFF]"
+                  ? "bg-[#0F6FFF] dark:bg-[#0F6FFF]"
                   : "bg-neutral-800/30 dark:bg-neutral-100/30"
               }`}
               style={{
@@ -386,7 +386,7 @@ export function SliderDetents({
             style={{ x: offset }}
           >
             <motion.div
-              className="absolute top-[4px] h-[20px] w-[18px] rounded-[6px] border border-black/[0.18] bg-white bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.06))] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.18)] dark:border-black dark:bg-neutral-100 dark:bg-[linear-gradient(180deg,#fff,rgba(214,214,210,0.9))] dark:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(0,0,0,0.5)]"
+              className="absolute top-[4px] h-[20px] w-[18px] rounded-[6px] border border-black/[0.18] bg-white dark:border-black dark:bg-neutral-100 dark:bg-[#EDEDED] dark:shadow-none"
               style={{ marginLeft: -THUMB / 2 }}
               initial={false}
               animate={{ scale: dragging ? 1.08 : 1 }}

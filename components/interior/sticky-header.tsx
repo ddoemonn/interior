@@ -91,7 +91,7 @@ export function StickyHeader({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[14px] border border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-8px_rgba(0,0,0,0.45)] dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+      className={`relative overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <div
         ref={ref}
@@ -108,7 +108,7 @@ export function StickyHeader({
 
         <div
           aria-hidden
-          className="pointer-events-none sticky bottom-0 -mt-6 h-6 bg-gradient-to-t from-white to-transparent dark:from-[#141413]"
+          className="pointer-events-none sticky bottom-0 -mt-6 h-6 bg-gradient-to-t from-white to-transparent dark:from-[#0A0A0A]"
         />
       </div>
       <header
@@ -119,7 +119,7 @@ export function StickyHeader({
         <motion.div
           aria-hidden
           style={{ height: tall, scaleY: plate }}
-          className="absolute inset-x-0 top-0 origin-top bg-white dark:bg-[#141413]"
+          className="absolute inset-x-0 top-0 origin-top bg-white dark:bg-[#0A0A0A]"
         />
         <motion.div
           aria-hidden
@@ -129,7 +129,7 @@ export function StickyHeader({
         <motion.div
           aria-hidden
           style={{ y: edge, opacity: lifted }}
-          className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#141413]"
+          className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#0A0A0A]"
         />
         <motion.div
           aria-hidden

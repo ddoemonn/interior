@@ -7,7 +7,7 @@ import { reactions } from "@/lib/testimonials";
 const lanes = [reactions.slice(0, 5), reactions.slice(5, 10), reactions.slice(10)];
 
 /* every chip is an enamel tile in one of the eight tones; which one is fixed by the quote, so it reads as random but renders the same on the server */
-const TONES = ["#0f6fff", "#7a3dff", "#00b3a1", "#f02d92", "#ff5a12", "#f29d00", "#f2303f", "#06b457"];
+const TONES = ["#0f6fff", "#7a3dff", "#00b3a1", "#f02d92", "#ff5a12", "#f29d00", "#f0141e", "#06b457"];
 
 /* where the light falls on each chip: an angle for the rim and the matching corner for the spill */
 const LIGHTS = [

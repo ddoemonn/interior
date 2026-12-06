@@ -57,12 +57,12 @@ export function useStatusTag<K extends string>({
 
 const TINT: Record<TagTone, string> = {
   neutral: "bg-neutral-900/[0.07] text-neutral-700 dark:bg-white/[0.1] dark:text-neutral-200",
-  blue: "bg-[#0F6FFF]/[0.11] text-[#0B5CD6] dark:bg-[#2E8BFF]/[0.18] dark:text-[#7DB8FF]",
+  blue: "bg-[#0F6FFF]/[0.11] text-[#0B5CD6] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF]",
   violet: "bg-[#7A3DFF]/[0.11] text-[#5F25DB] dark:bg-[#9B6BFF]/[0.18] dark:text-[#BFA2FF]",
   teal: "bg-[#00B3A1]/[0.13] text-[#008577] dark:bg-[#14E3C5]/[0.16] dark:text-[#14E3C5]",
   amber: "bg-[#F29D00]/[0.15] text-[#A66A00] dark:bg-[#FFC21F]/[0.16] dark:text-[#FFC21F]",
   green: "bg-[#06B457]/[0.13] text-[#058A43] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582]",
-  red: "bg-[#F2303F]/[0.12] text-[#D11F2E] dark:bg-[#FF4658]/[0.16] dark:text-[#FF4658]",
+  red: "bg-[#F0141E]/[0.12] text-[#D11F2E] dark:bg-[#FF2D2D]/[0.16] dark:text-[#FF2D2D]",
 };
 
 export type StatusTagProps<K extends string> = UseStatusTagOptions<K> & {

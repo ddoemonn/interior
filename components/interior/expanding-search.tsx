@@ -325,8 +325,8 @@ export function ExpandingSearch({
           align === "right" ? "right-0" : "left-0"
         } overflow-hidden rounded-[10px] border transition-[background-color,border-color,box-shadow] duration-150 ${
           focused
-            ? "border-[#0F6FFF] bg-white shadow-[0_0_0_3px_rgba(15,111,255,0.14)] dark:border-[#2E8BFF] dark:bg-[#1C1C1B] dark:shadow-[0_0_0_3px_rgba(46,139,255,0.22)]"
-            : "border-black/[0.12] bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.07)] dark:border-white/[0.1] dark:bg-[#1C1C1B] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]"
+            ? "border-[#0F6FFF] bg-white dark:border-[#2E8BFF] dark:bg-[#0A0A0A] dark:shadow-none"
+            : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
         }`}
       >
         <motion.input

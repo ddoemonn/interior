@@ -188,7 +188,7 @@ export function StreamingText({
       className="relative inline-block h-[1.1em] w-0 align-[-0.22em]"
     >
       <motion.span
-        className="absolute inset-y-0 left-px block w-[2px] bg-[#0F6FFF] dark:bg-[#2E8BFF]"
+        className="absolute inset-y-0 left-px block w-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
         initial={false}
         animate={blink ? { opacity: [1, 1, 0, 0] } : { opacity: done ? 0 : 1 }}
         transition={
@@ -242,7 +242,7 @@ export function StreamingText({
                 ? `Replay ${label}`
                 : "Skip to the end"
             }
-            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.09] px-2.5 text-[11.5px] font-medium text-neutral-500 transition-colors duration-150 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-white/[0.08] dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus-visible:ring-neutral-500"
+            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.13] px-2.5 text-[11.5px] font-medium text-neutral-500 transition-colors duration-150 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-white/[0.14] dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus-visible:ring-neutral-500"
           >
             <motion.span
               aria-hidden

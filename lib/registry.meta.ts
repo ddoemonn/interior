@@ -99,7 +99,7 @@ const handAuthored: Record<string, ComponentMeta> = {
       "The thumb can be dragged. On release it goes to the nearer side, unless it was flicked, in which case the direction of the flick wins.",
       "The spring that settles the thumb starts with the velocity the finger left it with, so a throw keeps moving and a careful drag eases in.",
       "Past either end the thumb rubber-bands and stretches slightly instead of stopping dead.",
-      "The green fill follows the thumb's position, so a half-dragged switch looks half on.",
+      "The fill follows the thumb's position, so a half-dragged switch looks half on.",
       "A drag that ends where it started does not also fire the click, and the left and right arrow keys set the state directly.",
     ],
   },

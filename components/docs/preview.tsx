@@ -15,8 +15,8 @@ export function Preview({
   const [take, setTake] = useState(0);
 
   return (
-    <div className="mat-panel rounded-[20px] p-2">
-      <div className="flex h-11 items-center gap-2 px-2.5 pb-1">
+    <div className="mat-panel overflow-hidden rounded-[20px]">
+      <div className="flex h-12 items-center gap-2 border-b border-hairline px-4">
         <span className="text-[13.5px] font-medium text-ink">Preview</span>
         <span className="truncate text-[12.5px] text-ink-3">{label}</span>
         <span className="flex-1" />
@@ -39,8 +39,8 @@ export function Preview({
         data-stage
         className={
           bleed
-            ? "stage-room relative mt-2 h-[340px] overflow-hidden rounded-[14px]"
-            : "stage-room relative mt-2 grid min-h-[264px] place-items-center rounded-[14px] px-6 py-14"
+            ? "stage-room relative h-[340px] overflow-hidden"
+            : "stage-room relative grid min-h-[264px] place-items-center px-6 py-14"
         }
       >
         {bleed ? null : <span aria-hidden className="stage-floor" />}

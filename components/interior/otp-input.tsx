@@ -361,7 +361,7 @@ export function OtpInput({
 
   const message = error ? errorMessage : success ? successMessage : hint;
   const messageTone = error
-    ? "text-[#F2303F] dark:text-[#FF4658]"
+    ? "text-[#F0141E] dark:text-[#FF2D2D]"
     : success
       ? "text-[#06B457] dark:text-[#2FE582]"
       : "text-neutral-500 dark:text-neutral-400";
@@ -394,14 +394,14 @@ export function OtpInput({
                 aria-describedby={hasStatus ? statusId : undefined}
                 className={`h-12 w-10 rounded-[10px] border text-center text-[15px] text-transparent caret-transparent outline-none transition-[background-color,border-color,box-shadow] duration-150 selection:bg-transparent focus-visible:outline-none disabled:opacity-50 ${
                   error
-                    ? "border-[#F2303F] bg-white shadow-[0_0_0_3px_rgba(242,48,63,0.12)] dark:border-[#FF4658] dark:bg-[#1C1C1B] dark:shadow-[0_0_0_3px_rgba(255,70,88,0.18)]"
+                    ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
                     : success
-                      ? "border-[#06B457] bg-white dark:border-[#2FE582] dark:bg-[#1C1C1B]"
+                      ? "border-[#06B457] bg-white dark:border-[#2FE582] dark:bg-[#0A0A0A]"
                       : active
-                        ? "border-[#0F6FFF] bg-white shadow-[0_0_0_3px_rgba(15,111,255,0.14)] dark:border-[#2E8BFF] dark:bg-[#1C1C1B] dark:shadow-[0_0_0_3px_rgba(46,139,255,0.22)]"
+                        ? "border-[#0F6FFF] bg-white dark:border-[#2E8BFF] dark:bg-[#0A0A0A] dark:shadow-none"
                         : char
-                          ? "border-black/[0.2] bg-white dark:border-white/[0.14] dark:bg-[#1C1C1B]"
-                          : "border-black/[0.12] bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.07)] dark:border-white/[0.1] dark:bg-[#1C1C1B] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]"
+                          ? "border-black/[0.2] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A]"
+                          : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
                 }`}
               />
 

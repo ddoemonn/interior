@@ -291,7 +291,7 @@ export function LiveActivity({
               if (phase === "running") setHovered(false);
               else onDismiss?.();
             }}
-            className="pointer-events-auto relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.07),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-[#050505] dark:bg-[#2E2E2D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_2px_12px_rgba(0,0,0,0.55)] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))]"
+            className="pointer-events-auto relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.07),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.55)] "
           >
             <motion.div
               ref={compactRef}
@@ -334,7 +334,7 @@ export function LiveActivity({
                     type="button"
                     tabIndex={expanded ? 0 : -1}
                     onClick={activity.action.onClick}
-                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-black/[0.13] bg-white px-2 text-[11px] font-medium text-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] active:translate-y-px dark:border-[#050505] dark:bg-[#323231] dark:text-neutral-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] dark:hover:bg-[#323232] dark:focus-visible:border-[#2E8BFF] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))]"
+                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-black/[0.13] bg-white px-2 text-[11px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] active:translate-y-px dark:border-white/[0.14] dark:bg-[#1A1A1A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] "
                   >
                     {activity.action.label}
                   </button>
@@ -367,11 +367,11 @@ export function LiveActivity({
 
               {percent !== null && phase !== "error" ? (
                 <div className="mt-2.5 flex items-center gap-2 pl-[26px]">
-                  <div className="min-w-0 flex-1 rounded-[4px] bg-neutral-200/60 p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]">
+                  <div className="min-w-0 flex-1 rounded-[4px] bg-neutral-900/[0.08] p-[2px] dark:bg-white/[0.12]">
                     <div className="relative h-[4px] overflow-hidden rounded-[2px]">
                       <motion.span
                         aria-hidden
-                        className="absolute inset-0 block origin-left rounded-[2px] bg-[linear-gradient(90deg,#0F6FFF,#00B3A1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.18)] dark:bg-[linear-gradient(90deg,#2E8BFF,#14E3C5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.25)]"
+                        className="absolute inset-0 block origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
                         initial={false}
                         animate={{ scaleX: (percent ?? 0) / 100 }}
                         transition={reduced ? INSTANT : FILL}
@@ -450,7 +450,7 @@ function PhaseGlyph({ phase, reduced }: { phase: ActivityPhase; reduced: boolean
         </svg>
       </motion.span>
       <motion.span
-        className="col-start-1 row-start-1 flex text-[#F2303F] dark:text-[#FF4658]"
+        className="col-start-1 row-start-1 flex text-[#F0141E] dark:text-[#FF2D2D]"
         initial={false}
         animate={{
           opacity: phase === "error" ? 1 : 0,

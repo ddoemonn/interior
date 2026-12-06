@@ -193,7 +193,7 @@ export function ShowMore({
           initial={false}
           animate={{ opacity: veiled ? 1 : 0 }}
           transition={reduced ? INSTANT : SMALL}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-white to-white/0 dark:from-[#141413] dark:to-[#141413]/0"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-white to-white/0 dark:from-[#0A0A0A] dark:to-[#0A0A0A]/0"
         />
       </div>
       <div className="mt-2 flex h-8 items-center">
@@ -203,7 +203,7 @@ export function ShowMore({
           onClick={press}
           aria-expanded={open}
           aria-controls={regionId}
-          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_20px_-14px_rgba(15,111,255,0.6)] dark:border-[#050505] dark:bg-[#2A2A29] dark:text-neutral-100 dark:hover:border-black dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-[0_10px_20px_-14px_rgba(46,139,255,0.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] ${
+          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${
             expandable ? "" : "pointer-events-none invisible"
           }`}
         >

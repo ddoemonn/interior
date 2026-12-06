@@ -301,10 +301,10 @@ export function Dropdown({
     <div ref={rootRef} className={`relative inline-block text-left ${className}`}>
       <button
         {...triggerProps}
-        className={`flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[box-shadow,border-color] duration-150 disabled:opacity-50 dark:border-[#050505] dark:bg-[#2A2A29] dark:text-neutral-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] ${
+        className={`flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[box-shadow,border-color] duration-150 disabled:opacity-50 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ${
           open
-            ? "shadow-[inset_0_1px_2px_rgba(0,0,0,0.09)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
-            : "shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-8px_rgba(0,0,0,0.45)] hover:border-neutral-300 hover:shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_18px_-12px_rgba(0,0,0,0.5)] focus-visible:border-neutral-400 focus-visible:shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_22px_-12px_rgba(0,0,0,0.55)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.45)] dark:hover:border-black dark:hover:shadow-[0_2px_10px_rgba(0,0,0,0.55)] dark:focus-visible:border-white/30 dark:focus-visible:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
+            ? " dark:shadow-none"
+            : " hover:border-neutral-300 hover:shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_18px_-12px_rgba(0,0,0,0.5)] focus-visible:border-neutral-400 focus-visible:shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_22px_-12px_rgba(0,0,0,0.55)] dark:shadow-none dark:hover:border-white/[0.26] dark:hover:shadow-[0_2px_10px_rgba(0,0,0,0.55)] dark:focus-visible:border-white/30 dark:focus-visible:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
         }`}
       >
         <span className="sr-only">
@@ -346,7 +346,7 @@ export function Dropdown({
                 : { ...OPEN, opacity: { duration: 0.12, ease: EASE } }
             }
             style={{ transformOrigin: "top left" }}
-            className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-[224px] whitespace-nowrap rounded-[11px] border border-black/[0.13] bg-white p-[5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_2px_12px_rgba(0,0,0,0.6)]"
+            className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-[224px] whitespace-nowrap rounded-[11px] border border-black/[0.13] bg-white p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
           >
             <ul
               {...listProps}

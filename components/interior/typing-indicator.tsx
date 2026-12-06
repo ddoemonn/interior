@@ -210,7 +210,7 @@ function Dot({
 
   return (
     <motion.span
-      className="block rounded-full bg-[#0F6FFF] dark:bg-[#2E8BFF]"
+      className="block rounded-full bg-[#0F6FFF] dark:bg-[#0F6FFF]"
       style={{ width: size, height: size, scale, opacity }}
     />
   );
@@ -307,7 +307,7 @@ export function TypingIndicator({
                 reduced ? (
                   <span
                     key={i}
-                    className="block rounded-full bg-[#0F6FFF] opacity-90 dark:bg-[#2E8BFF]"
+                    className="block rounded-full bg-[#0F6FFF] opacity-90 dark:bg-[#0F6FFF]"
                     style={{ width: dot, height: dot }}
                   />
                 ) : (

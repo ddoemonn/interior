@@ -14,7 +14,7 @@ export function TooltipGroupDemo() {
   return (
     <div className="grid w-full place-items-center">
       <div className="flex items-center">
-        <TooltipGroup className="flex items-center gap-1">
+        <TooltipGroup className="flex items-center gap-1.5">
           {TOOLS.map((tool) => (
             <Tooltip
               key={tool.id}
@@ -30,7 +30,7 @@ export function TooltipGroupDemo() {
             >
               <button
                 type="button"
-                className="mat-cap press flex h-9 w-10 items-center justify-center rounded-[7px] tabular-nums text-[12.5px] text-ink-2 hover:text-ink"
+                className="mat-cap press flex size-8 items-center justify-center rounded-[8px] tabular-nums text-[12.5px] text-ink-2 hover:text-ink"
               >
                 {tool.glyph}
               </button>

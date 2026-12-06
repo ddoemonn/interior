@@ -208,8 +208,8 @@ export function ShortcutKeys({
               <span
                 className={`absolute inset-x-0 bottom-0 rounded-[8px] border transition-colors duration-150 ${
                   matched
-                    ? "border-[#0A4FBF] bg-[#0A4FBF] dark:border-[#0B3D8F] dark:bg-[#17509E]"
-                    : "border-black/[0.16] bg-neutral-300 dark:border-[#050505] dark:bg-[#151514]"
+                    ? "border-transparent bg-transparent"
+                    : "border-transparent bg-transparent"
                 }`}
                 style={{ top: DEPTH, transitionDelay: matched ? `${i * 55}ms` : "0ms" }}
               />
@@ -220,8 +220,8 @@ export function ShortcutKeys({
                 style={{ transitionDelay: matched ? `${i * 55}ms` : "0ms" }}
                 className={`relative grid h-8 min-w-8 place-items-center rounded-[8px] border px-2 text-[13px] font-medium transition-colors duration-150 ${
                   matched
-                    ? "border-[#0A4FBF] bg-[#0F6FFF] bg-[linear-gradient(180deg,rgba(255,255,255,0.3),rgba(255,255,255,0)_58%,rgba(0,0,0,0.12))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:border-[#0B3D8F] dark:bg-[#2E8BFF]"
-                    : "border-black/[0.13] bg-white bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] text-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:border-[#050505] dark:bg-[#2E2E2D] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] dark:text-neutral-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.11),inset_0_-1px_0_rgba(0,0,0,0.35)]"
+                    ? "border-transparent bg-[#0F6FFF] text-white"
+                    : "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
                 }`}
               >
                 {icon ? (

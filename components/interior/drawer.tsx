@@ -338,14 +338,14 @@ export function Drawer({
         aria-labelledby={titleId}
         aria-describedby={hintId}
         style={{ x: drawer.x, width, maxWidth: "calc(100% - 40px)", touchAction: "pan-y" }}
-        className={`absolute inset-y-0 flex flex-col border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${edge} ${
+        className={`absolute inset-y-0 flex flex-col border-black/[0.13] bg-white shadow-[0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${edge} ${
           drawer.dragging ? "select-none" : ""
         } ${className}`}
         {...drawer.panelProps}
       >
         <header
           onPointerDown={drawer.gripProps.onPointerDown}
-          className={`flex select-none items-start gap-3 border-b border-black/[0.09] px-4 py-3 dark:border-white/[0.08] ${
+          className={`flex select-none items-start gap-3 border-b border-black/[0.13] px-4 py-3 dark:border-white/[0.14] ${
             drawer.dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
@@ -377,7 +377,7 @@ export function Drawer({
         </div>
 
         {footer ? (
-          <div className="border-t border-black/[0.09] px-4 py-3 dark:border-white/[0.08]">
+          <div className="border-t border-black/[0.13] px-4 py-3 dark:border-white/[0.14]">
             {footer}
           </div>
         ) : null}

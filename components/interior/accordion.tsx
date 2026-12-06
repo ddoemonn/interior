@@ -264,7 +264,7 @@ export function Accordion({
 
   return (
     <div
-      className={`divide-y divide-neutral-200 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-8px_rgba(0,0,0,0.45)] dark:divide-white/10 dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+      className={`divide-y divide-neutral-200 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white dark:divide-white/10 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       {items.map((item) => (
         <AccordionRow
@@ -366,7 +366,7 @@ function AccordionRow({
         <div
           {...panel}
           ref={ref}
-          className="border-t border-transparent bg-neutral-50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:border-transparent dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
+          className="border-t border-black/[0.08] dark:border-white/[0.11]"
           style={{
             maxHeight: maxPanelHeight,
             overflowY: "auto",

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
 const INDICATOR = { type: "spring", stiffness: 620, damping: 42, mass: 0.35 } as const;
 
@@ -10,6 +10,59 @@ const useIsoLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const PANEL = { type: "spring", stiffness: 460, damping: 38, mass: 0.8 } as const;
+const LEAVE = { duration: 0.12, ease: "easeOut" } as const;
+const ARRIVE = { duration: 0.2, ease: "easeOut", delay: 0.04 } as const;
+
+type PanelAttrs = {
+  id: string;
+  role: "tabpanel";
+  "aria-labelledby": string;
+  tabIndex: number;
+};
+
+function TabPanel({
+  attrs,
+  reduced,
+  onHeight,
+  children,
+}: {
+  attrs: PanelAttrs;
+  reduced: boolean | null;
+  onHeight: (height: number) => void;
+  children: ReactNode;
+}) {
+  const present = useIsPresent();
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useIsoLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || !present) return;
+    const read = () => onHeight(node.offsetHeight);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [present, onHeight]);
+
+  return (
+    <motion.div
+      ref={ref}
+      {...(present ? attrs : { "aria-hidden": true })}
+      variants={{
+        enter: { opacity: reduced ? 1 : 0 },
+        rest: { opacity: 1, transition: reduced ? { duration: 0 } : ARRIVE },
+        leave: { opacity: 0, transition: reduced ? { duration: 0 } : LEAVE },
+      }}
+      initial="enter"
+      animate="rest"
+      exit="leave"
+      style={{ pointerEvents: present ? undefined : "none" }}
+      className="col-start-1 row-start-1 self-start rounded-[11px] outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export type TabItem = {
   value: string;
@@ -158,6 +211,10 @@ export function useTabs({
   };
 }
 
+function selectedIndexOf(items: TabItem[], value: string) {
+  return items.findIndex((item) => item.value === value);
+}
+
 export type UseTabsReturn = ReturnType<typeof useTabs>;
 
 export type TabsProps = {
@@ -189,6 +246,11 @@ export function Tabs({
   const rowRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [plateau, setPlateau] = useState({ x: 0, width: 0, ready: false });
+  const moved = useRef(false);
+  const first = useRef(selectedIndexOf(items, tabs.value));
+  if (first.current !== selectedIndexOf(items, tabs.value)) moved.current = true;
+
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
 
   const selectedIndex = items.findIndex((item) => item.value === tabs.value);
 
@@ -216,37 +278,25 @@ export function Tabs({
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-[12px] border border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-8px_rgba(0,0,0,0.45)] dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+      className={`w-full overflow-hidden rounded-[12px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <div
         {...tabs.tabListProps}
         ref={rowRef}
         aria-label={label}
-        className="relative flex w-full gap-1 border-b border-black/[0.1] bg-neutral-100 px-1 pt-1 dark:border-black/70 dark:bg-[#1B1B1A]"
+        className="relative flex w-full gap-1 border-b border-black/[0.1] px-1 pt-1 dark:border-white/[0.11]"
       >
         <motion.span
-          layout
           aria-hidden
-          style={{
-            borderTopLeftRadius: 8,
-            borderTopRightRadius: 8,
-            borderBottomLeftRadius: 0,
-            borderBottomRightRadius: 0,
-            left: plateau.x,
-            width: plateau.width,
-            opacity: plateau.ready ? 1 : 0,
-          }}
-          className="absolute bottom-[-1px] top-1 bg-white dark:bg-[#141413]"
-          transition={reduced ? { duration: 0 } : INDICATOR}
-        >
-          <motion.span
-            layout
-            aria-hidden
-            style={{ borderTopLeftRadius: 8, borderTopRightRadius: 8 }}
-            transition={reduced ? { duration: 0 } : INDICATOR}
-            className="absolute inset-0 border border-b-0 border-black/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-black/70 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
-          />
-        </motion.span>
+          initial={false}
+          animate={{ x: plateau.x, width: plateau.width, opacity: plateau.ready ? 1 : 0 }}
+          transition={
+            reduced || !moved.current
+              ? { duration: 0 }
+              : { x: INDICATOR, width: INDICATOR, opacity: { duration: 0 } }
+          }
+          className="absolute bottom-0 left-0 top-1 rounded-t-[8px] bg-neutral-900/[0.06] dark:bg-white/[0.1]"
+        />
 
         {items.map((item, index) => {
           const selected = item.value === tabs.value;
@@ -262,7 +312,7 @@ export function Tabs({
                   ? "cursor-default text-neutral-400 dark:text-neutral-500"
                   : selected
                     ? "text-neutral-900 dark:text-neutral-100"
-                    : "text-neutral-500 hover:bg-neutral-200/50 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-white/[0.05] dark:hover:text-neutral-200"
+                    : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
               }`}
             >
               <span className="relative grid place-items-center leading-[1.4]">
@@ -282,15 +332,21 @@ export function Tabs({
 
       {renderPanel ? (
         <motion.div
-          key={tabs.value}
-          custom={tabs.direction}
-          {...tabs.getPanelProps(tabs.value)}
-          initial={reduced ? false : { opacity: 0, x: tabs.direction * 12 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={false}
+          animate={panelHeight === null ? undefined : { height: panelHeight }}
           transition={reduced ? { duration: 0 } : PANEL}
-          className={`rounded-[11px] text-[13.5px] leading-relaxed text-neutral-900 outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-100 dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${panelClassName}`}
+          className={`grid overflow-hidden text-[13.5px] leading-relaxed text-neutral-900 dark:text-neutral-100 ${panelClassName}`}
         >
-          {renderPanel(tabs.value)}
+          <AnimatePresence initial={false}>
+            <TabPanel
+              key={tabs.value}
+              attrs={tabs.getPanelProps(tabs.value)}
+              reduced={reduced}
+              onHeight={setPanelHeight}
+            >
+              {renderPanel(tabs.value)}
+            </TabPanel>
+          </AnimatePresence>
         </motion.div>
       ) : null}
     </div>

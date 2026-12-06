@@ -132,7 +132,7 @@ export function TaskSteps({
               : row.status === "active"
                 ? "font-medium text-neutral-900 dark:text-neutral-100"
                 : row.status === "error"
-                  ? "font-medium text-[#F2303F] dark:text-[#FF4658]"
+                  ? "font-medium text-[#F0141E] dark:text-[#FF2D2D]"
                   : "text-neutral-400 dark:text-neutral-500";
 
           return (
@@ -157,7 +157,7 @@ export function TaskSteps({
                   ) : row.status === "error" ? (
                     <motion.span
                       key="error"
-                      className="col-start-1 row-start-1 grid size-4 place-items-center rounded-[5px] bg-[#F2303F]/[0.12] text-[#F2303F] dark:bg-[#FF4658]/[0.14] dark:text-[#FF4658]"
+                      className="col-start-1 row-start-1 grid size-4 place-items-center rounded-[5px] bg-[#F0141E]/[0.12] text-[#F0141E] dark:bg-[#FF2D2D]/[0.14] dark:text-[#FF2D2D]"
                       initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, transition: STILL }}

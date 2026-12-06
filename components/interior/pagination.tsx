@@ -206,7 +206,7 @@ export function Pagination({
             animate={{ x: thumbIndex * (slot + GAP) }}
             transition={reduced ? STILL : CELL}
             style={{ width: slot }}
-            className="absolute inset-y-0 left-0 rounded-[9px] bg-neutral-800 dark:bg-neutral-100 shadow-[0_0_0_1px_#0c0c0c,inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.22)] dark:shadow-[0_0_0_1px_#000,inset_0_1px_0_#fff,inset_0_-1px_0_rgba(0,0,0,0.22)] bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,#fff,rgba(214,214,210,0.9))]"
+            className="absolute inset-y-0 left-0 rounded-[9px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
           />
           <ol className="relative flex" style={{ gap: GAP }}>
             {items.map((item) => {
@@ -233,8 +233,8 @@ export function Pagination({
                     onClick={() => pagination.goTo(item)}
                     className={`flex h-8 w-full items-center justify-center rounded-[9px] text-[12.5px] tabular-nums outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
                       selected
-                        ? "font-medium text-white dark:text-neutral-900"
-                        : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-neutral-200"
+                        ? "font-medium text-neutral-900 dark:text-neutral-100"
+                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                     }`}
                   >
                     <motion.span

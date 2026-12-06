@@ -136,8 +136,8 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
       aria-pressed={revealed ? mine : undefined}
       className={`group relative h-9 w-full overflow-hidden rounded-[8px] border text-left outline-none transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[7px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#2E8BFF]/[0.1] dark:focus-visible:after:shadow-[inset_0_0_0_1px_#2E8BFF] ${
         revealed
-          ? "cursor-default border-transparent bg-neutral-100/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:border-transparent dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
-          : "border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] hover:bg-neutral-50 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:border-[#050505] dark:bg-[#2E2E2D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] dark:hover:bg-[#363635] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))]"
+          ? "cursor-default border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
+          : "border-black/[0.13] bg-white hover:bg-neutral-50 active:translate-y-px active:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
       }`}
     >
       <motion.span
@@ -145,8 +145,8 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
         style={{ clipPath }}
         className={`absolute inset-[3px] rounded-[5px] ${
           mine
-            ? "bg-[linear-gradient(90deg,rgba(15,111,255,0.2),rgba(15,111,255,0.42))] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_-2px_0_0_#0F6FFF] dark:bg-[linear-gradient(90deg,rgba(46,139,255,0.22),rgba(46,139,255,0.5))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),inset_-2px_0_0_#2E8BFF]"
-            : "bg-neutral-800/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.1)] dark:bg-white/[0.12] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(0,0,0,0.3)]"
+            ? "bg-[#0F6FFF]/[0.28] dark:bg-[#0F6FFF]"
+            : "bg-neutral-900/[0.10] dark:bg-white/[0.16]"
         }`}
       />
       <span className="relative flex h-full items-center gap-2 px-3">

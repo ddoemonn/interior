@@ -457,7 +457,7 @@ export function ContextMenu({
               transformOrigin: placement.transformOrigin,
               zIndex: 60,
             }}
-            className="overflow-y-auto overscroll-contain rounded-[14px] border border-black/[0.13] bg-white p-[5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] outline-none dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_2px_12px_rgba(0,0,0,0.6)]"
+            className="overflow-y-auto overscroll-contain rounded-[14px] border border-black/[0.13] bg-white p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] outline-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
           >
             {items.map((item, index) =>
               item.type === "separator" ? (

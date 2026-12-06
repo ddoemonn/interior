@@ -141,7 +141,7 @@ export function SparkBars({
 
   return (
     <div
-      className={`w-full rounded-[14px] bg-neutral-100 p-3 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+      className={`w-full rounded-[14px] p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)] ${className}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-[12.5px] text-neutral-500 dark:text-neutral-400">
@@ -220,14 +220,14 @@ export function SparkBars({
                 initial={reduced ? false : { scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={reduced ? INSTANT : { ...GROW, delay: i * STAGGER }}
-                className={`block w-full origin-bottom rounded-[3px] bg-[linear-gradient(180deg,#00B3A1,#0F6FFF)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] transition-opacity duration-150 dark:bg-[linear-gradient(180deg,#14E3C5,#2E8BFF)] ${
+                className={`block w-full origin-bottom rounded-[3px] bg-[#0F6FFF] transition-opacity duration-150 dark:bg-[#0F6FFF] ${
                   dim ? "opacity-45" : "opacity-100"
                 }`}
                 style={{ height: `${height}%` }}
               />
               {i === best && active === null ? (
                 <span
-                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#00B3A1]/[0.14] px-1.5 text-[10.5px] font-medium leading-4 text-[#008577] dark:bg-[#14E3C5]/[0.16] dark:text-[#14E3C5]"
+                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0F6FFF]/[0.12] px-1.5 text-[10.5px] font-medium leading-4 text-[#0F6FFF] dark:bg-[#0F6FFF]/[0.22] dark:text-[#4C9DFF]"
                   style={{ bottom: `calc(${height}% + 5px)` }}
                 >
                   Best

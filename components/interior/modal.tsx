@@ -410,7 +410,7 @@ export function Modal({
             aria-describedby={description ? descriptionId : undefined}
             variants={variants.panel}
             style={{ maxWidth, maxHeight }}
-            className={`relative flex w-full flex-col overflow-hidden rounded-[14px] border border-black/[0.13] bg-white text-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-[#050505] dark:bg-[#141413] dark:text-neutral-100 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+            className={`relative flex w-full flex-col overflow-hidden rounded-[14px] border border-black/[0.13] bg-white text-neutral-900 shadow-[0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ${className}`}
           >
             <div className="flex shrink-0 items-start gap-3 px-4 pb-3 pt-4">
               <div className="min-w-0 flex-1">
@@ -449,7 +449,7 @@ export function Modal({
             ) : null}
 
             {footer ? (
-              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-black/[0.09] px-4 py-3 dark:border-white/[0.08]">
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-black/[0.13] px-4 py-3 dark:border-white/[0.14]">
                 {footer}
               </div>
             ) : null}

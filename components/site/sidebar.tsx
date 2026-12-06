@@ -238,9 +238,7 @@ function Strip({
             style={{
               background: here
                 ? "var(--accent)"
-                : e.isNew
-                  ? "linear-gradient(100deg, #f02d92, #ff5a12)"
-                  : e.status === "ready"
+                : e.status === "ready"
                   ? "color-mix(in oklab, var(--ink) 42%, transparent)"
                   : "color-mix(in oklab, var(--ink) 13%, transparent)",
             }}

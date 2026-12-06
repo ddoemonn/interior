@@ -180,10 +180,10 @@ export function FloatingLabelInput({
         <div
           className={`relative h-10 rounded-[10px] border transition-[background-color,border-color,box-shadow] duration-150 ${
             invalid
-              ? "border-[#F2303F] bg-white shadow-[0_0_0_3px_rgba(242,48,63,0.12)] dark:border-[#FF4658] dark:bg-[#1C1C1B] dark:shadow-[0_0_0_3px_rgba(255,70,88,0.18)]"
+              ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
               : focused
-                ? "border-[#0F6FFF] bg-white shadow-[0_0_0_3px_rgba(15,111,255,0.14)] dark:border-[#2E8BFF] dark:bg-[#1C1C1B] dark:shadow-[0_0_0_3px_rgba(46,139,255,0.22)]"
-                : "border-black/[0.12] bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.07)] dark:border-white/[0.1] dark:bg-[#1C1C1B] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)]"
+                ? "border-[#0F6FFF] bg-white dark:border-[#2E8BFF] dark:bg-[#0A0A0A] dark:shadow-none"
+                : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
           } ${disabled ? "opacity-55" : ""}`}
         >
           <input
@@ -230,7 +230,7 @@ export function FloatingLabelInput({
           style={{ originX: 0, originY: 0, willChange: "transform" }}
           className={`absolute left-3 top-[32px] block cursor-text select-none text-[13px] leading-[16px] ${
             invalid
-              ? "text-[#F2303F] dark:text-[#FF4658]"
+              ? "text-[#F0141E] dark:text-[#FF2D2D]"
               : raised
                 ? "text-neutral-600 dark:text-neutral-300"
                 : "text-neutral-400 dark:text-neutral-500"
@@ -250,7 +250,7 @@ export function FloatingLabelInput({
           aria-hidden
           className={`min-w-0 flex-1 truncate text-[11.5px] leading-[16px] ${
             invalid
-              ? "text-[#F2303F] dark:text-[#FF4658]"
+              ? "text-[#F0141E] dark:text-[#FF2D2D]"
               : "text-neutral-500 dark:text-neutral-400"
           }`}
         >

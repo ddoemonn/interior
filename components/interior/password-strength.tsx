@@ -119,9 +119,9 @@ export type PasswordStrengthProps = {
 
 const TONES = {
   none: { bar: "bg-neutral-300 dark:bg-white/20", text: "text-neutral-500 dark:text-neutral-400" },
-  danger: { bar: "bg-[#F2303F] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:bg-[#FF4658]", text: "text-[#F2303F] dark:text-[#FF4658]" },
-  caution: { bar: "bg-[#F29D00] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:bg-[#FFC21F]", text: "text-[#F29D00] dark:text-[#FFC21F]" },
-  safe: { bar: "bg-[#06B457] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:bg-[#2FE582]", text: "text-[#06B457] dark:text-[#2FE582]" },
+  danger: { bar: "bg-[#F0141E] dark:bg-[#FF2D2D]", text: "text-[#F0141E] dark:text-[#FF2D2D]" },
+  caution: { bar: "bg-[#F29D00] dark:bg-[#FFC21F]", text: "text-[#F29D00] dark:text-[#FFC21F]" },
+  safe: { bar: "bg-[#06B457] dark:bg-[#2FE582]", text: "text-[#06B457] dark:text-[#2FE582]" },
 } as const;
 
 function toneFor(score: number, max: number) {
@@ -212,7 +212,7 @@ export function PasswordStrength({
         <ul className="mt-3 grid gap-1.5">
           {evaluated.map((rule) => (
             <li key={rule.id} className="flex items-center gap-2">
-              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border border-black/[0.09] text-white dark:border-white/[0.08] dark:text-neutral-900">
+              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border border-black/[0.13] text-white dark:border-white/[0.14] dark:text-neutral-900">
                 <motion.span
                   className="absolute inset-0 rounded-[3px] bg-[#06B457]"
                   initial={false}

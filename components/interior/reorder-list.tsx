@@ -210,13 +210,13 @@ export function ReorderList<T>({
               transition={reduced ? INSTANT : CELL}
               whileDrag={reduced ? undefined : { scale: 1.02 }}
               style={{ touchAction: "pan-x" }}
-              className={`relative flex items-center gap-2.5 rounded-[9px] border bg-white px-3 py-2.5 outline-none transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none dark:bg-[#141413] ${
+              className={`relative flex items-center gap-2.5 rounded-[9px] border bg-white px-3 py-2.5 outline-none transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none dark:bg-[#0A0A0A] ${
                 lifted
-                  ? "z-10 cursor-grabbing border-black/[0.09] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_14px_28px_-16px_rgba(0,0,0,0.5)] dark:border-white/[0.08] dark:shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
-                  : "cursor-grab border-black/[0.09] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+                  ? "z-10 cursor-grabbing border-black/[0.13] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_14px_28px_-16px_rgba(0,0,0,0.5)] dark:border-white/[0.14] dark:shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
+                  : "cursor-grab border-black/[0.13] dark:border-white/[0.14] dark:shadow-none"
               } ${
                 held
-                  ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.04] dark:border-[#2E8BFF] dark:bg-[#2E8BFF]/[0.08]"
+                  ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.04] dark:border-[#2E8BFF] dark:bg-[#0F6FFF]/[0.08]"
                   : "focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
               }`}
             >

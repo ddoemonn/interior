@@ -237,7 +237,7 @@ const ORDER: LoadMoreStatus[] = ["idle", "loading", "error", "end"];
 const TONE: Record<LoadMoreStatus, string> = {
   idle: "text-neutral-900 dark:text-neutral-100",
   loading: "text-neutral-500 dark:text-neutral-400",
-  error: "text-[#F2303F] dark:text-[#FF4658]",
+  error: "text-[#F0141E] dark:text-[#FF2D2D]",
   end: "text-neutral-500 dark:text-neutral-400",
 };
 

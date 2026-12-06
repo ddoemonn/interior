@@ -28,11 +28,11 @@ const FLIP: Record<PopoverSide, PopoverSide> = {
   right: "left",
 };
 
-const ARROW_EDGE: Record<PopoverSide, string> = {
-  bottom: "border-t border-l",
-  top: "border-b border-r",
-  right: "border-b border-l",
-  left: "border-t border-r",
+const ARROW_TURN: Record<PopoverSide, number> = {
+  bottom: 0,
+  top: 180,
+  right: -90,
+  left: 90,
 };
 
 const FROM: Record<PopoverSide, { x?: number; y?: number }> = {
@@ -72,7 +72,7 @@ export function usePopover<A extends HTMLElement = HTMLElement>({
   align = "center",
   offset = 10,
   padding = 8,
-  arrowSize = 9,
+  arrowSize = 10,
   boundary,
 }: UsePopoverOptions): UsePopoverResult<A> {
   const anchorRef = useRef<A>(null);
@@ -243,7 +243,7 @@ export function Popover({
   align = "center",
   offset = 10,
   padding = 8,
-  arrowSize = 9,
+  arrowSize = 10,
   boundary,
   triggerClassName = "",
   className = "",
@@ -315,7 +315,7 @@ export function Popover({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
-        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_20px_-14px_rgba(15,111,255,0.6)] dark:border-[#050505] dark:bg-[#2A2A29] dark:text-neutral-100 dark:hover:border-black dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-[0_10px_20px_-14px_rgba(46,139,255,0.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))] ${triggerClassName}`}
+        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${triggerClassName}`}
       >
         {trigger}
       </button>
@@ -356,14 +356,35 @@ export function Popover({
                   ? { duration: 0 }
                   : { ...CROSSFADE, opacity: { duration: 0.14, ease: EASE } }
               }
-              className={`relative rounded-[11px] border border-black/[0.13] bg-white p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_18px_40px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className}`}
+              className={`relative rounded-[11px] border border-black/[0.13] bg-white p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className}`}
             >
               <span
                 ref={arrowRef}
                 aria-hidden
-                style={{ width: arrowSize, height: arrowSize, transform: "rotate(45deg)" }}
-                className={`absolute block border-inherit bg-inherit ${ARROW_EDGE[at]}`}
-              />
+                style={{ width: arrowSize, height: arrowSize, transform: `rotate(${ARROW_TURN[at]}deg)` }}
+                className="pointer-events-none absolute block"
+              >
+                <svg
+                  viewBox="0 0 10 10"
+                  width={arrowSize}
+                  height={arrowSize}
+                  style={{ top: -0.4 * arrowSize }}
+                  className="absolute left-0 overflow-visible"
+                >
+                  <path
+                    d="M0.5 8.5 L5 0.5 L9.5 8.5 V10 H0.5 Z"
+                    className="fill-white dark:fill-[#0A0A0A]"
+                  />
+                  <path
+                    d="M0.5 8.5 L5 0.5 L9.5 8.5"
+                    fill="none"
+                    strokeWidth={1}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="stroke-[#DEDEDE] dark:stroke-[#2C2C2C]"
+                  />
+                </svg>
+              </span>
               <div ref={contentRef} className="relative overflow-y-auto overscroll-contain">
                 {children}
               </div>

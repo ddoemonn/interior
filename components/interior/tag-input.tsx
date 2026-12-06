@@ -323,7 +323,7 @@ export function TagInput({
           e.preventDefault();
           inputRef.current?.focus();
         }}
-        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain rounded-[10px] border border-black/[0.12] bg-white p-[4px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.07)] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] focus-within:shadow-[0_0_0_3px_rgba(15,111,255,0.14)] dark:border-white/[0.1] dark:bg-[#1C1C1B] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] dark:focus-within:border-[#2E8BFF] dark:focus-within:shadow-[0_0_0_3px_rgba(46,139,255,0.22)]"
+        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain rounded-[10px] border border-black/[0.12] bg-white p-[4px] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] focus-within:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-within:border-[#2E8BFF] dark:focus-within:shadow-none"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {rows.map(({ tag, key }, index) => {
@@ -343,8 +343,8 @@ export function TagInput({
                 transition={reduced ? INSTANT : { default: CHIP, layout: CHIP }}
                 className={`flex h-6 max-w-full shrink-0 select-none items-center gap-1 rounded-[6px] border pl-2 pr-1.5 text-[12.5px] transition-[background-color,border-color,box-shadow,color] duration-150 ${
                   lit
-                    ? "border-neutral-800 bg-neutral-800 text-white shadow-[0_0_0_1px_#0c0c0c,inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.22)] dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:shadow-[0_0_0_1px_#000,inset_0_1px_0_#fff,inset_0_-1px_0_rgba(0,0,0,0.22)] bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,#fff,rgba(214,214,210,0.9))]"
-                    : "border-transparent bg-[#0F6FFF]/[0.1] text-[#0B5CD6] dark:bg-[#2E8BFF]/[0.18] dark:text-[#7DB8FF]"
+                    ? "border-neutral-800 bg-neutral-800 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:bg-[#EDEDED]"
+                    : "border-transparent bg-[#0F6FFF]/[0.1] text-[#0B5CD6] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF]"
                 }`}
               >
                 <span className="truncate">{tag}</span>

@@ -124,13 +124,13 @@ export function ValueFlash({
   const tone = flashing
     ? direction === "up"
       ? "text-[#06B457] dark:text-[#2FE582]"
-      : "text-[#F2303F] dark:text-[#FF4658]"
+      : "text-[#F0141E] dark:text-[#FF2D2D]"
     : "text-neutral-900 dark:text-neutral-100";
 
   const tint =
     direction === "up"
       ? "bg-[#06B457]/[0.12] dark:bg-[#2FE582]/[0.14]"
-      : "bg-[#F2303F]/[0.12] dark:bg-[#FF4658]/[0.14]";
+      : "bg-[#F0141E]/[0.12] dark:bg-[#FF2D2D]/[0.14]";
 
   return (
     <motion.span

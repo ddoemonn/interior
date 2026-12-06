@@ -157,10 +157,10 @@ export function ReadingProgress({
         aria-valuemax={steps}
         aria-valuenow={step}
         aria-valuetext={valueText}
-        className="min-w-0 flex-1 rounded-[4px] bg-neutral-100 p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
+        className="min-w-0 flex-1 rounded-[4px] bg-neutral-900/[0.08] p-[2px] dark:bg-white/[0.12]"
       >
         <motion.div
-          className="h-[3px] origin-left rounded-[2px] bg-[linear-gradient(90deg,#7A3DFF,#0F6FFF)] dark:bg-[linear-gradient(90deg,#9B6BFF,#2E8BFF)]"
+          className="h-[3px] origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
           style={{ width: "100%" }}
           initial={false}
           animate={{ scaleX: step / Math.max(1, steps) }}

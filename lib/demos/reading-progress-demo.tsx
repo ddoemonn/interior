@@ -19,16 +19,16 @@ export function ReadingProgressDemo() {
 
   return (
     <div className="mx-auto w-full max-w-[420px]">
-      <div className="mat-panel rounded-[14px] p-[5px]">
-        <div className="px-2 pb-2.5 pt-2">
+      <div className="mat-panel overflow-hidden rounded-[14px]">
+        <div className="border-b border-hairline px-3.5 pb-3 pt-3">
           <ReadingProgress scroller={scroller} words={WORDS} />
         </div>
-        <div className="mat-well rounded-[9px]">
+        <div>
           <div
             ref={scroller}
             role="region"
             aria-label="Article body"
-            className="fade-y no-bar max-h-[184px] space-y-3 overflow-y-auto overscroll-contain rounded-[9px] p-3 text-[12.5px] leading-relaxed text-ink-2"
+            className="fade-y no-bar max-h-[184px] space-y-3 overflow-y-auto overscroll-contain px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-2"
           >
             {PARAGRAPHS.map((p, i) => (
               <p key={i}>{p}</p>

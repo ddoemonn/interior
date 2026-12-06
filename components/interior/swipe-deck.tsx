@@ -291,13 +291,13 @@ function DeckCard({
           scale: on ? 1 : 0.94,
         }}
         transition={reduced ? { duration: 0 } : CELL}
-        className={`pointer-events-none absolute top-3 whitespace-nowrap rounded-[6px] border bg-white px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors duration-150 dark:bg-[#141413] ${
+        className={`pointer-events-none absolute top-3 whitespace-nowrap rounded-[6px] border bg-white px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors duration-150 dark:bg-[#0A0A0A] ${
           on && intent.step >= steps
             ? side < 0
-              ? "border-[#F2303F] bg-[#F2303F]/[0.1] text-[#D11F2E] dark:border-[#FF4658] dark:bg-[#FF4658]/[0.16] dark:text-[#FF4658]"
+              ? "border-[#F0141E] bg-[#F0141E]/[0.1] text-[#D11F2E] dark:border-[#FF2D2D] dark:bg-[#FF2D2D]/[0.16] dark:text-[#FF2D2D]"
               : "border-[#06B457] bg-[#06B457]/[0.1] text-[#058A43] dark:border-[#2FE582] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582]"
             : side < 0
-              ? "border-[#F2303F]/40 text-[#D11F2E] dark:border-[#FF4658]/40 dark:text-[#FF4658]"
+              ? "border-[#F0141E]/40 text-[#D11F2E] dark:border-[#FF2D2D]/40 dark:text-[#FF2D2D]"
               : "border-[#06B457]/40 text-[#058A43] dark:border-[#2FE582]/40 dark:text-[#2FE582]"
         } ${place}`}
       >
@@ -353,10 +353,10 @@ function DeckCard({
         transformOrigin: "50% 100%",
         touchAction: "pan-y",
       }}
-      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#050505] dark:bg-[#141413] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${
+      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${
         active
           ? "cursor-grab shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_32px_-18px_rgba(0,0,0,0.55)] active:cursor-grabbing dark:shadow-[0_2px_16px_rgba(0,0,0,0.6)]"
-          : "shadow-[0_1px_2px_rgba(0,0,0,0.05),0_6px_14px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+          : " dark:shadow-none"
       }`}
     >
       {children}
@@ -424,7 +424,7 @@ export function SwipeDeck<T>({
   const current = items[deck.index];
 
   const control =
-    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,opacity] duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-[#050505] dark:bg-[#2A2A29] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_0_-1px_0_rgba(0,0,0,0.35)] bg-[linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,0.035))] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0))]";
+    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,opacity] duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF] dark:shadow-none ";
 
   return (
     <div className={`w-full ${className}`}>
@@ -442,7 +442,7 @@ export function SwipeDeck<T>({
             animate={{ opacity: deck.done ? 1 : 0 }}
             transition={reduced ? { duration: 0 } : CROSSFADE}
             style={{ height }}
-            className="absolute inset-x-5 top-0 z-0 grid place-items-center rounded-[14px] bg-neutral-100/70 px-4 text-center text-[12.5px] text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:text-neutral-400 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
+            className="absolute inset-x-5 top-0 z-0 grid place-items-center rounded-[14px] px-4 text-center text-[12.5px] text-neutral-500 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:bg-[#1A1A1A] dark:text-neutral-400 dark:shadow-none"
           >
             {emptyLabel}
           </motion.div>

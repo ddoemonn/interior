@@ -77,7 +77,7 @@ const TINT: Record<ReactionTone, string> = {
   pink: "bg-[#F02D92]/[0.12] text-[#C4186F] shadow-[inset_0_0_0_1px_rgba(240,45,146,0.4)] dark:bg-[#FF4BAB]/[0.16] dark:text-[#FF7DC2] dark:shadow-[inset_0_0_0_1px_rgba(255,75,171,0.45)]",
   amber:
     "bg-[#F29D00]/[0.14] text-[#A66A00] shadow-[inset_0_0_0_1px_rgba(242,157,0,0.45)] dark:bg-[#FFC21F]/[0.16] dark:text-[#FFC21F] dark:shadow-[inset_0_0_0_1px_rgba(255,194,31,0.45)]",
-  blue: "bg-[#0F6FFF]/[0.1] text-[#0B5CD6] shadow-[inset_0_0_0_1px_rgba(15,111,255,0.4)] dark:bg-[#2E8BFF]/[0.18] dark:text-[#7DB8FF] dark:shadow-[inset_0_0_0_1px_rgba(46,139,255,0.5)]",
+  blue: "bg-[#0F6FFF]/[0.1] text-[#0B5CD6] shadow-[inset_0_0_0_1px_rgba(15,111,255,0.4)] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF] dark:shadow-[inset_0_0_0_1px_rgba(46,139,255,0.5)]",
   violet:
     "bg-[#7A3DFF]/[0.1] text-[#5F25DB] shadow-[inset_0_0_0_1px_rgba(122,61,255,0.4)] dark:bg-[#9B6BFF]/[0.18] dark:text-[#BFA2FF] dark:shadow-[inset_0_0_0_1px_rgba(155,107,255,0.5)]",
   green:
@@ -87,7 +87,7 @@ const TINT: Record<ReactionTone, string> = {
 };
 
 const REST =
-  "border-black/[0.13] bg-white text-neutral-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.05)] hover:text-neutral-900 dark:border-[#050505] dark:bg-[#141413] dark:text-neutral-400 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] dark:hover:text-neutral-100";
+  "border-black/[0.13] bg-white text-neutral-600 hover:text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:shadow-none dark:hover:text-neutral-100";
 
 export type ReactionBarProps = UseReactionBarOptions & {
   label?: string;

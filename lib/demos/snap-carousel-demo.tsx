@@ -15,8 +15,8 @@ export function SnapCarouselDemo() {
     <div className="mx-auto w-full max-w-[440px]">
       <SnapCarousel label="Rooms" peek={48} gap={10}>
         {ROOMS.map((room, i) => (
-          <figure key={room.id} className="mat-panel rounded-[11px] p-[5px]">
-            <div className="mat-well relative grid h-[104px] place-items-center rounded-[9px]">
+          <figure key={room.id} className="mat-panel rounded-[11px]">
+            <div className="relative grid h-[114px] place-items-center">
               <div className="text-center">
                 <p className="text-[15px] font-medium text-ink">{room.name}</p>
                 <p className="mt-1 text-[11.5px] text-ink-3">{room.line}</p>

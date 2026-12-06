@@ -255,7 +255,7 @@ export function ScrollSpy({
 
   return (
     <nav aria-label={label} className={`w-full ${className}`}>
-      <div className="rounded-[10px] bg-neutral-100/80 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]">
+      <div className="rounded-[10px] p-1">
         <ol className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {sections.map((section) => {
             const active = section.id === activeId;
@@ -273,7 +273,7 @@ export function ScrollSpy({
                     layoutId={reduced ? undefined : thumbId}
                     aria-hidden
                     transition={CELL}
-                    className="absolute inset-0 rounded-[6px] bg-neutral-800 dark:bg-neutral-100 shadow-[0_0_0_1px_#0c0c0c,inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.22)] dark:shadow-[0_0_0_1px_#000,inset_0_1px_0_#fff,inset_0_-1px_0_rgba(0,0,0,0.22)] bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0))] dark:bg-[linear-gradient(180deg,#fff,rgba(214,214,210,0.9))]"
+                    className="absolute inset-0 rounded-[6px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
                   />
                 ) : null}
 
@@ -291,7 +291,7 @@ export function ScrollSpy({
                     <span
                       className={`col-start-1 row-start-1 whitespace-nowrap transition-colors duration-150 ${
                         active
-                          ? "font-medium text-white dark:text-neutral-900"
+                          ? "font-medium text-neutral-900 dark:text-neutral-100"
                           : "text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200"
                       }`}
                     >

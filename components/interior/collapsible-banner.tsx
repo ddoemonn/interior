@@ -194,12 +194,12 @@ export function CollapsibleBanner({
         <div
           role="region"
           aria-labelledby={titleId}
-          className={`rounded-[11px] border border-black/[0.13] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-8px_rgba(0,0,0,0.45)] dark:border-[#050505] dark:bg-[#141413] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.055)] ${className}`}
+          className={`rounded-[11px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
         >
           <div className="flex items-center gap-2.5 p-2.5">
             <span
               aria-hidden="true"
-              className="grid size-[26px] shrink-0 place-items-center rounded-[7px] bg-neutral-100/70 text-neutral-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.09),inset_0_0_0_1px_rgba(0,0,0,0.07),0_1px_0_rgba(255,255,255,0.95)] dark:bg-[#121211] dark:text-neutral-400 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.055)]"
+              className="grid size-[26px] shrink-0 place-items-center rounded-[7px] text-neutral-500 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:bg-[#1A1A1A] dark:text-neutral-400 dark:shadow-none"
             >
               {icon ?? NOTICE_GLYPH}
             </span>
