@@ -182,7 +182,7 @@ export function PressDepth({
       <span
         aria-hidden
         style={{ top: depth }}
-        className="absolute inset-x-0 bottom-0 rounded-[9px] border border-black/[0.13] bg-neutral-200 dark:border-white/[0.14] dark:bg-[#1F1F1F]"
+        className="absolute inset-x-0 bottom-0 rounded-[9px] bg-neutral-300 dark:bg-white/25"
       />
       <motion.span
         initial={false}
@@ -193,14 +193,14 @@ export function PressDepth({
         }}
         transition={reduced ? { duration: 0 } : PRESS}
         style={{ transformPerspective: 340 }}
-        className={`relative inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3.5 text-[13px] text-neutral-900 group-focus-visible:ring-2 group-focus-visible:ring-neutral-400 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:group-focus-visible:ring-neutral-500 ${className}`}
+        className={`relative inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3.5 text-[13px] font-medium text-neutral-900 group-focus-visible:ring-2 group-focus-visible:ring-neutral-400 dark:border-white/[0.16] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:group-focus-visible:ring-neutral-500 ${className}`}
       >
         <motion.span
           aria-hidden
           initial={false}
           animate={{ opacity: pressed ? 0 : 1 }}
           transition={reduced ? { duration: 0 } : PRESS}
-          className="pointer-events-none absolute inset-0 rounded-[9px]"
+          className="pointer-events-none absolute inset-0 rounded-[9px] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-none"
         />
         {children}
       </motion.span>

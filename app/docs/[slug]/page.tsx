@@ -164,7 +164,7 @@ export default async function SheetPage({
       {entry.props && (
         <>
           <H2>Props</H2>
-          <div className="mat-panel rounded-[14px] px-4">
+          <div className="docs-card rounded-[20px] px-4">
             {entry.props.map((prop, i) => (
               <div
                 key={`${prop.name}-${i}`}

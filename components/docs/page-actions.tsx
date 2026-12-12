@@ -14,6 +14,10 @@ import {
 const OPEN = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
 const CLOSE = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
 const INSTANT = { duration: 0 } as const;
+const SPRING =
+  "linear(0, 0.057, 0.179, 0.319, 0.453, 0.571, 0.669, 0.748, 0.811, 0.859, 0.895, 0.923, 0.944, 0.959, 0.97, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)";
+
+type Plate = { top: number; bottom: number; on: boolean; glide: -1 | 0 | 1 };
 
 type Copied = "page" | "install" | null;
 
@@ -31,6 +35,7 @@ export function PageActions({
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<Copied>(null);
+  const [plate, setPlate] = useState<Plate>({ top: 0, bottom: 0, on: false, glide: 0 });
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -54,7 +59,10 @@ export function PageActions({
   );
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPlate((prev) => (prev.on ? { ...prev, on: false } : prev));
+      return;
+    }
     const onDown = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -73,6 +81,31 @@ export function PageActions({
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 1800);
   }
+
+  function aim(el: HTMLElement, glide: boolean) {
+    const box = menu.current;
+    if (!box) return;
+    const top = el.offsetTop;
+    const bottom = box.clientHeight - top - el.offsetHeight;
+    setPlate((prev) =>
+      prev.on && prev.top === top
+        ? prev
+        : {
+            top,
+            bottom,
+            on: true,
+            glide: glide && prev.on ? (top > prev.top ? 1 : -1) : 0,
+          },
+    );
+  }
+
+  const hover = {
+    onPointerEnter: (event: React.PointerEvent<HTMLElement>) =>
+      aim(event.currentTarget, true),
+    onFocus: (event: React.FocusEvent<HTMLElement>) => {
+      if (event.currentTarget.matches(":focus-visible")) aim(event.currentTarget, false);
+    },
+  };
 
   function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
     const items = Array.from(
@@ -101,7 +134,7 @@ export function PageActions({
   }
 
   const row =
-    "flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-left text-[13px] text-ink-2 outline-none transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-ink focus-visible:bg-[var(--accent-soft)] focus-visible:text-ink";
+    "relative flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-left text-[13px] text-ink-2 outline-none transition-colors duration-150 hover:text-ink focus-visible:text-ink";
 
   return (
     <div ref={root} className="relative ml-auto shrink-0">
@@ -165,6 +198,7 @@ export function PageActions({
             tabIndex={-1}
             aria-label="Page actions"
             onKeyDown={onMenuKey}
+            onPointerLeave={() => setPlate((prev) => ({ ...prev, on: false }))}
             initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={
@@ -176,10 +210,27 @@ export function PageActions({
             style={{ transformOrigin: "top right" }}
             className="mat-float absolute right-0 top-[calc(100%+6px)] z-30 w-[236px] rounded-[14px] p-1.5 max-w-[calc(100vw-48px)]"
           >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-1.5 rounded-[9px] bg-[#f2f2f2] dark:bg-[#1a1a1a]"
+              style={{
+                top: plate.top,
+                bottom: plate.bottom,
+                opacity: plate.on ? 1 : 0,
+                transition: reduced
+                  ? "none"
+                  : plate.glide === 1
+                    ? `top 260ms ${SPRING}, bottom 160ms ${SPRING}, opacity 100ms linear`
+                    : plate.glide === -1
+                      ? `top 160ms ${SPRING}, bottom 260ms ${SPRING}, opacity 100ms linear`
+                      : "opacity 100ms linear",
+              }}
+            />
             <button
               type="button"
               role="menuitem"
               className={row}
+              {...hover}
               onClick={() => copy(markdown, "page")}
             >
               <CopyIcon size={15} aria-hidden className="shrink-0 text-ink-3" />
@@ -194,6 +245,7 @@ export function PageActions({
               target="_blank"
               rel="noreferrer"
               className={row}
+              {...hover}
               onClick={() => setOpen(false)}
             >
               <FileTextIcon size={15} aria-hidden className="shrink-0 text-ink-3" />
@@ -204,6 +256,7 @@ export function PageActions({
               type="button"
               role="menuitem"
               className={row}
+              {...hover}
               onClick={() => copy(install, "install")}
             >
               <TerminalIcon size={15} aria-hidden className="shrink-0 text-ink-3" />
@@ -223,6 +276,7 @@ export function PageActions({
                 target="_blank"
                 rel="noreferrer"
                 className={row}
+              {...hover}
                 onClick={() => setOpen(false)}
               >
                 <span className="flex-1">Open in {target.label}</span>
