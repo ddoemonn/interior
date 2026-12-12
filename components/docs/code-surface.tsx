@@ -54,7 +54,7 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
   }
 
   return (
-    <div ref={wrap} className="relative scroll-mt-24">
+    <motion.div ref={wrap} className="relative scroll-mt-24" initial={false} animate={{ paddingBottom: expanded && overflows ? 48 : 0 }} transition={reduce ? { duration: 0 } : OPEN}>
       <motion.div
         className={`relative ${
           settled && capped ? "overflow-y-auto" : "overflow-hidden"
@@ -89,9 +89,6 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
       {overflows && (
         <motion.div
           className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center"
-          initial={false}
-          animate={{ y: expanded ? 24 : 0 }}
-          transition={reduce ? { duration: 0 } : OPEN}
         >
           <button
             type="button"
@@ -110,6 +107,6 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
           </button>
         </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }
