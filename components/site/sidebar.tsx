@@ -65,7 +65,7 @@ export function Sidebar() {
   return (
     <nav aria-label="Components" className="flex h-full flex-col px-2">
       <div className="shrink-0 pb-2.5">
-        <div className="flex h-12 items-center px-2.5">
+        <div className="flex h-[72px] items-center px-2.5">
           <Link href="/">
             <Logo size={15} />
           </Link>

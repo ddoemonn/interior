@@ -15,8 +15,8 @@ export function Preview({
   const [take, setTake] = useState(0);
 
   return (
-    <div className="mat-panel overflow-hidden rounded-[20px]">
-      <div className="flex h-12 items-center gap-2 border-b border-hairline px-4">
+    <div className="docs-card overflow-hidden rounded-[20px]">
+      <div className="flex h-12 items-center gap-2 px-4">
         <span className="text-[13.5px] font-medium text-ink">Preview</span>
         <span className="truncate text-[12.5px] text-ink-3">{label}</span>
         <span className="flex-1" />

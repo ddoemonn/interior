@@ -642,16 +642,25 @@ html:has(.landing-panel)::-webkit-scrollbar {
   mask-image: linear-gradient(to right, black 52%, rgba(0, 0, 0, 0.3) 72%, transparent 88%);
 }
 
-/* In the docs the bar and the index are told apart from the page by one line each. */
-@media (min-width: 1024px) {
-  .docs-side::after {
-    inset: 0 0 0 auto;
-    width: 1px;
-    -webkit-mask-image: none;
-    mask-image: none;
-    background: var(--hairline);
-    z-index: 5;
-  }
+.docs-side::after {
+  display: none;
+}
+.docs-head {
+  box-shadow: none;
+}
+:root {
+  --docs-card: #f4f4f4;
+}
+.dark {
+  --docs-card: #101010;
+}
+.docs-card {
+  background: var(--docs-card);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+.docs-card .stage-room {
+  background: var(--docs-card);
 }
 :root {
   --edge-shade: transparent;
