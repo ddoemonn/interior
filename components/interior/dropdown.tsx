@@ -351,7 +351,7 @@ export function Dropdown({
             <ul
               {...listProps}
               aria-label={label}
-              className="relative max-h-[216px] overflow-y-auto outline-none [scrollbar-gutter:stable]"
+              className="relative max-h-[216px] overflow-y-auto outline-none"
             >
               <motion.span
                 aria-hidden
