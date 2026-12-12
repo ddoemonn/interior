@@ -323,7 +323,7 @@ export function TagInput({
           e.preventDefault();
           inputRef.current?.focus();
         }}
-        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain rounded-[10px] border border-black/[0.12] bg-white p-[4px] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] focus-within:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-within:border-[#2E8BFF] dark:focus-within:shadow-none"
+        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain rounded-[10px] border border-black/[0.12] bg-white p-[4px] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] focus-within:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-within:border-[#0F6FFF] dark:focus-within:shadow-none"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {rows.map(({ tag, key }, index) => {

@@ -325,7 +325,7 @@ export function ExpandingSearch({
           align === "right" ? "right-0" : "left-0"
         } overflow-hidden rounded-[10px] border transition-[background-color,border-color,box-shadow] duration-150 ${
           focused
-            ? "border-[#0F6FFF] bg-white dark:border-[#2E8BFF] dark:bg-[#0A0A0A] dark:shadow-none"
+            ? "border-[#0F6FFF] bg-white dark:border-[#0F6FFF] dark:bg-[#0A0A0A] dark:shadow-none"
             : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
         }`}
       >

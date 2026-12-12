@@ -398,7 +398,7 @@ export function OtpInput({
                     : success
                       ? "border-[#06B457] bg-white dark:border-[#2FE582] dark:bg-[#0A0A0A]"
                       : active
-                        ? "border-[#0F6FFF] bg-white dark:border-[#2E8BFF] dark:bg-[#0A0A0A] dark:shadow-none"
+                        ? "border-[#0F6FFF] bg-white dark:border-[#0F6FFF] dark:bg-[#0A0A0A] dark:shadow-none"
                         : char
                           ? "border-black/[0.2] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A]"
                           : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"

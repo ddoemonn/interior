@@ -4,7 +4,6 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
 const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
 const BOUNDARY = /[\s\-_/.:]/;
 const ROW = 36;
@@ -230,7 +229,6 @@ export function CommandPalette({
     return () => clearTimeout(id);
   }, [count, emptyLabel]);
 
-  const spring = reduced ? { duration: 0 } : CELL;
 
   const overlaid = open !== undefined;
 
@@ -299,8 +297,6 @@ export function CommandPalette({
                 id={`${uid}-${item.id}`}
                 role="option"
                 aria-selected={active}
-                layout={reduced ? false : "position"}
-                transition={spring}
                 onPointerMove={(e) => pointerActivate(item.id, e)}
                 onClick={() => run(item)}
                 className="relative flex h-9 shrink-0 cursor-default items-center rounded-[9px] px-2.5"

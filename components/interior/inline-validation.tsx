@@ -204,7 +204,7 @@ export function InlineValidation({
           className={`h-10 w-full rounded-[10px] border pl-3 pr-9 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-neutral-400 focus-visible:outline-none disabled:opacity-50 dark:text-neutral-100 dark:placeholder:text-neutral-500 ${
             invalid
               ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
-              : "border-black/[0.12] bg-white focus:border-[#0F6FFF] focus:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus:border-[#2E8BFF] dark:focus:shadow-none"
+              : "border-black/[0.12] bg-white focus:border-[#0F6FFF] focus:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus:border-[#0F6FFF] dark:focus:shadow-none"
           }`}
         />
 

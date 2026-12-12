@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Drawer } from "@/components/interior/drawer";
 
 const FIELD =
-  "h-10 w-full rounded-[10px] border border-black/[0.12] bg-transparent px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-neutral-400 focus:border-[#0F6FFF] focus:bg-white focus:shadow-none dark:border-white/[0.14] dark:bg-transparent dark:text-neutral-100 dark:shadow-none dark:placeholder:text-neutral-500 dark:focus:border-[#2E8BFF] dark:focus:bg-[#242424]";
+  "h-10 w-full rounded-[10px] border border-black/[0.12] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color] duration-150 placeholder:text-neutral-400 focus:border-[#0F6FFF] dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-[#0F6FFF]";
 
 const LABEL =
   "block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-400 dark:text-neutral-500";
