@@ -652,7 +652,7 @@ html:has(.landing-panel)::-webkit-scrollbar {
   --docs-card: #f4f4f4;
 }
 .dark {
-  --docs-card: #101010;
+  --docs-card: #0a0a0a;
 }
 .docs-card {
   background: var(--docs-card);
