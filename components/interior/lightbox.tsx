@@ -57,7 +57,7 @@ const NEAR_HOME = 1.02;
 const SNAP_HOME = 1.05;
 
 const CHROME_BUTTON =
-  "grid size-8 place-items-center rounded-[9px] border border-black/[0.13] bg-white text-neutral-500 outline-none transition-[border-color,color,box-shadow] duration-150 hover:border-neutral-300 hover:text-neutral-700 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:hover:border-white/[0.26] dark:hover:text-neutral-200 dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ";
+  "grid size-8 place-items-center rounded-[9px] border border-black/[0.13] bg-white text-neutral-500 outline-none transition-[border-color,color,box-shadow] duration-150 hover:border-neutral-300 hover:text-neutral-700 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:hover:border-white/[0.26] dark:hover:text-neutral-200 dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ";
 
 type Spring = {
   type: "spring";
@@ -635,7 +635,7 @@ function Stage({
       >
         <p
           id={titleId}
-          className="pointer-events-auto max-w-[65%] truncate rounded-[9px] border border-black/[0.13] bg-white px-2.5 py-1.5 text-[12.5px] text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
+          className="pointer-events-auto max-w-[65%] truncate rounded-[9px] border border-black/[0.13] bg-white px-2.5 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
         >
           {caption ?? alt}
         </p>

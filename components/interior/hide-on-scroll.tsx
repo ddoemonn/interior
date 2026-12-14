@@ -177,7 +177,7 @@ export function HideOnScroll({
 
   return (
     <div
-      className={`relative w-full min-w-0 overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`relative w-full min-w-0 overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <motion.div
         data-hidden={hidden ? "true" : "false"}
@@ -196,7 +196,7 @@ export function HideOnScroll({
           initial={false}
           animate={{ opacity: atTop ? 0 : 1 }}
           transition={fade}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neutral-200 dark:bg-white/[0.16]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neutral-200 dark:bg-white/[0.065]"
         />
       </motion.div>
       <div

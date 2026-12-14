@@ -215,7 +215,7 @@ export function SortableTable<T>({
 
   return (
     <div
-      className={`overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <div
         role="table"
@@ -227,7 +227,7 @@ export function SortableTable<T>({
           <div
             role="row"
             aria-rowindex={1}
-            className="grid h-9 items-center gap-x-2 border-b border-black/[0.13] px-2 dark:border-white/[0.14]"
+            className="grid h-9 items-center gap-x-2 border-b border-black/[0.13] px-2 dark:border-white/[0.065]"
             style={{ gridTemplateColumns: template }}
           >
             {markable && (
@@ -356,7 +356,7 @@ export function SortableTable<T>({
                       className={`flex size-[18px] items-center justify-center rounded-[5px] border outline-none focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${
                         marked === id
                           ? "border-[#0F6FFF] bg-[#0F6FFF] text-white dark:border-[#2E8BFF] dark:bg-[#0F6FFF] dark:text-neutral-900"
-                          : "border-black/[0.13] text-transparent dark:border-white/[0.14]"
+                          : "border-black/[0.13] text-transparent dark:border-white/[0.1]"
                       }`}
                     >
                       <span className="sr-only">Follow {nameOf(row)}</span>
@@ -420,7 +420,7 @@ export function SortableTable<T>({
             {Array.from({ length: Math.max(0, rows.length - 1) }, (_, i) => (
               <div
                 key={i}
-                className="absolute inset-x-0 border-t border-black/[0.13] dark:border-white/[0.14]"
+                className="absolute inset-x-0 border-t border-black/[0.13] dark:border-white/[0.065]"
                 style={{ top: (i + 1) * rowHeight }}
               />
             ))}

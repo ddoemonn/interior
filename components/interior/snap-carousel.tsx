@@ -355,7 +355,7 @@ export function SnapCarousel({
   });
 
   const button =
-    "grid size-7 place-items-center rounded-[6px] border border-black/[0.13] bg-white text-neutral-900 outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 hover:bg-neutral-50 active:translate-y-px active:shadow-none focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ";
+    "grid size-7 place-items-center rounded-[6px] border border-black/[0.13] bg-white text-neutral-900 outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 hover:bg-neutral-50 active:translate-y-px active:shadow-none focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ";
 
   return (
     <div className={`w-full ${className}`}>

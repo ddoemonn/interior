@@ -227,7 +227,7 @@ export function LikeBurst({
           onToggle?.(!liked);
         }}
         style={{ touchAction: "manipulation" }}
-        className="inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-neutral-500 dark:shadow-none "
+        className="inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-neutral-500 dark:shadow-none "
       >
         <span aria-hidden className="relative block size-[18px]">
           <motion.svg

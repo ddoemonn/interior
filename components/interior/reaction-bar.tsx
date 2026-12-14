@@ -87,7 +87,7 @@ const TINT: Record<ReactionTone, string> = {
 };
 
 const REST =
-  "border-black/[0.13] bg-white text-neutral-600 hover:text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:shadow-none dark:hover:text-neutral-100";
+  "border-black/[0.13] bg-white text-neutral-600 hover:text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:shadow-none dark:hover:text-neutral-100";
 
 export type ReactionBarProps = UseReactionBarOptions & {
   label?: string;

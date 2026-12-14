@@ -127,14 +127,14 @@ export default async function SheetPage({
       </Enter>
 
       {Demo && (
-        <Enter delay={0.07} className="mt-8">
+        <Enter className="mt-8">
           <Preview label={entry.slug} bleed={bleedDemos.has(slug)}>
             <Demo />
           </Preview>
         </Enter>
       )}
 
-      <Enter delay={0.14}>
+      <Enter>
       <H2>Install</H2>
       <p className="mb-3 max-w-[58ch] text-[13.5px] leading-relaxed text-ink-2">
         One dependency. The component is copied into your project, so the file

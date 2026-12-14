@@ -315,7 +315,7 @@ export function Popover({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
-        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${triggerClassName}`}
+        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${triggerClassName}`}
       >
         {trigger}
       </button>
@@ -356,7 +356,7 @@ export function Popover({
                   ? { duration: 0 }
                   : { ...CROSSFADE, opacity: { duration: 0.14, ease: EASE } }
               }
-              className={`relative rounded-[11px] border border-black/[0.13] bg-white p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className}`}
+              className={`relative rounded-[11px] border border-black/[0.13] bg-white p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className}`}
             >
               <span
                 ref={arrowRef}

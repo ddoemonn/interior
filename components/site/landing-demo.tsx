@@ -110,7 +110,7 @@ function HoldFilm({ playing }: { playing: boolean }) {
   );
   return (
     <div className="flex justify-center">
-      <button ref={button} {...bind} type="button" className="relative isolate inline-grid h-10 select-none place-items-center overflow-hidden rounded-[9px] border border-black/[0.13] bg-white px-4 text-[13px] font-medium text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ">
+      <button ref={button} {...bind} type="button" className="relative isolate inline-grid h-10 select-none place-items-center overflow-hidden rounded-[9px] border border-black/[0.13] bg-white px-4 text-[13px] font-medium text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ">
         {labels}
         <motion.span style={{ clipPath }} className="absolute inset-0 grid place-items-center bg-neutral-800 px-4 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-[0_0_0_1px_#0c0c0c] dark:shadow-[0_0_0_1px_#000] dark:bg-[#EDEDED]">{labels}</motion.span>
       </button>

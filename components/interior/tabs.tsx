@@ -278,13 +278,13 @@ export function Tabs({
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-[12px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`w-full overflow-hidden rounded-[12px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <div
         {...tabs.tabListProps}
         ref={rowRef}
         aria-label={label}
-        className="relative flex w-full gap-1 border-b border-black/[0.1] px-1 pt-1 dark:border-white/[0.11]"
+        className="relative flex w-full gap-1 border-b border-black/[0.1] px-1 pt-1 dark:border-white/[0.065]"
       >
         <motion.span
           aria-hidden

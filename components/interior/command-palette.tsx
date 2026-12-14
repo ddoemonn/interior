@@ -235,7 +235,7 @@ export function CommandPalette({
   const surface = (
     <div
       ref={panelRef}
-      className={`overflow-hidden rounded-[20px] border border-black/[0.13] bg-white p-2 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${
+      className={`overflow-hidden rounded-[20px] border border-black/[0.13] bg-white p-2 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${
         overlaid
           ? "w-full max-w-[540px] shadow-[0_1px_2px_rgba(0,0,0,0.07),0_28px_56px_-24px_rgba(24,22,20,0.5)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)]"
           : ""
@@ -276,7 +276,7 @@ export function CommandPalette({
         </span>
       </div>
       <div
-        className="relative -mx-2 border-y border-black/[0.08] dark:border-white/[0.11]"
+        className="relative -mx-2 border-y border-black/[0.08] dark:border-white/[0.065]"
         style={{ height }}
       >
         <ul
@@ -324,7 +324,7 @@ export function CommandPalette({
                       {item.shortcut.map((key) => (
                         <span
                           key={key}
-                          className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-black/[0.13] px-1 tabular-nums text-[9.5px] tabular-nums text-neutral-500 dark:border-white/[0.14] dark:text-neutral-400"
+                          className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-black/[0.13] px-1 tabular-nums text-[9.5px] tabular-nums text-neutral-500 dark:border-white/[0.1] dark:text-neutral-400"
                         >
                           {key}
                         </span>
@@ -337,7 +337,7 @@ export function CommandPalette({
                     initial={false}
                     animate={{ opacity: active ? 1 : 0, x: active ? 0 : -4 }}
                     transition={reduced ? { duration: 0 } : CROSSFADE}
-                    className={`${item.shortcut ? "" : "ml-auto"} grid h-[20px] min-w-[20px] shrink-0 place-items-center rounded-[6px] border border-black/[0.13] px-1 text-neutral-700 dark:border-white/[0.14] dark:text-neutral-200`}
+                    className={`${item.shortcut ? "" : "ml-auto"} grid h-[20px] min-w-[20px] shrink-0 place-items-center rounded-[6px] border border-black/[0.13] px-1 text-neutral-700 dark:border-white/[0.1] dark:text-neutral-200`}
                   >
                     <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12.5 3.5v4a2 2 0 0 1-2 2h-7M6 7 3.5 9.5 6 12" />
@@ -373,7 +373,7 @@ export function CommandPalette({
             {hint.keys.map((key) => (
               <span
                 key={key}
-                className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-black/[0.13] bg-white px-1 text-[10.5px] font-medium text-neutral-700 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none"
+                className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-black/[0.13] bg-white px-1 text-[10.5px] font-medium text-neutral-700 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none"
               >
                 {key}
               </span>

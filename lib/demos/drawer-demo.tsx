@@ -32,7 +32,7 @@ export function DrawerDemo() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-8 rounded-[8px] border border-black/[0.13] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.14] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF]"
+              className="h-8 rounded-[8px] border border-black/[0.13] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.1] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF]"
             >
               Cancel
             </button>

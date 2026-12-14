@@ -1,7 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { visualElementStore } from "motion/react";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+
+type Held = { shouldSkipAnimations: boolean; getProps: () => Record<string, unknown> };
+
+function loops(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== "object" || depth > 4) return false;
+  for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+    if (key === "repeat" && typeof inner === "number" && inner > 0) return true;
+    if (typeof inner === "object" && loops(inner, depth + 1)) return true;
+  }
+  return false;
+}
 
 export function Preview({
   children,
@@ -13,6 +25,33 @@ export function Preview({
   bleed?: boolean;
 }) {
   const [take, setTake] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const root = stage.current;
+    if (!root) return;
+    const held: Held[] = [];
+    root.setAttribute("data-boot", "");
+    for (const el of root.querySelectorAll("*")) {
+      const found = visualElementStore.get(el) as Held | undefined;
+      if (!found) continue;
+      const props = found.getProps();
+      if (loops(props.transition) || loops(props.animate) || loops(props.variants)) continue;
+      found.shouldSkipAnimations = true;
+      held.push(found);
+    }
+    const free = () => {
+      root.removeAttribute("data-boot");
+      for (const one of held) one.shouldSkipAnimations = false;
+    };
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(free);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      free();
+    };
+  }, []);
 
   return (
     <div className="docs-card overflow-hidden rounded-[20px]">
@@ -44,7 +83,7 @@ export function Preview({
         }
       >
         {bleed ? null : <span aria-hidden className="stage-floor" />}
-        <div key={take} className={bleed ? "h-full" : "relative z-[1] w-full min-w-0"}>
+        <div ref={stage} key={take} className={bleed ? "h-full" : "relative z-[1] w-full min-w-0"}>
           {children}
         </div>
       </div>

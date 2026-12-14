@@ -343,7 +343,7 @@ export function TreeView({
                   }
                   className="overflow-hidden"
                 >
-                  <div className="ml-[13px] border-l border-neutral-200/80 pl-[7px] dark:border-white/[0.14]">
+                  <div className="ml-[13px] border-l border-neutral-200/80 pl-[7px] dark:border-white/[0.065]">
                     {renderNodes(node.children ?? [], level + 1)}
                   </div>
                 </motion.ul>
@@ -356,7 +356,7 @@ export function TreeView({
 
   return (
     <div
-      className={`rounded-[13px] border border-black/[0.13] bg-white p-[5px] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`rounded-[13px] border border-black/[0.13] bg-white p-[5px] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       <ul role="tree" aria-label={label}>
         {renderNodes(nodes, 1)}

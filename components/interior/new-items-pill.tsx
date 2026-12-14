@@ -183,7 +183,7 @@ export function NewItemsPill({
                 ? INSTANT
                 : { ...ARRIVE, opacity: { duration: 0.16, ease: EASE } }
             }
-            className="pointer-events-auto inline-flex h-8 select-none items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white pl-2 pr-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none "
+            className="pointer-events-auto inline-flex h-8 select-none items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white pl-2 pr-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none "
           >
             <svg
               width="14"

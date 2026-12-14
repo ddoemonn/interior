@@ -141,7 +141,7 @@ export function SparkBars({
 
   return (
     <div
-      className={`w-full rounded-[14px] p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)] ${className}`}
+      className={`w-full rounded-[14px] p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_0_0_1px_#1A1A1A] ${className}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-[12.5px] text-neutral-500 dark:text-neutral-400">

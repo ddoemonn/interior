@@ -291,7 +291,7 @@ export function LiveActivity({
               if (phase === "running") setHovered(false);
               else onDismiss?.();
             }}
-            className="pointer-events-auto relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.07),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.55)] "
+            className="pointer-events-auto relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.07),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.55)] "
           >
             <motion.div
               ref={compactRef}
@@ -334,7 +334,7 @@ export function LiveActivity({
                     type="button"
                     tabIndex={expanded ? 0 : -1}
                     onClick={activity.action.onClick}
-                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-black/[0.13] bg-white px-2 text-[11px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] active:translate-y-px dark:border-white/[0.14] dark:bg-[#1A1A1A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] "
+                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-black/[0.13] bg-white px-2 text-[11px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] active:translate-y-px dark:border-white/[0.1] dark:bg-[#1A1A1A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] "
                   >
                     {activity.action.label}
                   </button>

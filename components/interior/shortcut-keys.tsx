@@ -221,7 +221,7 @@ export function ShortcutKeys({
                 className={`relative grid h-8 min-w-8 place-items-center rounded-[8px] border px-2 text-[13px] font-medium transition-colors duration-150 ${
                   matched
                     ? "border-transparent bg-[#0F6FFF] text-white"
-                    : "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
+                    : "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
                 }`}
               >
                 {icon ? (

@@ -206,7 +206,7 @@ export function useNumberStepper({
 }
 
 const KEY =
-  "grid size-7 place-items-center rounded-[7px] border border-black/[0.13] bg-white text-neutral-700 outline-none transition-[color,opacity,transform] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]";
+  "grid size-7 place-items-center rounded-[7px] border border-black/[0.13] bg-white text-neutral-700 outline-none transition-[color,opacity,transform] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]";
 
 export type NumberStepperProps = UseNumberStepperOptions & {
   label: string;

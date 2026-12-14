@@ -89,7 +89,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="alternate" type="text/plain" href={`${SITE}/llms.txt`} title="LLM reference" />
         <noscript>
-          <style>{`.docs-enter { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
+          <style>{`.docs-enter { animation: none !important; }`}</style>
         </noscript>
       </head>
       <body className="min-h-full flex flex-col">

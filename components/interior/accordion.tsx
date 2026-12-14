@@ -264,7 +264,7 @@ export function Accordion({
 
   return (
     <div
-      className={`divide-y divide-neutral-200 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white dark:divide-white/10 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`divide-y divide-neutral-200 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white dark:divide-white/[0.065] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
     >
       {items.map((item) => (
         <AccordionRow
@@ -366,7 +366,7 @@ function AccordionRow({
         <div
           {...panel}
           ref={ref}
-          className="border-t border-black/[0.08] dark:border-white/[0.11]"
+          className="border-t border-black/[0.08] dark:border-white/[0.065]"
           style={{
             maxHeight: maxPanelHeight,
             overflowY: "auto",

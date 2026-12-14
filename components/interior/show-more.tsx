@@ -203,7 +203,7 @@ export function ShowMore({
           onClick={press}
           aria-expanded={open}
           aria-controls={regionId}
-          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${
+          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${
             expandable ? "" : "pointer-events-none invisible"
           }`}
         >

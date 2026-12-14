@@ -209,7 +209,7 @@ export function IconMorph({
       aria-expanded={semantics === "expanded" ? index === 1 : undefined}
       whileTap={disabled ? undefined : { y: 1 }}
       transition={transition}
-      className={`inline-flex h-9 shrink-0 select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-white/30 dark:shadow-none ${
+      className={`inline-flex h-9 shrink-0 select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-white/30 dark:shadow-none ${
         showLabel ? "px-3" : "w-9"
       } ${className}`}
       style={{ touchAction: "manipulation" }}

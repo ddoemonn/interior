@@ -242,7 +242,7 @@ export function StreamingText({
                 ? `Replay ${label}`
                 : "Skip to the end"
             }
-            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.13] px-2.5 text-[11.5px] font-medium text-neutral-500 transition-colors duration-150 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-white/[0.14] dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus-visible:ring-neutral-500"
+            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.13] px-2.5 text-[11.5px] font-medium text-neutral-500 transition-colors duration-150 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-white/[0.1] dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus-visible:ring-neutral-500"
           >
             <motion.span
               aria-hidden

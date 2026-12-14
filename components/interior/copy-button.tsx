@@ -161,7 +161,7 @@ export function CopyButton({
       whileTap={disabled || reduced ? undefined : { y: 1 }}
       transition={CELL}
       style={{ borderRadius: 9, touchAction: "manipulation" }}
-      className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] focus-visible:shadow-none disabled:opacity-50 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${className}`}
+      className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] focus-visible:shadow-none disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${className}`}
     >
       <span className="grid size-[14px] shrink-0" aria-hidden="true">
         <motion.svg

@@ -235,7 +235,7 @@ export function FilterGrid<T>({
               <span
                 aria-hidden
                 className={`pointer-events-none absolute inset-0 rounded-[6px] border group-focus-visible:border-[#0F6FFF] dark:group-focus-visible:border-[#2E8BFF] ${
-                  on ? "border-transparent" : "border-black/[0.13] dark:border-white/[0.14]"
+                  on ? "border-transparent" : "border-black/[0.13] dark:border-white/[0.1]"
                 }`}
               />
               <span className="relative col-start-1 row-start-1 inline-grid">
@@ -296,7 +296,7 @@ export function FilterGrid<T>({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98, transition: leave }}
                 transition={step}
-                className="min-w-0 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white p-2.5 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none"
+                className="min-w-0 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white p-2.5 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none"
               >
                 {renderItem(item)}
               </motion.li>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Ring } from "@/components/site/ring";
 
-const ROOM = 205;
+const ROOM = 250;
 
 /** The ring at the foot of the index. It is only there while the list leaves it room: when the list grows down into it the ring fades out, and it fades back in when the space opens again. */
 export function SideRing() {

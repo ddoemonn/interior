@@ -136,8 +136,8 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
       aria-pressed={revealed ? mine : undefined}
       className={`group relative h-9 w-full overflow-hidden rounded-[8px] border text-left outline-none transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[7px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#2E8BFF]/[0.1] dark:focus-visible:after:shadow-[inset_0_0_0_1px_#2E8BFF] ${
         revealed
-          ? "cursor-default border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
-          : "border-black/[0.13] bg-white hover:bg-neutral-50 active:translate-y-px active:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
+          ? "cursor-default border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+          : "border-black/[0.13] bg-white hover:bg-neutral-50 active:translate-y-px active:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
       }`}
     >
       <motion.span

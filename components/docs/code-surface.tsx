@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionStyle } from "motion/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 
 const COLLAPSED = 288;
 const EXPANDED_MAX = 620;
+
+const REST = 104;
+const REST_END = 23;
+const EDGE = 28;
+const LINE = 21.25;
+const PAD = 28;
 
 const OPEN = { type: "spring", stiffness: 150, damping: 27, mass: 1 } as const;
 const FADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
@@ -13,9 +19,18 @@ const FADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const
 export function CodeSurface({ html, lines }: { html: string; lines: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(0);
+  const scroller = useRef<HTMLDivElement>(null);
+  const guess = Math.round(lines * LINE + PAD);
+  const [full, setFull] = useState(guess);
+  const [live, setLive] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const tall = guess > COLLAPSED + 40;
+  const base = useMotionValue(tall ? REST : 0);
+  const end = useMotionValue(tall ? REST_END : 0);
+  const near = useMotionValue(1);
+  const top = useMotionValue(0);
+  const bottom = useTransform(() => Math.max(base.get() * near.get(), end.get()));
+  const ready = useRef(false);
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -26,7 +41,11 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    const raf = requestAnimationFrame(() => setLive(true));
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [html]);
 
   const overflows = full > COLLAPSED + 40;
@@ -34,8 +53,54 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
   const target = open ? Math.min(full, EXPANDED_MAX) : COLLAPSED;
   const capped = open && full > EXPANDED_MAX;
 
+  const scrolls = expanded && capped;
+  const measured = full > 0;
+  const fade = !overflows ? 0 : !expanded ? REST : capped ? EDGE : 0;
+  const fadeEnd = overflows && !expanded ? REST_END : 0;
+
+  useEffect(() => {
+    if (!measured) return;
+    if (!ready.current || reduce) {
+      ready.current = true;
+      base.set(fade);
+      end.set(fadeEnd);
+      return;
+    }
+    const a = animate(base, fade, FADE);
+    const b = animate(end, fadeEnd, FADE);
+    return () => {
+      a.stop();
+      b.stop();
+    };
+  }, [measured, fade, fadeEnd, reduce, base, end]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    if (!scrolls) {
+      const rest = Math.min(el.scrollTop, EDGE);
+      if (reduce) {
+        top.set(rest);
+        near.set(1);
+        return;
+      }
+      const a = animate(top, rest, FADE);
+      const b = animate(near, 1, FADE);
+      return () => {
+        a.stop();
+        b.stop();
+      };
+    }
+    const read = () => {
+      top.set(Math.min(el.scrollTop, EDGE));
+      near.set(Math.min(1, Math.max(0, (full - EXPANDED_MAX - el.scrollTop) / EDGE)));
+    };
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    return () => el.removeEventListener("scroll", read);
+  }, [scrolls, full, reduce, top, near]);
+
   function toggle() {
-    setSettled(false);
     if (!expanded) {
       setExpanded(true);
       return;
@@ -54,16 +119,25 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
   }
 
   return (
-    <motion.div ref={wrap} className="relative scroll-mt-24" initial={false} animate={{ paddingBottom: expanded && overflows ? 48 : 0 }} transition={reduce ? { duration: 0 } : OPEN}>
+    <motion.div ref={wrap} className="relative scroll-mt-24" initial={false} animate={{ paddingBottom: expanded && overflows ? 48 : 0 }} transition={reduce || !live ? { duration: 0 } : OPEN}>
       <motion.div
+        ref={scroller}
         className={`relative ${
-          settled && capped ? "overflow-y-auto" : "overflow-hidden"
+          scrolls ? "overflow-y-auto" : "overflow-hidden"
         }`}
         initial={false}
-        animate={full ? { height: target } : {}}
-        transition={reduce ? { duration: 0 } : OPEN}
-        onAnimationComplete={() => setSettled(true)}
-        style={{ overflowAnchor: "none", contain: "paint" }}
+        animate={{ height: target }}
+        transition={reduce || !live ? { duration: 0 } : OPEN}
+        style={
+          {
+            overflowAnchor: "none",
+            contain: "paint",
+            "--cs-t": top,
+            "--cs-b": bottom,
+            "--cs-e": end,
+            maskImage: "linear-gradient(to bottom, transparent 0, #000 calc(var(--cs-t) * 1px), #000 calc(100% - var(--cs-b) * 1px), transparent calc(100% - var(--cs-e) * 1px))",
+          } as MotionStyle
+        }
       >
         <div
           ref={inner}
@@ -71,20 +145,6 @@ export function CodeSurface({ html, lines }: { html: string; lines: number }) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </motion.div>
-
-      {overflows && (
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[104px]"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent, var(--panel) 78%)",
-          }}
-          initial={false}
-          animate={{ opacity: expanded ? 0 : 1 }}
-          transition={reduce ? { duration: 0 } : FADE}
-        />
-      )}
 
       {overflows && (
         <motion.div

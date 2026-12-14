@@ -198,10 +198,10 @@ export function LongPressButton({
       transition={reduced ? INSTANT : POP}
       className={`group relative inline-flex h-9 select-none items-center rounded-[9px] border px-3.5 text-[13px] outline-none transition-[border-color,background-color,box-shadow,transform] duration-150 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${
         holding
-          ? "translate-y-px border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
+          ? "translate-y-px border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
           : fired
             ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.07] dark:border-[#2E8BFF] dark:bg-[#0F6FFF]/[0.12]"
-            : "border-black/[0.13] bg-white hover:bg-neutral-50 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
+            : "border-black/[0.13] bg-white hover:bg-neutral-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
       } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${className}`}
       style={{ touchAction: "manipulation", WebkitTouchCallout: "none" }}
       {...bind}

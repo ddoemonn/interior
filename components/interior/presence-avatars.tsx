@@ -243,7 +243,7 @@ export function PresenceAvatars({
     transition: reduced ? INSTANT : SLOT,
   };
   const chipClass =
-    "absolute left-0 top-0 grid place-items-center rounded-[9px] border border-black/[0.13] bg-white tabular-nums text-[10.5px] leading-none tabular-nums text-neutral-500 outline-none ring-2 ring-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:ring-[#0A0A0A] dark:shadow-none";
+    "absolute left-0 top-0 grid place-items-center rounded-[9px] border border-black/[0.13] bg-white tabular-nums text-[10.5px] leading-none tabular-nums text-neutral-500 outline-none ring-2 ring-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:ring-[#0A0A0A] dark:shadow-none";
 
   return (
     <div role="group" aria-label={label} className={`inline-flex items-center ${className}`}>

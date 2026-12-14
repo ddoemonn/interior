@@ -212,8 +212,8 @@ export function ReorderList<T>({
               style={{ touchAction: "pan-x" }}
               className={`relative flex items-center gap-2.5 rounded-[9px] border bg-white px-3 py-2.5 outline-none transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none dark:bg-[#0A0A0A] ${
                 lifted
-                  ? "z-10 cursor-grabbing border-black/[0.13] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_14px_28px_-16px_rgba(0,0,0,0.5)] dark:border-white/[0.14] dark:shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
-                  : "cursor-grab border-black/[0.13] dark:border-white/[0.14] dark:shadow-none"
+                  ? "z-10 cursor-grabbing border-black/[0.13] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_14px_28px_-16px_rgba(0,0,0,0.5)] dark:border-[#1A1A1A] dark:shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
+                  : "cursor-grab border-black/[0.13] dark:border-[#1A1A1A] dark:shadow-none"
               } ${
                 held
                   ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.04] dark:border-[#2E8BFF] dark:bg-[#0F6FFF]/[0.08]"

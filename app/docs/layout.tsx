@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/site/theme-toggle";
 import { LauncherButton } from "@/components/site/launcher";
 import { Logo } from "@/components/site/logo";
 import { SideRing } from "@/components/site/side-ring";
+import { Ready } from "@/components/docs/ready";
 
 export default function DocsLayout({
   children,
@@ -41,6 +42,7 @@ export default function DocsLayout({
           <div className="pointer-events-none sticky top-[72px] z-10 -mb-8 h-8" style={{ background: "linear-gradient(to bottom, var(--page), color-mix(in oklab, var(--page) 80%, transparent) 50%, transparent)" }} />
 
           {children}
+          <Ready />
 
           <div className="pointer-events-none sticky bottom-0 z-10 -mt-8 h-8" style={{ background: "linear-gradient(to top, var(--page), color-mix(in oklab, var(--page) 80%, transparent) 50%, transparent)" }} />
         </div>

@@ -65,8 +65,8 @@
   --stage: #0a0a0a;
   --sub: #0a0a0a;
 
-  --hairline: rgba(255, 255, 255, 0.11);
-  --hairline-strong: rgba(255, 255, 255, 0.2);
+  --hairline: rgba(255, 255, 255, 0.065);
+  --hairline-strong: rgba(255, 255, 255, 0.1);
 
   --ink: #ededed;
   --ink-2: #a1a1a1;
@@ -77,9 +77,9 @@
   --moss: #2fe582;
   --flag: #ff2d2d;
 
-  --ring: rgba(255, 255, 255, 0.14);
-  --ring-2: rgba(255, 255, 255, 0.18);
-  --well-ring: rgba(255, 255, 255, 0.14);
+  --ring: #1a1a1a;
+  --ring-2: rgba(255, 255, 255, 0.1);
+  --well-ring: rgba(255, 255, 255, 0.1);
   --btn-1: #0a0a0a;
   --btn-2: #0a0a0a;
   --key-1: #ededed;
@@ -87,7 +87,7 @@
   --on-key: #0a0a0a;
   --tint: rgba(255, 255, 255, 0.09);
 
-  --shadow-float: 0 0 0 1px var(--ring-2), 0 16px 30px -12px rgba(0, 0, 0, 0.8);
+  --shadow-float: 0 0 0 1px var(--ring), 0 16px 30px -12px rgba(0, 0, 0, 0.8);
 }
 
 @theme inline {
@@ -696,4 +696,32 @@ html:not(.dark) .docs-filter:focus-within {
   padding-left: 16px;
   padding-right: 16px;
   background: var(--slab);
+}
+
+@keyframes docs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes docs-rise {
+  from {
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+.docs-enter {
+  animation:
+    docs-fade 360ms linear backwards,
+    docs-rise 560ms cubic-bezier(0.4, 0, 0.1, 1) backwards;
+}
+html:not([data-ready]) .docs-enter {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-enter {
+    animation: docs-fade 200ms linear backwards;
+  }
+}
+[data-boot] * {
+  transition: none !important;
 }

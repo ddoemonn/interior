@@ -263,7 +263,7 @@ export function LogoMarquee({
   return (
     <section
       aria-label={label}
-      className={`relative isolate w-full min-w-0 max-w-full overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`relative isolate w-full min-w-0 max-w-full overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
       {...bind}
     >
       <div

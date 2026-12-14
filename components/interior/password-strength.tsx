@@ -212,7 +212,7 @@ export function PasswordStrength({
         <ul className="mt-3 grid gap-1.5">
           {evaluated.map((rule) => (
             <li key={rule.id} className="flex items-center gap-2">
-              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border border-black/[0.13] text-white dark:border-white/[0.14] dark:text-neutral-900">
+              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border border-black/[0.13] text-white dark:border-white/[0.1] dark:text-neutral-900">
                 <motion.span
                   className="absolute inset-0 rounded-[3px] bg-[#06B457]"
                   initial={false}

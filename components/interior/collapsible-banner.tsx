@@ -194,7 +194,7 @@ export function CollapsibleBanner({
         <div
           role="region"
           aria-labelledby={titleId}
-          className={`rounded-[11px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+          className={`rounded-[11px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
         >
           <div className="flex items-center gap-2.5 p-2.5">
             <span

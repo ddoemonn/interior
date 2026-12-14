@@ -353,7 +353,7 @@ function DeckCard({
         transformOrigin: "50% 100%",
         touchAction: "pan-y",
       }}
-      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none ${
+      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${
         active
           ? "cursor-grab shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_32px_-18px_rgba(0,0,0,0.55)] active:cursor-grabbing dark:shadow-[0_2px_16px_rgba(0,0,0,0.6)]"
           : " dark:shadow-none"
@@ -424,7 +424,7 @@ export function SwipeDeck<T>({
   const current = items[deck.index];
 
   const control =
-    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,opacity] duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF] dark:shadow-none ";
+    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,opacity] duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF] dark:shadow-none ";
 
   return (
     <div className={`w-full ${className}`}>

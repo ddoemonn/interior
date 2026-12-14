@@ -240,8 +240,8 @@ export function WizardSteps({
                 done
                   ? "border-transparent bg-[#0F6FFF] text-white"
                   : here
-                    ? "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
-                    : "border-black/[0.13] bg-white text-neutral-400 dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-500 dark:shadow-none"
+                    ? "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
+                    : "border-black/[0.13] bg-white text-neutral-400 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-500 dark:shadow-none"
               }`}
               initial={false}
               animate={{ scale: here ? 1 : 0.92 }}
@@ -319,7 +319,7 @@ export function WizardSteps({
         role="group"
         aria-label={position}
         style={{ height }}
-        className="relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-visible:border-[#2E8BFF]"
+        className="relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-visible:border-[#2E8BFF]"
       >
         <AnimatePresence initial={false} custom={direction}>
           <motion.div
@@ -366,7 +366,7 @@ export function WizardSteps({
                 intent.current = "panel";
                 back();
               }}
-              className="h-9 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.14] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none "
+              className="h-9 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none "
             >
               {backLabel}
             </motion.button>
