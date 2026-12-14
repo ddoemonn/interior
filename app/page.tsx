@@ -75,8 +75,7 @@ export default async function Home() {
 
         <main className="flex-1 px-6 sm:px-12">
           <div className="mx-auto w-full max-w-[900px]">
-            <section aria-label="Introduction" className="landing-hero relative py-24 text-center sm:py-56">
-              <span aria-hidden className="hero-floor" />
+            <section aria-label="Introduction" className="landing-hero relative py-20 text-center sm:py-40">
               <div className="relative z-[1]">
 
               <h1 className="mx-auto max-w-[22ch] text-balance text-[clamp(30px,8.6vw,38px)] font-medium leading-[1.06] tracking-[-0.045em] text-ink sm:text-[clamp(40px,6.2vw,72px)]">
