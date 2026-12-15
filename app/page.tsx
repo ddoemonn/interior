@@ -87,8 +87,8 @@ export default async function Home() {
               <div className="relative z-[1]">
               <a href={PRO} className="pro-pill group mx-auto mb-7 inline-flex h-9 items-center gap-2 rounded-full py-1 pl-2.5 pr-3.5 sm:pl-3 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink sm:mb-9 sm:h-10 sm:text-[14px]">
                 <NewBadge />
-                <span>
-                  Interior <span className="pro-sheen">Pro</span> is out: 100 animated blocks
+                <span className="whitespace-nowrap">
+                  Interior <span className="pro-sheen">Pro</span><span className="max-[420px]:hidden"> is out</span>: 100 animated blocks
                 </span>
                 <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent)] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px">
                   <path d="M7 17 17 7M8 7h9v9" />
