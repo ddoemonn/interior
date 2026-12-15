@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CodeBlock } from "@/components/docs/code-block";
 import { SHIPPED } from "@/lib/registry";
@@ -16,6 +17,18 @@ const selection: { slug: LandingDemoSlug; name: string; note: string }[] = [
   { slug: "segmented-control", name: "Segmented Control", note: "The selection travels. Nothing jumps." },
   { slug: "like-burst", name: "Like Burst", note: "Even a second tap is considered." },
 ];
+
+const HEART = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
+
+function PixelHeart() {
+  return (
+    <svg aria-hidden width="14" height="12" viewBox="0 0 7 6" shapeRendering="crispEdges" className="pixel-heart">
+      {HEART.flatMap((row, y) =>
+        [...row].map((on, x) => (on === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="var(--accent)" /> : null)),
+      )}
+    </svg>
+  );
+}
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -106,7 +119,11 @@ export function LandingSections() {
         </div>
         <div className="relative z-[1] flex items-center gap-5">
           <a href={`${GITHUB}/blob/main/LICENSE`} className="inline-flex min-h-11 items-center hover:text-ink">MIT license</a>
-          <a href="https://x.com/ozzyxs1a" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-ink">Made by Ozzy</a>
+          <a href="https://x.com/ozzyxs1a" target="_blank" rel="noreferrer" aria-label="Made with love by Ozzy" className="inline-flex min-h-11 items-center gap-1.5 hover:text-ink">
+            Made with <PixelHeart /> by
+            <Image src="/images/ozzy.png" alt="" width={36} height={36} className="size-[18px] rounded-full bg-white ring-1 ring-hairline" />
+            Ozzy
+          </a>
         </div>
       </footer>
     </>

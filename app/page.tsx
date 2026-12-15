@@ -85,14 +85,14 @@ export default async function Home() {
                 click.
               </h1>
 
-              <div className="mx-auto mt-7 grid max-w-[46ch] gap-3 text-[15px] leading-[1.65] text-ink-2 sm:mt-10 sm:gap-4 sm:text-[17px]">
+              <div className="mx-auto mt-7 grid max-w-[54ch] gap-3 text-pretty text-[15px] leading-[1.65] text-ink-2 sm:mt-10 sm:gap-4 sm:text-[17px]">
                 <p>
                   The fade a beat too slow. The spinner outliving the request. The
-                  row that jumps as it loads.
+                  row that jumps as it loads
                 </p>
                 <p>
                   Free, open-source React micro-interactions, argued out to the
-                  frame. The behaviour is finished; the style is yours.
+                  frame. The behaviour is finished; the style is yours
                 </p>
               </div>
 

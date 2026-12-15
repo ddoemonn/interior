@@ -725,3 +725,19 @@ html:not([data-ready]) .docs-enter {
 [data-boot] * {
   transition: none !important;
 }
+
+.pixel-heart {
+  animation: pixel-beat 1.2s steps(1, end) infinite;
+  transform-origin: 50% 60%;
+}
+@keyframes pixel-beat {
+  0%, 40%, 100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.15);
+  }
+  25% {
+    transform: scale(1.08);
+  }
+}
