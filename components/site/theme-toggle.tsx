@@ -11,7 +11,12 @@ export function ThemeToggle() {
   }, []);
 
   function set(next: boolean) {
+    const still = document.createElement("style");
+    still.textContent = "*:not([data-theme-thumb]),*::before,*::after{transition:none!important}";
+    document.head.appendChild(still);
     document.documentElement.classList.toggle("dark", next);
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
     try {
       localStorage.setItem("interior-theme", next ? "dark" : "light");
     } catch {}
@@ -26,6 +31,7 @@ export function ThemeToggle() {
     >
       <span
         aria-hidden
+        data-theme-thumb
         className="mat-cap absolute left-[3px] top-[3px] h-5 w-6 rounded-[5px] transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{
           transform: dark ? "translateX(24px)" : "translateX(0px)",

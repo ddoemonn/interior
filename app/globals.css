@@ -49,6 +49,8 @@
   --key-hi: transparent;
   --on-key: #ffffff;
   --tint: rgba(0, 0, 0, 0.06);
+  --fill-1: #f4f4f4;
+  --fill-2: #ffffff;
 
   --shadow-float: 0 0 0 1px var(--ring-2), 0 14px 28px -14px rgba(0, 0, 0, 0.2);
   --shadow-lift: 0 0 0 1px var(--ring);
@@ -86,6 +88,8 @@
   --key-2: #ededed;
   --on-key: #0a0a0a;
   --tint: rgba(255, 255, 255, 0.09);
+  --fill-1: #161616;
+  --fill-2: #242424;
 
   --shadow-float: 0 0 0 1px var(--ring), 0 16px 30px -12px rgba(0, 0, 0, 0.8);
 }
@@ -143,8 +147,7 @@ body {
 }
 
 .mat-well {
-  background: var(--well);
-  box-shadow: var(--shadow-well);
+  background: var(--fill-1);
 }
 
 .mat-stage {
@@ -153,8 +156,13 @@ body {
 }
 
 .mat-cap {
-  background: var(--btn-1);
-  box-shadow: var(--shadow-cap);
+  background: var(--fill-1);
+}
+
+.mat-well .mat-cap,
+.mat-cap .mat-well,
+.docs-card .mat-cap {
+  background: var(--fill-2);
 }
 
 .mat-ink {
@@ -680,14 +688,6 @@ html:has(.landing-panel)::-webkit-scrollbar {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
-/* on the pale index the filter is a white field with a drawn edge, or it is the same grey as what it sits on */
-html:not(.dark) .docs-filter:not(:focus-within) {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.11);
-}
-html:not(.dark) .docs-filter:focus-within {
-  background: #ffffff;
-}
 
 /* the index list is opaque and only as tall as its rows, so the ring shows in the empty space under it and never behind the names */
 .docs-side .docs-nav-scroll {
