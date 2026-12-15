@@ -548,14 +548,51 @@ html:has(.landing-panel)::-webkit-scrollbar {
   }
 }
 
+/* The hero stands on one thing: a floor. The lower part of the section is a floor of planks running away from you to the horizon
+   behind the words, each plank a raised strip with a lit edge and a dark seam, one of them the accent colour. It is the same floor the
+   demos stand on and the mark has inside it, at the size of the page. It dissolves upward and never leaves its section. */
 .landing-hero {
   clip-path: inset(0 -100vw);
 }
+.hero-floor {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100cqw;
+  height: 70%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the planks lie on a plane tipped away from you; the fade is on the plane itself, so it thins out with distance rather than being cut off */
+.hero-floor::before,
+.hero-floor::after {
+  content: "";
+  position: absolute;
+  inset: -40% -70% 0 -70%;
+  transform: perspective(900px) rotateX(71deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, black 0, rgba(0, 0, 0, 0.7) 22%, rgba(0, 0, 0, 0.28) 48%, rgba(0, 0, 0, 0.07) 70%, transparent 88%);
+  mask-image: linear-gradient(to top, black 0, rgba(0, 0, 0, 0.7) 22%, rgba(0, 0, 0, 0.28) 48%, rgba(0, 0, 0, 0.07) 70%, transparent 88%);
+}
+/* the accent plank is laid on the same 128px grid as the others, counted from the same edge, so its seams fall exactly on theirs */
+.hero-floor::before {
+  background:
+    linear-gradient(90deg, var(--plank-seam) 0 2px, var(--accent) 2px) round(down, 120cqw + 250px, 128px) 0 / 128px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--plank-seam) 0 2px, var(--plank-1) 2px 128px);
+}
+.hero-floor::after {
+  display: none;
+}
 :root {
   --slab: #ffffff;
+  --plank-1: #fafafa;
+  --plank-seam: #dcdcdc;
 }
 .dark {
   --slab: #000000;
+  --plank-1: #0c0c0c;
+  --plank-seam: #333333;
 }
 .sk-raised {
   background: var(--btn-1);
