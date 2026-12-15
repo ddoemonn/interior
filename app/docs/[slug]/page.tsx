@@ -12,6 +12,8 @@ import { bleedDemos, demos } from "@/lib/demos";
 import { getCategoryOf, getEntry, readyEntries } from "@/lib/registry";
 import { GITHUB, SITE, SOCIAL_IMAGE } from "@/lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return readyEntries.map((e) => ({ slug: e.slug }));
 }

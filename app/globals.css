@@ -741,3 +741,257 @@ html:not([data-ready]) .docs-enter {
     transform: scale(1.08);
   }
 }
+
+.side-card-slot {
+  --sc-soft: cubic-bezier(0.4, 0, 0.1, 1);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 320ms var(--sc-soft), transform 520ms var(--sc-soft);
+}
+.side-card-slot[data-shown] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.side-card {
+  --sc-ink: var(--ink);
+  --sc-face: color-mix(in oklab, var(--ink) 3%, var(--page));
+  --sc-blue: #0f6fff;
+  --sc-line: color-mix(in oklab, var(--sc-ink) 34%, var(--sc-face));
+  --sc-soft-line: color-mix(in oklab, var(--sc-ink) 18%, var(--sc-face));
+  --sc-t: color-mix(in oklab, var(--sc-ink) 4%, var(--sc-face));
+  --sc-l: color-mix(in oklab, var(--sc-ink) 9%, var(--sc-face));
+  --sc-r: color-mix(in oklab, var(--sc-ink) 14%, var(--sc-face));
+  --sc-sheet: var(--sc-face);
+  --sc-bl: color-mix(in oklab, var(--sc-blue) 80%, #000);
+  --sc-br: color-mix(in oklab, var(--sc-blue) 64%, #000);
+  --sc-soft: cubic-bezier(0.4, 0, 0.1, 1);
+  background: var(--sc-face);
+}
+.dark .side-card {
+  --sc-face: var(--docs-card);
+  --sc-line: color-mix(in oklab, var(--sc-ink) 40%, var(--sc-face));
+  --sc-t: color-mix(in oklab, var(--sc-ink) 8%, var(--sc-face));
+  --sc-l: color-mix(in oklab, var(--sc-ink) 13%, var(--sc-face));
+  --sc-r: color-mix(in oklab, var(--sc-ink) 18%, var(--sc-face));
+}
+.side-card svg polygon {
+  stroke: var(--sc-line);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.side-card .sc-t {
+  fill: var(--sc-t);
+}
+.side-card .sc-l {
+  fill: var(--sc-l);
+}
+.side-card .sc-r {
+  fill: var(--sc-r);
+}
+.side-card .sc-well {
+  fill: var(--sc-l);
+  stroke: var(--sc-soft-line);
+}
+.side-card svg .sc-shadow {
+  fill: color-mix(in oklab, var(--sc-ink) 12%, var(--sc-face));
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-shadow-in 720ms var(--sc-soft) 120ms both, sc-shadow 2.6s ease-in-out 1.6s infinite alternate;
+}
+.side-card .sc-blue .sc-t {
+  fill: var(--sc-blue);
+}
+.side-card .sc-blue .sc-l {
+  fill: var(--sc-bl);
+}
+.side-card .sc-blue .sc-r {
+  fill: var(--sc-br);
+}
+.side-card svg .sc-blue polygon {
+  stroke: var(--sc-blue);
+}
+.side-card .sc-blue {
+  animation: sc-fade 220ms ease 700ms both;
+}
+.side-card svg .sc-cap {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  animation: sc-fade 220ms ease 700ms both;
+}
+.side-card .sc-in {
+  animation: sc-in 420ms var(--sc-soft) both;
+}
+.side-card .sc-in-late {
+  animation-delay: 160ms;
+}
+.side-card .sc-drop {
+  animation: sc-drop 720ms var(--sc-soft) 120ms both;
+}
+.side-card .sc-bob {
+  animation: sc-bob 2.6s ease-in-out 1.6s infinite alternate;
+}
+.side-card .sc-check {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: sc-draw 420ms cubic-bezier(0.65, 0, 0.35, 1) 880ms forwards;
+}
+.side-card svg .sc-ring {
+  fill: none;
+  stroke: var(--sc-blue);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-ring 900ms cubic-bezier(0.23, 1, 0.32, 1) 1280ms both;
+}
+@keyframes sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes sc-shadow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes sc-shadow {
+  to {
+    transform: scale(0.9);
+  }
+}
+@keyframes sc-bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@keyframes sc-draw {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sc-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-card *,
+  .side-card-slot {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .side-card .sc-bob,
+  .side-card svg .sc-shadow {
+    animation: none !important;
+  }
+}
+@property --sc-sx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --sc-sy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.side-card-press {
+  --sc-spring: linear(0, 0.057, 0.179, 0.319, 0.453, 0.571, 0.669, 0.748, 0.811, 0.859, 0.895, 0.923, 0.944, 0.959, 0.97, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  background: var(--ink);
+  color: var(--page);
+  scale: var(--sc-sx) var(--sc-sy);
+  transition: --sc-sx 240ms var(--sc-spring), --sc-sy 360ms var(--sc-spring), background-color 150ms ease;
+}
+.side-card-press:active {
+  --sc-sx: 0.97;
+  --sc-sy: 0.93;
+  transition-duration: 160ms, 120ms, 150ms;
+}
+
+.pro-sheen {
+  color: transparent;
+  background: linear-gradient(100deg, var(--accent) 0%, var(--accent) 38%, #9cc4ff 50%, var(--accent) 62%, var(--accent) 100%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: pro-sheen 5s cubic-bezier(0.4, 0, 0.1, 1) 1.2s infinite;
+}
+@keyframes pro-sheen {
+  0% {
+    background-position: 100% 0;
+  }
+  36%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-sheen {
+    animation: none;
+  }
+}
+
+@property --pro-orbit {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.pro-pill {
+  --pro-ring: color-mix(in oklab, var(--ink) 14%, transparent);
+  position: relative;
+  isolation: isolate;
+}
+.pro-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--pro-orbit), var(--pro-ring) 0deg, var(--pro-ring) 250deg, color-mix(in oklab, var(--accent) 70%, transparent) 300deg, #9cc4ff 330deg, color-mix(in oklab, var(--accent) 70%, transparent) 345deg, var(--pro-ring) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: pro-orbit 4.8s linear infinite;
+}
+@keyframes pro-orbit {
+  to {
+    --pro-orbit: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-pill::before {
+    animation: none;
+  }
+}

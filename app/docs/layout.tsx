@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/site/breadcrumb";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { LauncherButton } from "@/components/site/launcher";
 import { Logo } from "@/components/site/logo";
+import { PRO } from "@/lib/site";
 import { SideRing } from "@/components/site/side-ring";
 import { Ready } from "@/components/docs/ready";
 
@@ -35,6 +36,13 @@ export default function DocsLayout({
               <Breadcrumb />
             </div>
             <span className="flex-1" />
+            <a href={PRO} className="pro-pill group inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] px-2.5 text-[11.5px] font-medium text-ink-2 transition-colors hover:text-ink">
+              <span className="max-sm:hidden">Interior</span>
+              <span className="pro-sheen">Pro</span>
+              <svg aria-hidden width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--accent)] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
             <LauncherButton />
             <ThemeToggle />
           </header>

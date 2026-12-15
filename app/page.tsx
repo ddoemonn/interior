@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { Logo } from "@/components/site/logo";
+import { NewBadge } from "@/components/site/new-badge";
 import { LandingSections } from "@/components/site/landing-sections";
 import { LIBRARY_FEATURE, VIDEO_FEATURE } from "@/lib/testimonials";
-import { GITHUB, SEO_DESCRIPTION, SITE, TITLE } from "@/lib/site";
+import { GITHUB, PRO, SEO_DESCRIPTION, SITE, TITLE } from "@/lib/site";
 
 const STAR_BADGE = /^\d+(\.\d+)?[kKmM]?$/;
 
@@ -70,6 +71,12 @@ export default async function Home() {
             <a href="#components" className="inline-flex min-h-11 items-center hover:text-ink">Components</a>
             <a href="#install" className="inline-flex min-h-11 items-center hover:text-ink">Get started</a>
           </nav>
+          <a href={PRO} className="pro-link group mr-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink">
+            <span className="pro-sheen">Pro</span>
+            <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--accent)] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
           <ThemeToggle />
         </header>
 
@@ -78,6 +85,15 @@ export default async function Home() {
             <section aria-label="Introduction" className="landing-hero relative py-24 text-center sm:py-56">
               <span aria-hidden className="hero-floor" />
               <div className="relative z-[1]">
+              <a href={PRO} className="pro-pill group mx-auto mb-7 inline-flex h-9 items-center gap-2 rounded-full py-1 pl-2.5 pr-3.5 sm:pl-3 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink sm:mb-9 sm:h-10 sm:text-[14px]">
+                <NewBadge />
+                <span>
+                  Interior <span className="pro-sheen">Pro</span> is out: 100 animated blocks
+                </span>
+                <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent)] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
 
               <h1 className="mx-auto max-w-[22ch] text-balance text-[clamp(30px,8.6vw,38px)] font-medium leading-[1.06] tracking-[-0.045em] text-ink sm:text-[clamp(40px,6.2vw,72px)]">
                 Software feels cheap in the{" "}

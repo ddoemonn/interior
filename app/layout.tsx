@@ -16,18 +16,15 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f0f0f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
-  ],
+  themeColor: "#000000",
 };
 
 export const metadata: Metadata = {
   // without this, Next emits a relative og:image and no crawler can resolve it
   metadataBase: new URL(SITE),
   title: {
-    default: SEO_TITLE,
-    template: "%s — interior.dev",
+    default: "Interior",
+    template: "%s · Interior",
   },
   description: SEO_DESCRIPTION,
   applicationName: "interior.dev",

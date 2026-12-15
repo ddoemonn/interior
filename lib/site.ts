@@ -1,4 +1,5 @@
 export const SITE = "https://www.interior.dev";
+export const PRO = "https://pro.interior.dev";
 export const GITHUB = "https://github.com/ddoemonn/interior";
 export const TITLE = "interior.dev";
 export const DESCRIPTION =

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
-  animate,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -37,6 +36,7 @@ export function useHoldToConfirm({
 }: UseHoldToConfirmOptions) {
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<HoldPhase>("idle");
+  const progress = useMotionValue(0);
 
   const phaseRef = useRef<HoldPhase>("idle");
   const down = useRef(false);
@@ -61,9 +61,10 @@ export function useHoldToConfirm({
     down.current = false;
     elapsed.current = 0;
     origin.current = null;
+    progress.set(0);
     setStep(0);
     move("idle");
-  }, [move]);
+  }, [move, progress]);
 
   const begin = useCallback(
     (point?: { x: number; y: number }) => {
@@ -89,6 +90,7 @@ export function useHoldToConfirm({
           elapsed.current = duration;
           down.current = false;
           origin.current = null;
+          progress.set(1);
           setStep(steps);
           move("committed");
           if (haptic) navigator.vibrate?.(14);
@@ -100,10 +102,13 @@ export function useHoldToConfirm({
           raf.current = 0;
           elapsed.current = 0;
           origin.current = null;
+          progress.set(0);
           setStep(0);
           move("idle");
           return;
         }
+
+        progress.set(elapsed.current / duration);
 
         const s = Math.min(
           steps,
@@ -115,7 +120,7 @@ export function useHoldToConfirm({
 
       raf.current = requestAnimationFrame(loop);
     },
-    [disabled, duration, steps, releaseRate, haptic, move],
+    [disabled, duration, steps, releaseRate, haptic, move, progress],
   );
 
   const release = useCallback(() => {
@@ -187,7 +192,7 @@ export function useHoldToConfirm({
     step,
     steps,
     phase,
-    progress: step / steps,
+    progress,
     reset,
   };
 }
@@ -217,7 +222,7 @@ export function HoldToConfirm({
   disabled = false,
   className = "",
 }: HoldToConfirmProps) {
-  const { bind, phase, reset } = useHoldToConfirm({
+  const { bind, phase, reset, progress } = useHoldToConfirm({
     onConfirm,
     onAbort,
     duration,
@@ -232,45 +237,16 @@ export function HoldToConfirm({
   const committed = phase === "committed";
   const seconds = Math.round(duration / 100) / 10;
 
-  const swept = useMotionValue(0);
-  const clipPath = useTransform(
-    swept,
-    (v) => `inset(0 ${(1 - v) * 100}% 0 0)`,
-  );
+  const clipPath = useTransform(progress, (v) => {
+    const shown = reduced ? (v > 0 ? 1 : 0) : v;
+    return `inset(0 ${(1 - shown) * 100}% 0 0)`;
+  });
 
   useEffect(() => {
     if (phase !== "committed" || resetAfter <= 0) return;
     const back = setTimeout(reset, resetAfter);
     return () => clearTimeout(back);
   }, [phase, resetAfter, reset]);
-
-  useEffect(() => {
-    if (reduced) {
-      swept.set(phase === "holding" || phase === "committed" ? 1 : 0);
-      return;
-    }
-
-    if (phase === "committed") {
-      const controls = animate(swept, 1, { duration: 0.12, ease: "linear" });
-      return () => controls.stop();
-    }
-
-    const from = swept.get();
-
-    if (phase === "holding") {
-      const controls = animate(swept, 1, {
-        duration: (duration * (1 - from)) / 1000,
-        ease: "linear",
-      });
-      return () => controls.stop();
-    }
-
-    const controls = animate(swept, 0, {
-      duration: (duration * from) / releaseRate / 1000,
-      ease: [0.23, 1, 0.32, 1],
-    });
-    return () => controls.stop();
-  }, [phase, duration, releaseRate, reduced, swept]);
 
   return (
     <button
