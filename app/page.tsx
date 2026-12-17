@@ -62,16 +62,16 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }}
       />
       <div className="landing-panel relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-black">
-        <header className="nav-slab flex h-12 shrink-0 items-center gap-4 px-5">
+        <header className="nav-slab flex h-14 shrink-0 items-center gap-5 px-5 sm:px-7">
           <span className="landing-rail-from relative">
-            <Logo />
+            <Logo size={15} />
           </span>
           <span className="flex-1" />
-          <nav aria-label="Main" className="mr-2 hidden items-center gap-5 text-[13px] font-medium text-ink-3 sm:flex">
+          <nav aria-label="Main" className="mr-2 hidden items-center gap-6 text-[14px] font-medium text-ink-3 sm:flex">
             <a href="#components" className="inline-flex min-h-11 items-center hover:text-ink">Components</a>
             <a href="#install" className="inline-flex min-h-11 items-center hover:text-ink">Get started</a>
           </nav>
-          <a href={PRO} className="pro-link group mr-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink">
+          <a href={PRO} className="pro-link group mr-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink">
             <span className="pro-sheen">Pro</span>
             <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--accent)] transition-transform duration-200 ease-out group-hover:-translate-y-px group-hover:translate-x-px">
               <path d="M7 17 17 7M8 7h9v9" />
