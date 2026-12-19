@@ -1,6 +1,6 @@
 # interior[.]dev
 
-<img width="1200" height="630" alt="og" src="https://github.com/user-attachments/assets/81973fb4-3238-4708-8510-d0c2ca0d0556" />
+<img width="2400" height="1260" alt="og-2026-12-17" src="https://github.com/user-attachments/assets/892e5112-9644-4622-8a00-dfeb1fe22026" />
 
 
 Micro-interactions for React, built for the half-second after a click.
