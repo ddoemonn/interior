@@ -995,3 +995,28 @@ html:not([data-ready]) .docs-enter {
     animation: none;
   }
 }
+
+.lost-slot {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.14em, #000 calc(100% - 0.14em), transparent 100%);
+}
+
+.lost-reel {
+  display: block;
+  transform: translateY(var(--to));
+  animation: lost-roll 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+}
+
+@keyframes lost-roll {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lost-reel {
+    animation: none;
+  }
+}
