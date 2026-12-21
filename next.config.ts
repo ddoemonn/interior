@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/pro", destination: "https://pro.interior.dev", permanent: false }];
+  },
   async headers() {
     return [
       {
