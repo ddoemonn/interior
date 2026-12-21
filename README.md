@@ -9,6 +9,9 @@ Everybody builds these components. Almost nobody finishes them. The missing
 twenty percent is always the same three things: a jump, a restart, an animation
 that ignores the person watching it. This set ships that last twenty percent.
 
+Need the whole screen? [**interior Pro**](https://pro.interior.dev) has billing,
+data tables, agent runs and more, finished to the same half-second.
+
 ## How it works
 
 There is no package. Every component is one file in
