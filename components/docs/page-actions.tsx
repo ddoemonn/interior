@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRightIcon,
@@ -8,6 +9,7 @@ import {
   CheckIcon,
   CopyIcon,
   FileTextIcon,
+  PlugsConnectedIcon,
   TerminalIcon,
 } from "@phosphor-icons/react";
 
@@ -138,7 +140,7 @@ export function PageActions({
 
   return (
     <div ref={root} className="relative ml-auto shrink-0">
-      <div className="mat-cap flex h-8 items-stretch rounded-[10px] text-[12.5px] font-medium text-ink-2">
+      <div className="mat-cap mat-cap-2 flex h-8 items-stretch rounded-[10px] text-[12.5px] font-medium text-ink-2">
         <button
           type="button"
           onClick={() => copy(markdown, "page")}
@@ -267,6 +269,11 @@ export function PageActions({
             </button>
 
             <div aria-hidden className="mx-2.5 my-1.5 h-px bg-[var(--hairline)]" />
+
+            <Link role="menuitem" tabIndex={-1} href="/docs/ai" className={row} {...hover} onClick={() => setOpen(false)}>
+              <PlugsConnectedIcon size={15} aria-hidden className="shrink-0 text-ink-3" />
+              <span className="flex-1">Connect your agent</span>
+            </Link>
 
             {targets.map((target) => (
               <a

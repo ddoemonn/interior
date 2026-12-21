@@ -70,6 +70,7 @@ export default async function Home() {
           <nav aria-label="Main" className="mr-2 hidden items-center gap-6 text-[14px] font-medium text-ink-3 sm:flex">
             <a href="#components" className="inline-flex min-h-11 items-center hover:text-ink">Components</a>
             <a href="#install" className="inline-flex min-h-11 items-center hover:text-ink">Get started</a>
+            <Link href="/docs/ai" className="inline-flex min-h-11 items-center hover:text-ink">Use with AI</Link>
           </nav>
           <a href={PRO} className="pro-link group mr-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink">
             <span className="pro-sheen">Pro</span>

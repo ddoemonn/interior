@@ -12,6 +12,16 @@ that ignores the person watching it. This set ships that last twenty percent.
 Need the whole screen? [**interior Pro**](https://pro.interior.dev) has billing,
 data tables, agent runs and more, finished to the same half-second.
 
+## Use it with your agent
+
+Free, no key. In Claude Code:
+
+```
+claude mcp add --transport http interior https://www.interior.dev/api/mcp
+```
+
+Claude, Codex, Cursor and VS Code are on [the setup page](https://www.interior.dev/docs/ai).
+
 ## How it works
 
 There is no package. Every component is one file in

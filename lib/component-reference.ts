@@ -3,11 +3,14 @@ import path from "node:path";
 import { getCategoryOf, type Entry } from "@/lib/registry";
 import { GITHUB, SITE } from "@/lib/site";
 
-export async function componentReference(entry: Entry) {
-  const source = await fs.readFile(
+export function componentSource(entry: Entry) {
+  return fs.readFile(
     path.join(process.cwd(), "components/interior", `${entry.slug}.tsx`),
     "utf8",
   );
+}
+
+export function componentDocs(entry: Entry) {
   const category = getCategoryOf(entry.slug);
   const props = entry.props?.map((prop) => [
     `- \`${prop.name}\` (\`${prop.type}\`)${prop.default ? ` — default: \`${prop.default}\`` : ""}`,
@@ -45,6 +48,13 @@ export async function componentReference(entry: Entry) {
     "",
     entry.notes?.map((note) => `- ${note}`).join("\n") ?? "",
     "",
+  ].join("\n");
+}
+
+export async function componentReference(entry: Entry) {
+  const source = await componentSource(entry);
+  return [
+    componentDocs(entry),
     `### Source (\`${entry.src}\`)`,
     "",
     "```tsx",

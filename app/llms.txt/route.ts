@@ -1,5 +1,5 @@
 import { categories } from "@/lib/registry";
-import { SEO_DESCRIPTION, GITHUB, SITE } from "@/lib/site";
+import { SEO_DESCRIPTION, GITHUB, MCP, SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -27,6 +27,7 @@ export function GET() {
     `- Full documentation with component source: ${SITE}/llms-full.txt`,
     `- Install for any component: \`bun add motion\`, then copy the file from its docs page`,
     `- shadcn registry: \`bunx shadcn@latest add @interior/<name>\` — catalog at ${SITE}/r/registry.json`,
+    `- MCP server, free and without a key: ${MCP} (setup: ${SITE}/docs/ai)`,
     "",
     sections,
     "",

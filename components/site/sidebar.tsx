@@ -111,6 +111,16 @@ export function Sidebar() {
         )}
       </div>
       <motion.div layoutScroll className="docs-nav-scroll fade-y no-bar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8 pt-1">
+        {!query && (
+          <Link
+            href="/docs/ai"
+            aria-current={slug === "ai" ? "page" : undefined}
+            className={`mb-1 flex h-[32px] items-center rounded-[9px] px-2.5 text-[13px] hover:bg-well ${slug === "ai" ? "font-medium text-ink" : "text-ink-2 hover:text-ink"}`}
+          >
+            Use with AI
+          </Link>
+        )}
+
         {groups.length === 0 && (
           <p className="px-2.5 py-6 text-[12.5px] text-ink-3">
             Nothing matches “{q.trim()}”.

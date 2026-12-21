@@ -161,7 +161,8 @@ body {
 
 .mat-well .mat-cap,
 .mat-cap .mat-well,
-.docs-card .mat-cap {
+.docs-card .mat-cap,
+.dark .mat-cap-2 {
   background: var(--fill-2);
 }
 

@@ -38,6 +38,7 @@ export function Launcher() {
   const items = useMemo<CommandItem[]>(() => {
     const rows: CommandItem[] = [
       { id: "/docs", label: "Overview", hint: "Docs", keywords: "home start why" },
+      { id: "/docs/ai", label: "Use with AI", hint: "Docs", keywords: "mcp server claude code codex cursor vs code agent connect" },
       { id: "/", label: "Landing", hint: "Site", keywords: "home index" },
     ];
 

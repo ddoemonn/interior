@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/api/mcp": ["./components/interior/**/*"] },
   async redirects() {
     return [{ source: "/pro", destination: "https://pro.interior.dev", permanent: false }];
   },
