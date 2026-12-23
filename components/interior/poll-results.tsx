@@ -11,9 +11,10 @@ import {
   useTransform,
 } from "motion/react";
 
-const FILL = { type: "spring", stiffness: 210, damping: 34, mass: 0.9 } as const;
+const FILL = { type: "spring", visualDuration: 0.56, bounce: 0 } as const;
 
-const POP = { type: "spring", stiffness: 640, damping: 22, mass: 0.7 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const FADE = { duration: 0.14, ease: "linear" } as const;
 const EASE = [0.23, 1, 0.32, 1] as const;
 const ENTER = { duration: 0.2, ease: EASE } as const;
 const STILL = { duration: 0 } as const;
@@ -105,7 +106,6 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
     (p) => `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0 round 5px)`,
   );
 
-  const [landed, setLanded] = useState(false);
   const readout = useRef<HTMLSpanElement | null>(null);
 
   useMotionValueEvent(progress, "change", (p) => {
@@ -119,25 +119,22 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
     if (!revealed) return;
     if (reduced) {
       progress.jump(share);
-      setLanded(true);
       return;
     }
     const controls = animate(progress, share, FILL);
-    void controls.finished.then(() => setLanded(true));
     return () => controls.stop();
   }, [revealed, share, reduced, progress]);
 
   return (
-    // eslint-disable-next-line jsx-a11y/control-has-associated-label
     <button
       type="button"
       onClick={onPick}
       aria-disabled={revealed}
       aria-pressed={revealed ? mine : undefined}
-      className={`group relative h-9 w-full overflow-hidden rounded-[8px] border text-left outline-none transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[7px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#2E8BFF]/[0.1] dark:focus-visible:after:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+      className={`group relative h-9 w-full overflow-hidden rounded-[9px] text-left outline-none transition-[border-color,background-color,box-shadow,transform] duration-200 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:rounded-[9px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#0F6FFF]/[0.1] ${
         revealed
-          ? "cursor-default border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-          : "border-black/[0.13] bg-white hover:bg-neutral-50 active:translate-y-px active:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
+          ? "cursor-default bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none dark:bg-white/[0.05]"
+          : "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none dark:bg-white/[0.05] hover:shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:hover:shadow-none dark:hover:bg-white/[0.08] active:translate-y-px"
       }`}
     >
       <motion.span
@@ -161,13 +158,13 @@ function Row({ label, share, winner, mine, revealed, reduced, onPick }: RowProps
         </span>
         <span className="grid size-4 shrink-0 place-items-center">
           <AnimatePresence initial={false}>
-            {revealed && winner && landed ? (
+            {revealed && winner ? (
               <motion.span
                 key="win"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, transition: STILL }}
-                transition={reduced ? STILL : POP}
+                exit={{ opacity: 0, transition: reduced ? STILL : FADE }}
+                transition={reduced ? STILL : CELL}
                 className="text-neutral-900 dark:text-neutral-100"
               >
                 {Tick}
@@ -253,7 +250,7 @@ export function PollResults({
         <motion.span
           initial={false}
           animate={{ opacity: poll.revealed ? 1 : 0 }}
-          transition={reduced ? STILL : { ...ENTER, delay: 0.4 }}
+          transition={reduced ? STILL : ENTER}
           className="inline-block"
         >
           {poll.total.toLocaleString("en-US")} votes

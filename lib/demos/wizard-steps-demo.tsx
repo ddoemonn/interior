@@ -4,7 +4,7 @@ import { useState } from "react";
 import { WizardSteps } from "@/components/interior/wizard-steps";
 
 const row =
-  "flex items-center justify-between gap-3 rounded-[9px] bg-sub px-3 py-2 text-[12.5px]";
+  "flex items-center justify-between gap-3 rounded-[9px] bg-black/[0.05] dark:bg-white/[0.05] px-3 py-2 text-[12.5px]";
 
 const steps = [
   {

@@ -56,7 +56,7 @@ export function ModalDemo() {
               whileTap={DOWN}
               transition={PRESS}
               onClick={() => setOpen(false)}
-              className="h-8 rounded-[8px] border border-black/[0.13] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.1] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF]"
+              className="h-8 rounded-[8px] border border-transparent bg-black/[0.05] dark:bg-white/[0.05] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-black/[0.08] focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100 dark:hover:bg-white/[0.08]"
             >
               Cancel
             </motion.button>
@@ -65,7 +65,7 @@ export function ModalDemo() {
               whileTap={working ? undefined : DOWN}
               transition={PRESS}
               onClick={confirm}
-              className="grid h-8 place-items-center rounded-[8px] bg-[#171717] px-3 text-[12.5px] font-medium text-white outline-none transition-[background-color] duration-150 hover:bg-[#383838] focus-visible:shadow-[0_0_0_2px_#fff,0_0_0_4px_#0F6FFF] disabled:opacity-60 dark:bg-[#EDEDED] dark:text-[#0A0A0A] dark:hover:bg-[#CCCCCC] dark:focus-visible:shadow-[0_0_0_2px_#0A0A0A,0_0_0_4px_#2E8BFF]"
+              className="grid h-8 place-items-center rounded-[8px] bg-[#171717] px-3 text-[12.5px] font-medium text-white outline-none transition-[background-color] duration-150 hover:bg-[#383838] focus-visible:shadow-[0_0_0_2px_#fff,0_0_0_4px_#0F6FFF] disabled:opacity-60 dark:bg-[#EDEDED] dark:text-[#0A0A0A] dark:hover:bg-[#CCCCCC] dark:focus-visible:shadow-[0_0_0_2px_#0A0A0A,0_0_0_4px_#0F6FFF]"
             >
               <span aria-hidden className="invisible col-start-1 row-start-1">
                 Deleting

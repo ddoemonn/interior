@@ -14,9 +14,14 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
 const EASE = [0.23, 1, 0.32, 1] as const;
-
+const NOTE_IN = { duration: 0.16, ease: "linear", delay: 0.1 } as const;
+const NOTE_OUT = { duration: 0.11, ease: "linear" } as const;
+const INSTANT = { duration: 0 } as const;
+const SHAKE = Array.from({ length: 21 }, (_, i) => {
+  const t = i / 20;
+  return Math.round(-6.5 * Math.exp(-3 * t) * Math.sin(t * Math.PI * 5) * 100) / 100;
+});
 
 export type OtpMode = "numeric" | "alphanumeric";
 
@@ -355,7 +360,6 @@ export function OtpInput({
   }, [autoFocus, disabled, focusAt]);
 
   const enter = reduced ? { duration: 0 } : { duration: 0.22, ease: EASE };
-  const swap = reduced ? { duration: 0 } : CROSSFADE;
   const hasStatus =
     hint.length > 0 || errorMessage.length > 0 || successMessage.length > 0;
 
@@ -363,7 +367,7 @@ export function OtpInput({
   const messageTone = error
     ? "text-[#F0141E] dark:text-[#FF2D2D]"
     : success
-      ? "text-[#06B457] dark:text-[#2FE582]"
+      ? "text-[#06B457]"
       : "text-neutral-500 dark:text-neutral-400";
 
   return (
@@ -373,9 +377,9 @@ export function OtpInput({
         aria-label={label}
         className="relative flex gap-2"
         initial={false}
-        variants={{ idle: { x: 0 }, wrong: { x: [0, -5, 4, -3, 0] } }}
+        variants={{ idle: { x: 0 }, wrong: { x: SHAKE } }}
         animate={error && !reduced ? "wrong" : "idle"}
-        transition={{ duration: 0.32, ease: EASE }}
+        transition={{ duration: 0.38, ease: "linear" }}
       >
         {Array.from({ length }, (_, i) => {
           const char = chars[i] ?? "";
@@ -392,16 +396,16 @@ export function OtpInput({
                 aria-label={`${label}, character ${i + 1} of ${length}`}
                 aria-invalid={error || undefined}
                 aria-describedby={hasStatus ? statusId : undefined}
-                className={`h-12 w-10 rounded-[10px] border text-center text-[15px] text-transparent caret-transparent outline-none transition-[background-color,border-color,box-shadow] duration-150 selection:bg-transparent focus-visible:outline-none disabled:opacity-50 ${
+                className={`h-12 w-10 rounded-[10px] border bg-white dark:bg-white/[0.05] text-center text-[15px] text-transparent caret-transparent outline-none transition-[background-color,border-color,box-shadow] duration-150 selection:bg-transparent focus-visible:outline-none disabled:opacity-50 ${
                   error
-                    ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
+                    ? "border-[#F0141E] dark:border-[#FF2D2D]"
                     : success
-                      ? "border-[#06B457] bg-white dark:border-[#2FE582] dark:bg-[#0A0A0A]"
+                      ? "border-[#06B457]"
                       : active
-                        ? "border-[#0F6FFF] bg-white dark:border-[#0F6FFF] dark:bg-[#0A0A0A] dark:shadow-none"
+                        ? "border-[#0F6FFF]"
                         : char
-                          ? "border-black/[0.2] bg-white dark:border-white/[0.14] dark:bg-[#0A0A0A]"
-                          : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
+                          ? "border-black/[0.06] dark:border-transparent"
+                          : "border-black/[0.06] dark:border-transparent"
                 }`}
               />
 
@@ -416,7 +420,7 @@ export function OtpInput({
                       initial={
                         reduced
                           ? false
-                          : { opacity: 0, scale: 0.97, y: 10, filter: "blur(6px)" }
+                          : { opacity: 0, scale: 0.97, y: 10, filter: "blur(3px)" }
                       }
                       animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
                       exit={
@@ -458,13 +462,13 @@ export function OtpInput({
       {hasStatus && (
         <>
           <div aria-hidden className="mt-2 grid h-4 text-[11.5px] leading-[16px]">
-            <AnimatePresence initial={false} mode="wait">
+            <AnimatePresence initial={false}>
               <motion.span
                 key={status}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -3 }}
-                transition={swap}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: reduced ? INSTANT : NOTE_OUT }}
+                transition={reduced ? INSTANT : NOTE_IN}
                 className={`col-start-1 row-start-1 ${messageTone}`}
               >
                 {message}

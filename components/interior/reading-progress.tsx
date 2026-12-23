@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const FILL = { type: "spring", stiffness: 210, damping: 34, mass: 0.9 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const FILL = { type: "spring", visualDuration: 0.56, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const EASE = [0.23, 1, 0.32, 1] as const;
-const DRAW = { duration: 0.3, ease: EASE, delay: 0.08 } as const;
+const DRAW = { duration: 0.3, ease: EASE } as const;
 const INSTANT = { duration: 0 } as const;
 
 export type ScrollRef = { readonly current: HTMLElement | null };
@@ -159,13 +159,14 @@ export function ReadingProgress({
         aria-valuetext={valueText}
         className="min-w-0 flex-1 rounded-[4px] bg-neutral-900/[0.08] p-[2px] dark:bg-white/[0.12]"
       >
-        <motion.div
-          className="h-[3px] origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
-          style={{ width: "100%" }}
-          initial={false}
-          animate={{ scaleX: step / Math.max(1, steps) }}
-          transition={fillTransition}
-        />
+        <div className="h-[3px] overflow-hidden rounded-[2px]">
+          <motion.div
+            className="h-full rounded-[2px] bg-[#0F6FFF]"
+            initial={false}
+            animate={{ x: `${(step / Math.max(1, steps) - 1) * 100}%` }}
+            transition={fillTransition}
+          />
+        </div>
       </div>
 
       {estimate ? (

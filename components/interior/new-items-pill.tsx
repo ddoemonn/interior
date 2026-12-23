@@ -11,7 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-const ARRIVE = { type: "spring", stiffness: 540, damping: 34, mass: 0.5 } as const;
+const ARRIVE = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 const INSTANT = { duration: 0 } as const;
 
 const useIsoLayoutEffect =
@@ -23,12 +23,15 @@ export type UseNewItemsOptions = {
   itemCount: number;
   anchor?: NewItemsAnchor;
   threshold?: number;
+  label?: string;
 };
 
 export type UseNewItemsResult<T extends HTMLElement> = {
   scrollProps: {
     ref: React.RefObject<T | null>;
     tabIndex: number;
+    role: "region";
+    "aria-label": string;
     style: React.CSSProperties;
   };
   unread: number;
@@ -41,6 +44,7 @@ export function useNewItems<T extends HTMLElement = HTMLDivElement>({
   itemCount,
   anchor = "top",
   threshold = 24,
+  label = "Items",
 }: UseNewItemsOptions): UseNewItemsResult<T> {
   const ref = useRef<T | null>(null);
   const pinnedRef = useRef(true);
@@ -112,7 +116,7 @@ export function useNewItems<T extends HTMLElement = HTMLDivElement>({
   }, [anchor, reduced]);
 
   return {
-    scrollProps: { ref, tabIndex: 0, style: { overflowAnchor: "none" } },
+    scrollProps: { ref, tabIndex: 0, role: "region", "aria-label": label, style: { overflowAnchor: "none" } },
     unread,
     pinned,
     jump,
@@ -152,6 +156,16 @@ export function NewItemsPill({
 
   const phrase = (n: number) => (n > max ? `${max}+ new items` : label(n));
   const text = phrase(count);
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useIsoLayoutEffect(() => {
+    if (count === 0) {
+      setWidth(null);
+      return;
+    }
+    if (wordRef.current) setWidth(wordRef.current.offsetWidth);
+  }, [text, count]);
+
   const off = anchor === "bottom" ? 10 : -10;
 
   return (
@@ -183,7 +197,7 @@ export function NewItemsPill({
                 ? INSTANT
                 : { ...ARRIVE, opacity: { duration: 0.16, ease: EASE } }
             }
-            className="pointer-events-auto inline-flex h-8 select-none items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white pl-2 pr-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none "
+            className="pointer-events-auto inline-flex h-8 select-none items-center gap-1.5 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-[#151515] shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] pl-2 pr-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100"
           >
             <svg
               width="14"
@@ -191,7 +205,7 @@ export function NewItemsPill({
               viewBox="0 0 256 256"
               fill="none"
               aria-hidden="true"
-              className={`text-[#0F6FFF] dark:text-[#2E8BFF] ${anchor === "bottom" ? "rotate-180" : ""}`}
+              className={`text-[#0F6FFF] dark:text-[#4C9DFF] ${anchor === "bottom" ? "rotate-180" : ""}`}
             >
               <line
                 x1="128"
@@ -210,9 +224,17 @@ export function NewItemsPill({
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="tabular-nums" aria-hidden="true">
-              {text}
-            </span>
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={{ width: width ?? "auto" }}
+              transition={reduced ? INSTANT : ARRIVE}
+              className="overflow-hidden whitespace-nowrap tabular-nums"
+            >
+              <span ref={wordRef} className="inline-block">
+                {text}
+              </span>
+            </motion.span>
           </motion.button>
         )}
       </AnimatePresence>

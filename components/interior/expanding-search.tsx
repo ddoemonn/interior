@@ -10,9 +10,9 @@ import {
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const DISCLOSE = { type: "spring", stiffness: 380, damping: 38, mass: 0.7 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const STRETCH = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 const INSTANT = { duration: 0 } as const;
 
 const COLLAPSED = 40;
@@ -140,13 +140,13 @@ export function useExpandingSearch({
   const expand = useCallback(() => {
     if (disabled) return;
     setOpen(true);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, [disabled, setOpen]);
 
   const collapse = useCallback(
     (returnFocus = false) => {
       setOpen(false);
-      if (returnFocus) triggerRef.current?.focus();
+      if (returnFocus) triggerRef.current?.focus({ preventScroll: true });
     },
     [setOpen],
   );
@@ -158,7 +158,7 @@ export function useExpandingSearch({
 
   const clear = useCallback(() => {
     commit("");
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, [commit]);
 
   const onRootFocus = useCallback(() => setFocused(true), []);
@@ -301,7 +301,7 @@ export function ExpandingSearch({
   const rightInset = CLEAR_SLOT + (resultCount === undefined ? 0 : COUNT_SLOT);
   const inner = Math.max(0, expanded - TEXT_LEFT - rightInset);
   const filled = query.length > 0;
-  const shellMotion = reduced ? INSTANT : DISCLOSE;
+  const shellMotion = reduced ? INSTANT : STRETCH;
   const fadeMotion = reduced ? INSTANT : CROSSFADE;
   const cellMotion = reduced ? INSTANT : CELL;
 
@@ -319,14 +319,14 @@ export function ExpandingSearch({
         onMouseDown={(event) => {
           if (event.target !== event.currentTarget) return;
           event.preventDefault();
-          if (open) inputRef.current?.focus();
+          if (open) inputRef.current?.focus({ preventScroll: true });
         }}
         className={`absolute inset-y-0 ${
           align === "right" ? "right-0" : "left-0"
-        } overflow-hidden rounded-[10px] border transition-[background-color,border-color,box-shadow] duration-150 ${
+        } overflow-hidden rounded-[10px] border bg-white dark:bg-white/[0.05] transition-[background-color,border-color,box-shadow] duration-150 ${
           focused
-            ? "border-[#0F6FFF] bg-white dark:border-[#0F6FFF] dark:bg-[#0A0A0A] dark:shadow-none"
-            : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
+            ? "border-[#0F6FFF]"
+            : "border-black/[0.06] dark:border-transparent"
         }`}
       >
         <motion.input
@@ -343,7 +343,7 @@ export function ExpandingSearch({
           initial={false}
           animate={{ opacity: open ? 1 : 0 }}
           transition={
-            reduced ? INSTANT : { ...CROSSFADE, delay: open ? 0.06 : 0 }
+            reduced ? INSTANT : CROSSFADE
           }
           className="absolute inset-y-0 bg-transparent text-[13px] leading-9 text-neutral-900 outline-none focus-visible:outline-none placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
@@ -355,12 +355,15 @@ export function ExpandingSearch({
           className="pointer-events-none absolute inset-y-0 right-[7px] flex items-center gap-1.5"
         >
           {resultCount === undefined ? null : (
-            <span
+            <motion.span
               aria-hidden
-              className="w-8 truncate text-right tabular-nums text-[9.5px] tabular-nums text-neutral-500 dark:text-neutral-400"
+              initial={false}
+              animate={{ opacity: filled ? 1 : 0 }}
+              transition={fadeMotion}
+              className="w-8 truncate text-right text-[9.5px] tabular-nums text-neutral-500 dark:text-neutral-400"
             >
-              {filled ? resultCount : ""}
-            </span>
+              {resultCount}
+            </motion.span>
           )}
 
           <motion.button
@@ -372,7 +375,7 @@ export function ExpandingSearch({
             initial={false}
             animate={{ opacity: filled ? 1 : 0, scale: filled ? 1 : 0.86 }}
             transition={cellMotion}
-            className={`grid size-[22px] place-items-center rounded-[6px] text-neutral-500 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0F6FFF] dark:text-neutral-400 dark:focus-visible:outline-[#2E8BFF] ${
+            className={`grid size-[22px] place-items-center rounded-[6px] text-neutral-500 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0F6FFF] dark:text-neutral-400 ${
               open && filled ? "pointer-events-auto" : ""
             }`}
           >
@@ -398,7 +401,7 @@ export function ExpandingSearch({
           x: align === "right" && open ? -(expanded - COLLAPSED) : 0,
         }}
         transition={shellMotion}
-        className={`absolute inset-y-0 z-10 grid w-10 place-items-center rounded-[8px] text-neutral-500 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0F6FFF] disabled:opacity-50 dark:text-neutral-400 dark:focus-visible:outline-[#2E8BFF] ${
+        className={`absolute inset-y-0 z-10 grid w-10 place-items-center rounded-[8px] text-neutral-500 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0F6FFF] disabled:opacity-50 dark:text-neutral-400 ${
           align === "right" ? "right-0" : "left-0"
         } ${open ? "pointer-events-none" : ""}`}
       >

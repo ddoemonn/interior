@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "motion/react";
 
-const SWEEP = { stiffness: 140, damping: 16, mass: 1 } as const;
-const COUNT = { stiffness: 120, damping: 24, mass: 1 } as const;
+const SWEEP = { stiffness: 120, damping: 22, mass: 1 } as const;
 
 const RADIUS = 42;
 const LENGTH = 2 * Math.PI * RADIUS;
@@ -51,13 +51,13 @@ export function useQuotaRing({
 
 const STROKE: Record<QuotaTone, string> = {
   good: "stroke-[#06B457]",
-  warn: "stroke-[#F29D00] dark:stroke-[#FFC21F]",
+  warn: "stroke-[#F2711C] dark:stroke-[#FF5A12]",
   over: "stroke-[#F0141E] dark:stroke-[#FF2D2D]",
 };
 
 const INK: Record<QuotaTone, string> = {
-  good: "text-[#058A43] dark:text-[#2FE582]",
-  warn: "text-[#B87400] dark:text-[#FFC21F]",
+  good: "text-[#058A43] dark:text-[#06B457]",
+  warn: "text-[#CC4E00] dark:text-[#FF5A12]",
   over: "text-[#D11F2E] dark:text-[#FF2D2D]",
 };
 
@@ -66,6 +66,38 @@ const WORD: Record<QuotaTone, string> = {
   warn: "Running low",
   over: "Almost out",
 };
+
+function Tick({
+  angle,
+  long,
+  sweep,
+  tone,
+}: {
+  angle: number;
+  long: boolean;
+  sweep: MotionValue<number>;
+  tone: QuotaTone;
+}) {
+  const lit = useTransform(sweep, (share) => (share * TURN >= angle - 0.01 ? 1 : 0));
+  const line = {
+    x1: round(50 + (long ? 30.5 : 32) * Math.cos(angle)),
+    y1: round(50 + (long ? 30.5 : 32) * Math.sin(angle)),
+    x2: round(50 + 34.5 * Math.cos(angle)),
+    y2: round(50 + 34.5 * Math.sin(angle)),
+    strokeWidth: 0.9,
+    strokeLinecap: "round" as const,
+  };
+  return (
+    <>
+      <line {...line} className="stroke-neutral-300 dark:stroke-white/15" />
+      <motion.line
+        {...line}
+        style={{ opacity: lit }}
+        className={`transition-[stroke] duration-300 ${STROKE[tone]}`}
+      />
+    </>
+  );
+}
 
 export type QuotaRingProps = UseQuotaRingOptions & {
   label: string;
@@ -88,11 +120,12 @@ export function QuotaRing({
   const { ratio, percent, tone, left } = useQuotaRing({ value, max, warnAt, overAt });
 
   const sweep = useSpring(0, SWEEP);
-  const count = useSpring(0, COUNT);
+  const count = useSpring(0, SWEEP);
   const offset = useTransform(sweep, (share) => ARC * (1 - Math.min(1.04, Math.max(0, share))));
   const knobX = useTransform(sweep, (share) => 50 + RADIUS * Math.cos(Math.max(0, share) * TURN));
   const knobY = useTransform(sweep, (share) => 50 + RADIUS * Math.sin(Math.max(0, share) * TURN));
   const figure = useRef<HTMLSpanElement>(null);
+  const [first] = useState(() => (reduced ? String(percent) : "0"));
 
   useEffect(() => {
     if (reduced) {
@@ -142,20 +175,7 @@ export function QuotaRing({
             className={`transition-[stroke] duration-300 ${STROKE[tone]}`}
           />
           {TICKS.map((angle, i) => (
-            <line
-              key={angle}
-              x1={round(50 + (i % 9 === 0 ? 30.5 : 32) * Math.cos(angle))}
-              y1={round(50 + (i % 9 === 0 ? 30.5 : 32) * Math.sin(angle))}
-              x2={round(50 + 34.5 * Math.cos(angle))}
-              y2={round(50 + 34.5 * Math.sin(angle))}
-              strokeWidth="0.9"
-              strokeLinecap="round"
-              className={
-                angle <= ratio * TURN + 0.001
-                  ? `transition-[stroke] duration-300 ${STROKE[tone]}`
-                  : "stroke-neutral-300 transition-[stroke] duration-300 dark:stroke-white/15"
-              }
-            />
+            <Tick key={angle} angle={angle} long={i % 9 === 0} sweep={sweep} tone={tone} />
           ))}
           <motion.circle cx={knobX} cy={knobY} r="2.5" className="fill-white" />
         </svg>
@@ -165,7 +185,7 @@ export function QuotaRing({
               ref={figure}
               className="text-[26px] font-medium leading-none tracking-[-0.04em]"
             >
-              {percent}
+              {first}
             </span>
             <span className="ml-px text-[12px] text-neutral-400 dark:text-neutral-500">%</span>
           </span>

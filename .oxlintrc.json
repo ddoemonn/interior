@@ -110,6 +110,46 @@
       "rules": {
         "jsx-a11y/heading-has-content": "off"
       }
+    },
+    {
+      "files": [
+        "components/interior/command-palette.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+        "jsx-a11y/interactive-supports-focus": "off"
+      }
+    },
+    {
+      "files": [
+        "components/interior/drawer.tsx",
+        "components/interior/hide-on-scroll.tsx",
+        "components/interior/logo-marquee.tsx",
+        "components/interior/modal.tsx",
+        "components/interior/skeleton-swap.tsx",
+        "components/interior/sortable-table.tsx",
+        "components/interior/sticky-header.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/no-noninteractive-tabindex": "off"
+      }
+    },
+    {
+      "files": [
+        "components/interior/poll-results.tsx",
+        "components/interior/show-more.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/control-has-associated-label": "off"
+      }
+    },
+    {
+      "files": [
+        "components/interior/blur-up-image.tsx"
+      ],
+      "rules": {
+        "nextjs/no-img-element": "off"
+      }
     }
   ],
   "ignorePatterns": [

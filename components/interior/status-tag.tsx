@@ -3,11 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const SWAP = { type: "spring", stiffness: 460, damping: 34, mass: 0.6 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
+const WIDTH = { type: "spring", visualDuration: 0.28, bounce: 0 } as const;
 const DRAW = { duration: 0.26, ease: [0.23, 1, 0.32, 1] } as const;
-const LEAVE = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
-const POP = { duration: 0.34, ease: [0.23, 1, 0.32, 1] } as const;
-const SHEEN = { duration: 1.15, ease: "linear", repeat: Infinity, repeatDelay: 0.25 } as const;
+const LEAVE = { duration: 0.15, ease: "linear" } as const;
+const FADE_X = 6;
 const INSTANT = { duration: 0 } as const;
 
 export type TagTone = "neutral" | "blue" | "violet" | "teal" | "amber" | "green" | "red";
@@ -56,12 +56,12 @@ export function useStatusTag<K extends string>({
 }
 
 const TINT: Record<TagTone, string> = {
-  neutral: "bg-neutral-900/[0.07] text-neutral-700 dark:bg-white/[0.1] dark:text-neutral-200",
-  blue: "bg-[#0F6FFF]/[0.11] text-[#0B5CD6] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF]",
+  neutral: "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none text-neutral-700 dark:bg-white/[0.1] dark:text-neutral-200",
+  blue: "bg-[#0F6FFF]/[0.11] text-[#0B5CD6] dark:bg-[#0F6FFF]/[0.18] dark:text-[#4C9DFF]",
   violet: "bg-[#7A3DFF]/[0.11] text-[#5F25DB] dark:bg-[#9B6BFF]/[0.18] dark:text-[#BFA2FF]",
   teal: "bg-[#00B3A1]/[0.13] text-[#008577] dark:bg-[#14E3C5]/[0.16] dark:text-[#14E3C5]",
   amber: "bg-[#F29D00]/[0.15] text-[#A66A00] dark:bg-[#FFC21F]/[0.16] dark:text-[#FFC21F]",
-  green: "bg-[#06B457]/[0.13] text-[#058A43] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582]",
+  green: "bg-[#06B457]/[0.13] text-[#058A43] dark:bg-[#06B457]/[0.16] dark:text-[#06B457]",
   red: "bg-[#F0141E]/[0.12] text-[#D11F2E] dark:bg-[#FF2D2D]/[0.16] dark:text-[#FF2D2D]",
 };
 
@@ -87,7 +87,7 @@ export function StatusTag<K extends string>({
   useLayoutEffect(() => {
     const node = sizer.current;
     if (!node) return;
-    const measure = () => setWidth(node.offsetWidth + 1);
+    const measure = () => setWidth(node.offsetWidth + 1 + FADE_X * 2);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
@@ -95,23 +95,11 @@ export function StatusTag<K extends string>({
   }, [current.label]);
 
   return (
-    <motion.span
-      initial={false}
-      animate={{ scale: !reduced && (kind === "done" || kind === "failed") ? [1, 1.08, 1] : 1 }}
-      transition={reduced ? INSTANT : POP}
-      className={`relative inline-flex h-6 items-center gap-1.5 overflow-hidden rounded-full px-2.5 text-[12.5px] font-medium transition-colors duration-200 ${
+    <span
+      className={`relative inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium transition-colors duration-200 ${
         TINT[current.tone ?? "neutral"]
       } ${className}`}
     >
-      {kind === "busy" && !reduced ? (
-        <motion.span
-          aria-hidden
-          initial={{ x: "-120%" }}
-          animate={{ x: "320%" }}
-          transition={SHEEN}
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(100deg,transparent,currentColor,transparent)] opacity-20"
-        />
-      ) : null}
       {marked ? (
         <span aria-hidden className="relative -ml-0.5 grid size-3 place-items-center">
           <AnimatePresence initial={false} mode="popLayout">
@@ -122,7 +110,7 @@ export function StatusTag<K extends string>({
                 fill="none"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6, transition: LEAVE }}
+                exit={{ opacity: 0, scale: 0.6, transition: reduced ? INSTANT : LEAVE }}
                 transition={reduced ? INSTANT : SWAP}
                 className="col-start-1 row-start-1 size-3"
               >
@@ -140,7 +128,7 @@ export function StatusTag<K extends string>({
                 key="done"
                 viewBox="0 0 16 16"
                 fill="none"
-                exit={{ opacity: 0, transition: LEAVE }}
+                exit={{ opacity: 0, transition: reduced ? INSTANT : LEAVE }}
                 className="col-start-1 row-start-1 size-3"
               >
                 <motion.path
@@ -159,7 +147,7 @@ export function StatusTag<K extends string>({
                 key="failed"
                 viewBox="0 0 16 16"
                 fill="none"
-                exit={{ opacity: 0, transition: LEAVE }}
+                exit={{ opacity: 0, transition: reduced ? INSTANT : LEAVE }}
                 className="col-start-1 row-start-1 size-3"
               >
                 <motion.path
@@ -177,7 +165,7 @@ export function StatusTag<K extends string>({
                 key="idle"
                 initial={{ opacity: 0, scale: 0.4 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.4, transition: LEAVE }}
+                exit={{ opacity: 0, scale: 0.4, transition: reduced ? INSTANT : LEAVE }}
                 transition={reduced ? INSTANT : SWAP}
                 className="col-start-1 row-start-1 block size-[6px] rounded-[2px] bg-current"
               />
@@ -189,8 +177,8 @@ export function StatusTag<K extends string>({
       <motion.span
         initial={false}
         animate={width === null ? undefined : { width }}
-        transition={reduced ? INSTANT : SWAP}
-        className="relative inline-grid justify-items-start overflow-hidden"
+        transition={reduced ? INSTANT : WIDTH}
+        className="relative -mx-1.5 -my-1 inline-grid justify-items-start px-1.5 py-1 [mask-image:linear-gradient(to_right,transparent,black_6px,black_calc(100%-6px),transparent)]"
       >
         <span ref={sizer} aria-hidden className="invisible absolute left-0 top-0 whitespace-nowrap">
           {current.label}
@@ -202,12 +190,12 @@ export function StatusTag<K extends string>({
           <motion.span
             key={key}
             aria-hidden
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.6em", filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 5, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={
               reduced
                 ? { opacity: 0, transition: INSTANT }
-                : { opacity: 0, y: "-0.6em", filter: "blur(4px)", transition: LEAVE }
+                : { opacity: 0, y: -5, filter: "blur(3px)", transition: LEAVE }
             }
             transition={reduced ? INSTANT : SWAP}
             className="col-start-1 row-start-1 whitespace-nowrap"
@@ -220,6 +208,6 @@ export function StatusTag<K extends string>({
       <span className="sr-only" role="status" aria-live="polite">
         {settled}
       </span>
-    </motion.span>
+    </span>
   );
 }

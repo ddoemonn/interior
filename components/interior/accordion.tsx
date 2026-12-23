@@ -11,22 +11,11 @@ import {
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const EXIT_EASE = [0.4, 0, 1, 1] as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
 
-const DISCLOSE = {
-  type: "spring",
-  stiffness: 480,
-  damping: 40,
-  mass: 0.6,
-} as const;
+const DISCLOSE = { duration: 0.52, ease: SOFT } as const;
 
-const CHEVRON = {
-  type: "spring",
-  stiffness: 700,
-  damping: 46,
-  mass: 0.5,
-} as const;
+const CHEVRON = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
 const NONE: readonly string[] = [];
 
@@ -264,7 +253,7 @@ export function Accordion({
 
   return (
     <div
-      className={`divide-y divide-neutral-200 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white dark:divide-white/[0.065] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`overflow-hidden rounded-[14px] p-1.5 bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
     >
       {items.map((item) => (
         <AccordionRow
@@ -315,7 +304,7 @@ function AccordionRow({
       <div role="heading" aria-level={headingLevel}>
         <button
           {...header}
-          className="flex w-full items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:hover:bg-white/10 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+          className="flex w-full items-center gap-3 rounded-[9px] px-3 py-3 text-left outline-none transition-colors duration-150 hover:bg-black/[0.07] focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:hover:bg-white/[0.07] dark:focus-visible:bg-[#0F6FFF]/[0.1]"
         >
           <span
             className={`min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-150 ${
@@ -366,7 +355,6 @@ function AccordionRow({
         <div
           {...panel}
           ref={ref}
-          className="border-t border-black/[0.08] dark:border-white/[0.065]"
           style={{
             maxHeight: maxPanelHeight,
             overflowY: "auto",
@@ -382,10 +370,10 @@ function AccordionRow({
               reduced
                 ? { duration: 0 }
                 : open
-                  ? { duration: 0.18, ease: EASE }
-                  : { duration: 0.14, ease: EXIT_EASE }
+                  ? { duration: 0.32, ease: "linear" }
+                  : { duration: 0.32, ease: "linear" }
             }
-            className="px-3.5 pb-3.5 pt-3 text-[12.5px] leading-relaxed text-neutral-500 dark:text-neutral-400"
+            className="px-3 pb-4 pt-1 text-[12.5px] leading-relaxed text-neutral-500 dark:text-neutral-400"
           >
             {item.content}
           </motion.div>

@@ -2,10 +2,10 @@
 
 import type { AriaAttributes } from "react";
 import { useId } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const FILL = { type: "spring", stiffness: 210, damping: 34, mass: 0.9 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const FILL = { type: "spring", visualDuration: 0.56, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 export type ProgressBarProps = {
@@ -86,25 +86,28 @@ export function ProgressBar({
         <div className="relative h-[8px] overflow-hidden rounded-[2px]">
           <motion.span
             aria-hidden
-            className="absolute inset-0 block origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
+            className="absolute inset-0 block rounded-[2px] bg-[#0F6FFF]"
             initial={false}
-            animate={{ scaleX: indeterminate ? 0 : fraction }}
+            animate={{ x: `${(indeterminate ? 0 : fraction) * 100 - 100}%` }}
             transition={reduced ? INSTANT : FILL}
           />
 
+          <AnimatePresence initial={false}>
           {indeterminate && !reduced ? (
             <motion.span
+              key="sweep"
               aria-hidden
-              className="absolute inset-y-0 left-0 block w-2/5 rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
+              className="absolute inset-y-0 left-0 block w-2/5 rounded-[2px] bg-[#0F6FFF]"
               initial={{ x: "-100%", opacity: 0 }}
               animate={{ x: "250%", opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{
                 x: { duration: 1.25, ease: "easeInOut", repeat: Infinity },
-                opacity: { duration: 0.18 },
+                opacity: { duration: 0.15, ease: "linear" },
               }}
             />
           ) : null}
+          </AnimatePresence>
         </div>
       </div>
 

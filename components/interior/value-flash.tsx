@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
-const ROLL = { type: "spring", stiffness: 460, damping: 32, mass: 0.55 } as const;
+const ROLL = { type: "spring", visualDuration: 0.32, bounce: 0 } as const;
 
-const POP = { type: "spring", stiffness: 640, damping: 22, mass: 0.7 } as const;
-
-const LIFT = { type: "spring", stiffness: 380, damping: 26, mass: 0.7 } as const;
-
-const SETTLE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-
-const CLEAR = { duration: 0.16, ease: [0.4, 0, 1, 1] } as const;
-const DROP = { duration: 0.14, ease: [0.4, 0, 1, 1] } as const;
+const CLEAR = { duration: 0.12, ease: "linear" } as const;
+const DROP = { duration: 0.12, ease: "linear" } as const;
 const STILL = { duration: 0 } as const;
+
+const useIsoLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const GLYPH: Record<"up" | "down", ReactNode> = {
   up: <path d="M128 68 L210 180 H46 Z" />,
@@ -116,6 +113,12 @@ export function ValueFlash({
   const text = format ? format(value) : String(value);
   const [settled, setSettled] = useState(text);
 
+  const sizer = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  useIsoLayoutEffect(() => {
+    if (sizer.current) setWidth(sizer.current.getBoundingClientRect().width);
+  }, [text]);
+
   useEffect(() => {
     const id = setTimeout(() => setSettled(text), announceAfter);
     return () => clearTimeout(id);
@@ -123,20 +126,17 @@ export function ValueFlash({
 
   const tone = flashing
     ? direction === "up"
-      ? "text-[#06B457] dark:text-[#2FE582]"
+      ? "text-[#06B457]"
       : "text-[#F0141E] dark:text-[#FF2D2D]"
     : "text-neutral-900 dark:text-neutral-100";
 
   const tint =
     direction === "up"
-      ? "bg-[#06B457]/[0.12] dark:bg-[#2FE582]/[0.14]"
+      ? "bg-[#06B457]/[0.12] dark:bg-[#06B457]/[0.14]"
       : "bg-[#F0141E]/[0.12] dark:bg-[#FF2D2D]/[0.14]";
 
   return (
-    <motion.span
-      initial={false}
-      animate={{ scale: reduced ? 1 : flashing ? 1.05 : 1 }}
-      transition={reduced ? STILL : flashing ? LIFT : SETTLE}
+    <span
       className={`relative inline-grid grid-flow-col items-center gap-1.5 rounded-[6px] px-1.5 py-[3px] text-[13px] font-medium tabular-nums transition-colors duration-200 ${tone} ${className}`}
     >
       {direction ? (
@@ -149,7 +149,16 @@ export function ValueFlash({
         />
       ) : null}
 
-      <span aria-hidden className="relative inline-grid overflow-hidden">
+      <motion.span
+        aria-hidden
+        initial={false}
+        animate={width === null ? undefined : { width }}
+        transition={reduced ? STILL : ROLL}
+        className="relative inline-grid whitespace-nowrap [mask-image:linear-gradient(to_bottom,transparent,black_3px,black_calc(100%-3px),transparent)]"
+      >
+        <span ref={sizer} className="invisible absolute left-0 top-0">
+          {text}
+        </span>
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             key={changeId}
@@ -158,18 +167,18 @@ export function ValueFlash({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: direction === "down" ? "-0.85em" : "0.85em",
-                    filter: "blur(5px)",
+                    y: direction === "down" ? -5 : 5,
+                    filter: "blur(3px)",
                   }
             }
-            animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={
               reduced
                 ? { opacity: 0, transition: STILL }
                 : {
                     opacity: 0,
-                    y: direction === "down" ? "0.7em" : "-0.7em",
-                    filter: "blur(4px)",
+                    y: direction === "down" ? 5 : -5,
+                    filter: "blur(3px)",
                     transition: DROP,
                   }
             }
@@ -179,7 +188,7 @@ export function ValueFlash({
             {text}
           </motion.span>
         </AnimatePresence>
-      </span>
+      </motion.span>
       <span aria-hidden className="relative grid size-[1em] place-items-center">
         <AnimatePresence initial={false}>
           {flashing && direction ? (
@@ -192,7 +201,7 @@ export function ValueFlash({
                   ? { opacity: 0 }
                   : {
                       opacity: 0,
-                      scale: 0.4,
+                      scale: 0.7,
                       y: direction === "up" ? "0.3em" : "-0.3em",
                     }
               }
@@ -202,7 +211,7 @@ export function ValueFlash({
                   ? { opacity: 0, transition: STILL }
                   : { opacity: 0, scale: 0.8, transition: CLEAR }
               }
-              transition={reduced ? STILL : POP}
+              transition={reduced ? STILL : CELL}
               className="col-start-1 row-start-1 block h-[0.68em] w-[0.68em]"
             >
               {GLYPH[direction]}
@@ -213,6 +222,6 @@ export function ValueFlash({
       <span className="sr-only" aria-live="polite">
         {label ? `${label}: ${settled}` : settled}
       </span>
-    </motion.span>
+    </span>
   );
 }

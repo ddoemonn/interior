@@ -1,13 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const LEAD = { duration: 0.3, ease: SOFT } as const;
+const TRAIL = { duration: 0.38, ease: SOFT } as const;
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const ROLL = { duration: 0.18, ease: EASE } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const STILL = { duration: 0 } as const;
+
+const shift = {
+  enter: (direction: number) => ({ opacity: 0, x: 8 * direction }),
+  rest: { opacity: 1, x: 0 },
+  leave: (direction: number) => ({ opacity: 0, x: -8 * direction }),
+};
 
 const slotFor = (digits: number) => Math.max(32, 18 + digits * 8);
 const GAP = 4;
@@ -16,9 +23,9 @@ const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 const arrow = (can: boolean) =>
-  `flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+  `flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${
     can
-      ? "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-neutral-200"
+      ? "text-neutral-500 hover:bg-white hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.07] dark:hover:text-neutral-200"
       : "text-neutral-300 dark:text-white/20"
   }`;
 
@@ -203,17 +210,26 @@ export function Pagination({
           <motion.span
             aria-hidden
             initial={false}
-            animate={{ x: thumbIndex * (slot + GAP) }}
-            transition={reduced ? STILL : CELL}
-            style={{ width: slot }}
-            className="absolute inset-y-0 left-0 rounded-[9px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
+            animate={{
+              left: thumbIndex * (slot + GAP),
+              right: (items.length - 1 - thumbIndex) * (slot + GAP),
+            }}
+            transition={
+              reduced
+                ? STILL
+                : {
+                    left: direction > 0 ? TRAIL : LEAD,
+                    right: direction > 0 ? LEAD : TRAIL,
+                  }
+            }
+            className="absolute inset-y-0 rounded-[9px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-white/[0.12]"
           />
           <ol className="relative flex" style={{ gap: GAP }}>
-            {items.map((item) => {
+            {items.map((item, i) => {
               if (typeof item !== "number") {
                 return (
                   <li
-                    key={item}
+                    key={`slot-${i}`}
                     aria-hidden
                     style={{ width: slot }}
                     className="flex h-8 items-center justify-center text-[12.5px] text-neutral-400 dark:text-neutral-500"
@@ -225,28 +241,31 @@ export function Pagination({
 
               const selected = item === current;
               return (
-                <li key={`slot-${item}`} style={{ width: slot }}>
+                <li key={`slot-${i}`} style={{ width: slot }}>
                   <button
                     type="button"
                     aria-label={`Page ${item}`}
                     aria-current={selected ? "page" : undefined}
                     onClick={() => pagination.goTo(item)}
-                    className={`flex h-8 w-full items-center justify-center rounded-[9px] text-[12.5px] tabular-nums outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+                    className={`relative flex h-8 w-full items-center justify-center rounded-[9px] text-[12.5px] tabular-nums outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${
                       selected
                         ? "font-medium text-neutral-900 dark:text-neutral-100"
                         : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                     }`}
                   >
-                    <motion.span
-                      key={item}
-                      initial={
-                        reduced ? false : { opacity: 0, x: 8 * direction }
-                      }
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={reduced ? STILL : ROLL}
-                    >
-                      {item}
-                    </motion.span>
+                    <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                      <motion.span
+                        key={item}
+                        custom={direction}
+                        variants={shift}
+                        initial="enter"
+                        animate="rest"
+                        exit="leave"
+                        transition={reduced ? STILL : SWAP}
+                      >
+                        {item}
+                      </motion.span>
+                    </AnimatePresence>
                   </button>
                 </li>
               );

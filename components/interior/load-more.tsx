@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
-const SPIN = { duration: 0.7, ease: "linear", repeat: Infinity } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
+
+const SHOW_AFTER = 120;
+const HOLD_FOR = 380;
 
 export type LoadMoreStatus = "idle" | "loading" | "error" | "end";
 
@@ -200,17 +203,14 @@ function AlertMark() {
 
 function SpinnerMark({ spinning }: { spinning: boolean }) {
   return (
-    <motion.svg
+    <svg
       width="11"
       height="11"
       viewBox="0 0 11 11"
       fill="none"
       aria-hidden="true"
-      className="shrink-0"
-      style={{ transformOrigin: "50% 50%" }}
-      initial={false}
-      animate={spinning ? { rotate: 360 } : { rotate: 0 }}
-      transition={spinning ? SPIN : INSTANT}
+      className="shrink-0 animate-spin [animation-duration:700ms]"
+      style={{ animationPlayState: spinning ? "running" : "paused" }}
     >
       <circle cx="5.5" cy="5.5" r="3.9" stroke="currentColor" strokeWidth="1.5" opacity="0.25" />
       <path
@@ -219,7 +219,7 @@ function SpinnerMark({ spinning }: { spinning: boolean }) {
         strokeWidth="1.5"
         strokeLinecap="round"
       />
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -276,12 +276,32 @@ export function LoadMore({
     onError,
   });
 
-  const fade = reduced ? INSTANT : CROSSFADE;
+  const fade = reduced ? INSTANT : SWAP;
+
+  const [face, setFace] = useState<{ now: LoadMoreStatus; was: LoadMoreStatus | null }>({
+    now: status,
+    was: null,
+  });
+  const shownAt = useRef(0);
+  useEffect(() => {
+    if (face.now === status) return;
+    const wait =
+      status === "loading"
+        ? SHOW_AFTER
+        : face.now === "loading"
+          ? Math.max(0, HOLD_FOR - (performance.now() - shownAt.current))
+          : 0;
+    const timer = setTimeout(() => {
+      shownAt.current = performance.now();
+      setFace({ now: status, was: face.now });
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [status, face.now]);
 
   const text: LoadMoreLabels = { ...DEFAULT_LABELS, ...labels };
   const icons: Record<LoadMoreStatus, ReactNode> = {
     idle: <ChevronMark />,
-    loading: <SpinnerMark spinning={status === "loading" && !reduced} />,
+    loading: <SpinnerMark spinning={face.now === "loading" && !reduced} />,
     error: <AlertMark />,
     end: <CheckMark />,
   };
@@ -308,17 +328,17 @@ export function LoadMore({
           }
           load();
         }}
-        className={`group relative inline-flex h-8 select-none items-center justify-center rounded-[9px] px-3 text-[12.5px] outline-none transition-[background-color,box-shadow,transform] duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+        className={`group relative inline-flex h-8 select-none items-center justify-center rounded-[9px] px-3 text-[12.5px] outline-none transition-[background-color,box-shadow,transform] duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${
           inert
             ? "cursor-default"
-            : "cursor-pointer hover:bg-neutral-800/[0.04] active:translate-y-px dark:hover:bg-white/[0.06]"
+            : "cursor-pointer hover:bg-white active:translate-y-px dark:hover:bg-white/[0.07]"
         }`}
         style={{ touchAction: "manipulation" }}
       >
         <motion.span
           aria-hidden
           initial={false}
-          animate={{ y: status === "loading" ? 1 : 0 }}
+          animate={{ y: face.now === "loading" ? 1 : 0 }}
           transition={reduced ? INSTANT : CROSSFADE}
           className="relative grid place-items-center"
         >
@@ -327,9 +347,9 @@ export function LoadMore({
               key={s}
               initial={false}
               animate={
-                s === status
+                s === face.now
                   ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                  : { opacity: 0, y: 3, filter: "blur(3px)" }
+                  : { opacity: 0, y: s === face.was ? -5 : 5, filter: "blur(3px)" }
               }
               transition={fade}
               className={`col-start-1 row-start-1 flex items-center gap-1.5 whitespace-nowrap ${TONE[s]}`}

@@ -193,7 +193,7 @@ export function PressDepth({
         }}
         transition={reduced ? { duration: 0 } : PRESS}
         style={{ transformPerspective: 340 }}
-        className={`relative inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3.5 text-[13px] font-medium text-neutral-900 group-focus-visible:ring-2 group-focus-visible:ring-neutral-400 dark:border-white/[0.16] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:group-focus-visible:ring-neutral-500 ${className}`}
+        className={`relative inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3.5 text-[13px] font-medium text-neutral-900 group-focus-visible:ring-2 group-focus-visible:ring-neutral-400 dark:border-white/[0.16] dark:bg-[#151515] dark:text-neutral-100 dark:group-focus-visible:ring-neutral-500 ${className}`}
       >
         <motion.span
           aria-hidden

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const COMMON = /^(?:password|passw0rd|qwerty|letmein|welcome|admin|iloveyou|monkey|dragon|abc123|111111|123123|123456)/i;
@@ -120,8 +121,8 @@ export type PasswordStrengthProps = {
 const TONES = {
   none: { bar: "bg-neutral-300 dark:bg-white/20", text: "text-neutral-500 dark:text-neutral-400" },
   danger: { bar: "bg-[#F0141E] dark:bg-[#FF2D2D]", text: "text-[#F0141E] dark:text-[#FF2D2D]" },
-  caution: { bar: "bg-[#F29D00] dark:bg-[#FFC21F]", text: "text-[#F29D00] dark:text-[#FFC21F]" },
-  safe: { bar: "bg-[#06B457] dark:bg-[#2FE582]", text: "text-[#06B457] dark:text-[#2FE582]" },
+  caution: { bar: "bg-[#F2711C] dark:bg-[#FF5A12]", text: "text-[#CC4E00] dark:text-[#FF5A12]" },
+  safe: { bar: "bg-[#06B457]", text: "text-[#06B457]" },
 } as const;
 
 function toneFor(score: number, max: number) {
@@ -151,6 +152,9 @@ export function PasswordStrength({
   } = usePasswordStrength(value, { rules, labels, announceDelay });
   const reduced = useReducedMotion();
   const tone = toneFor(score, max);
+  const reasonText = reason || "Easy to guess";
+  const [heldReason, setHeldReason] = useState(reasonText);
+  if (guessable && heldReason !== reasonText) setHeldReason(reasonText);
 
   return (
     <div className={`w-full ${className}`}>
@@ -170,11 +174,11 @@ export function PasswordStrength({
             className="relative h-1.5 overflow-hidden rounded-[2px] bg-neutral-200 dark:bg-white/12"
           >
             <motion.span
-              className={`absolute inset-0 origin-left rounded-[2px] transition-colors duration-200 ${tone.bar}`}
+              className={`absolute inset-0 rounded-[2px] transition-colors duration-200 ${tone.bar}`}
               initial={false}
-              animate={{ scaleX: i < score ? 1 : 0 }}
+              animate={{ x: i < score ? "0%" : "-101%" }}
               transition={
-                reduced ? INSTANT : { ...CELL, delay: i < score ? i * 0.03 : 0 }
+                reduced ? INSTANT : CELL
               }
             />
           </div>
@@ -199,12 +203,23 @@ export function PasswordStrength({
 
         <motion.span
           aria-hidden
-          className="whitespace-nowrap text-[11.5px] leading-5 text-[#F29D00] dark:text-[#FFC21F]"
+          className="grid justify-items-end whitespace-nowrap text-[11.5px] leading-5 text-[#CC4E00] dark:text-[#FF5A12]"
           initial={false}
           animate={{ opacity: guessable ? 1 : 0, y: guessable ? 0 : 2 }}
           transition={reduced ? INSTANT : CROSSFADE}
         >
-          {reason || "Easy to guess"}
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={heldReason}
+              className="col-start-1 row-start-1"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={reduced ? INSTANT : SWAP}
+            >
+              {heldReason}
+            </motion.span>
+          </AnimatePresence>
         </motion.span>
       </div>
 
@@ -212,9 +227,9 @@ export function PasswordStrength({
         <ul className="mt-3 grid gap-1.5">
           {evaluated.map((rule) => (
             <li key={rule.id} className="flex items-center gap-2">
-              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border border-black/[0.13] text-white dark:border-white/[0.1] dark:text-neutral-900">
+              <span className="relative grid size-[14px] shrink-0 place-items-center rounded-[4px] border-[1.5px] border-black/[0.24] text-white dark:border-white/[0.26]">
                 <motion.span
-                  className="absolute inset-0 rounded-[3px] bg-[#06B457]"
+                  className="absolute -inset-[1.5px] rounded-[4px] bg-[#0F6FFF]"
                   initial={false}
                   animate={{ opacity: rule.met ? 1 : 0 }}
                   transition={reduced ? INSTANT : CROSSFADE}

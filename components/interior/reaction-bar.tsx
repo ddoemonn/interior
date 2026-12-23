@@ -3,10 +3,10 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const PLACE = { type: "spring", stiffness: 300, damping: 27, mass: 0.9 } as const;
+const PLACE = { type: "spring", visualDuration: 0.32, bounce: 0 } as const;
 const POP = { duration: 0.55, ease: [0.23, 1, 0.32, 1] } as const;
-const ROLL = { type: "spring", stiffness: 340, damping: 26, mass: 0.6 } as const;
-const DROP = { duration: 0.14, ease: [0.4, 0, 1, 1] } as const;
+const ROLL = { type: "spring", visualDuration: 0.32, bounce: 0 } as const;
+const DROP = { duration: 0.12, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 const FLY = { duration: 0.7, ease: [0.16, 1, 0.3, 1] } as const;
 
@@ -74,20 +74,16 @@ export function useReactionBar({
 }
 
 const TINT: Record<ReactionTone, string> = {
-  pink: "bg-[#F02D92]/[0.12] text-[#C4186F] shadow-[inset_0_0_0_1px_rgba(240,45,146,0.4)] dark:bg-[#FF4BAB]/[0.16] dark:text-[#FF7DC2] dark:shadow-[inset_0_0_0_1px_rgba(255,75,171,0.45)]",
-  amber:
-    "bg-[#F29D00]/[0.14] text-[#A66A00] shadow-[inset_0_0_0_1px_rgba(242,157,0,0.45)] dark:bg-[#FFC21F]/[0.16] dark:text-[#FFC21F] dark:shadow-[inset_0_0_0_1px_rgba(255,194,31,0.45)]",
-  blue: "bg-[#0F6FFF]/[0.1] text-[#0B5CD6] shadow-[inset_0_0_0_1px_rgba(15,111,255,0.4)] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF] dark:shadow-[inset_0_0_0_1px_rgba(46,139,255,0.5)]",
-  violet:
-    "bg-[#7A3DFF]/[0.1] text-[#5F25DB] shadow-[inset_0_0_0_1px_rgba(122,61,255,0.4)] dark:bg-[#9B6BFF]/[0.18] dark:text-[#BFA2FF] dark:shadow-[inset_0_0_0_1px_rgba(155,107,255,0.5)]",
-  green:
-    "bg-[#06B457]/[0.12] text-[#058A43] shadow-[inset_0_0_0_1px_rgba(6,180,87,0.4)] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582] dark:shadow-[inset_0_0_0_1px_rgba(47,229,130,0.45)]",
-  orange:
-    "bg-[#FF5A12]/[0.12] text-[#CC3F00] shadow-[inset_0_0_0_1px_rgba(255,90,18,0.4)] dark:bg-[#FF7A2B]/[0.16] dark:text-[#FF9A5C] dark:shadow-[inset_0_0_0_1px_rgba(255,122,43,0.45)]",
+  pink: "bg-[#FDE2F0] text-[#C4186F] dark:bg-[#442033] dark:text-[#FF7DC2]",
+  amber: "bg-[#FDF1DB] text-[#A66A00] dark:bg-[#443817] dark:text-[#FFC21F]",
+  blue: "bg-[#DDEBFF] text-[#0B5CD6] dark:bg-[#142744] dark:text-[#4C9DFF]",
+  violet: "bg-[#ECE4FF] text-[#5F25DB] dark:bg-[#302644] dark:text-[#BFA2FF]",
+  green: "bg-[#DCF4E7] text-[#058A43] dark:bg-[#123522] dark:text-[#06B457]",
+  orange: "bg-[#FFE8DE] text-[#CC3F00] dark:bg-[#442919] dark:text-[#FF9A5C]",
 };
 
 const REST =
-  "border-black/[0.13] bg-white text-neutral-600 hover:text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:shadow-none dark:hover:text-neutral-100";
+  "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none text-neutral-600 hover:text-neutral-900 dark:bg-[#151515] dark:text-neutral-400 dark:hover:text-neutral-100";
 
 export type ReactionBarProps = UseReactionBarOptions & {
   label?: string;
@@ -102,6 +98,8 @@ export function ReactionBar({
   const reduced = useReducedMotion();
   const { items, toggle } = useReactionBar(options);
   const touched = useRef(false);
+  const flownAt = useRef<Record<string, number>>({});
+  const [bursts, setBursts] = useState<Record<string, number>>({});
 
   return (
     <div role="group" aria-label={label} className={`flex flex-wrap gap-1.5 ${className}`}>
@@ -115,25 +113,35 @@ export function ReactionBar({
           aria-label={`${item.label}, ${item.shown}`}
           onClick={() => {
             touched.current = true;
+            const now = performance.now();
+            const flying = now - (flownAt.current[item.id] ?? -Infinity) < FLY.duration * 1000;
+            if (!item.mine && !reduced && !flying) {
+              flownAt.current[item.id] = now;
+              setBursts((b) => ({ ...b, [item.id]: (b[item.id] ?? 0) + 1 }));
+            }
             toggle(item.id);
           }}
-          whileTap={reduced ? undefined : { scale: 0.93 }}
+          whileTap={reduced ? undefined : { scale: 0.95, transition: { duration: 0.12 } }}
           style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
-          className={`relative inline-flex h-8 select-none items-center gap-1.5 rounded-full border pl-2 pr-2.5 text-[12.5px] font-medium outline-none transition-[background-color,color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF] ${
-            item.mine ? `border-transparent ${TINT[item.tone ?? "blue"]}` : REST
+          className={`relative inline-flex h-8 select-none items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12.5px] font-medium outline-none transition-[background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_2px_#0F6FFF] ${
+            item.mine ? `z-10 ${TINT[item.tone ?? "blue"]}` : REST
           }`}
         >
           <motion.span
             aria-hidden
             initial={false}
-            animate={reduced || !item.mine || !touched.current ? { scale: 1, rotate: 0 } : { scale: [0.6, 1.32, 1], rotate: [-16, 10, 0] }}
+            animate={reduced || !item.mine || !touched.current ? { scale: 1, rotate: 0 } : { scale: [null, 1.32, 1], rotate: [null, 10, 0] }}
             transition={reduced ? INSTANT : POP}
             className="block text-[15px] leading-none"
           >
             {item.emoji}
           </motion.span>
-          {item.mine && touched.current && !reduced ? (
-            <span aria-hidden className="pointer-events-none absolute left-[16px] top-1/2 block size-0">
+          {bursts[item.id] && !reduced ? (
+            <span
+              key={bursts[item.id]}
+              aria-hidden
+              className="pointer-events-none absolute left-[16px] top-1/2 block size-0"
+            >
               {SPARKS.map((spark) => (
                 <motion.span
                   key={`${spark.x}-${spark.y}`}
@@ -147,6 +155,9 @@ export function ReactionBar({
             </span>
           ) : null}
           <span aria-hidden className="relative inline-grid overflow-hidden tabular-nums">
+            <span className="invisible col-start-1 row-start-1">
+              {(item.mine ? item.shown : item.shown + 1).toLocaleString("en-US")}
+            </span>
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={item.shown}

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const POP = { type: "spring", stiffness: 640, damping: 22, mass: 0.7 } as const;
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const FADE = { duration: 0.14, ease: "linear" } as const;
 const STILL = { duration: 0 } as const;
 
 export type TaskStep = {
@@ -112,7 +112,7 @@ export function TaskSteps({
   label = "Task progress",
   className = "",
 }: TaskStepsProps) {
-  const { rows, complete, sentence } = useTaskSteps({ steps, current, failed });
+  const { rows, sentence } = useTaskSteps({ steps, current, failed });
   const reduced = useReducedMotion() === true;
 
   const [spoken, setSpoken] = useState("");
@@ -146,11 +146,11 @@ export function TaskSteps({
                   {row.status === "done" ? (
                     <motion.span
                       key="done"
-                      className="col-start-1 row-start-1 grid size-4 place-items-center rounded-[5px] bg-[#06B457]/[0.14] text-[#06B457] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582]"
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+                      className="col-start-1 row-start-1 grid size-4 place-items-center rounded-[5px] bg-[#0F6FFF]/[0.12] text-[#0F6FFF] dark:bg-[#0F6FFF]/[0.22] dark:text-[#4C9DFF]"
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, transition: STILL }}
-                      transition={reduced ? STILL : POP}
+                      exit={{ opacity: 0, transition: reduced ? STILL : FADE }}
+                      transition={reduced ? STILL : CELL}
                     >
                       {Tick}
                     </motion.span>
@@ -158,23 +158,23 @@ export function TaskSteps({
                     <motion.span
                       key="error"
                       className="col-start-1 row-start-1 grid size-4 place-items-center rounded-[5px] bg-[#F0141E]/[0.12] text-[#F0141E] dark:bg-[#FF2D2D]/[0.14] dark:text-[#FF2D2D]"
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, transition: STILL }}
-                      transition={reduced ? STILL : POP}
+                      exit={{ opacity: 0, transition: reduced ? STILL : FADE }}
+                      transition={reduced ? STILL : CELL}
                     >
                       {Cross}
                     </motion.span>
                   ) : row.status === "active" ? (
                     <motion.span
                       key="active"
-                      className="col-start-1 row-start-1 text-[#0F6FFF] dark:text-[#2E8BFF]"
+                      className="col-start-1 row-start-1 text-[#0F6FFF] dark:text-[#4C9DFF]"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: STILL }}
+                      exit={{ opacity: 0, transition: reduced ? STILL : FADE }}
                       transition={reduced ? STILL : CELL}
                     >
-                      <Arc spin />
+                      <Arc spin={!reduced} />
                     </motion.span>
                   ) : (
                     <motion.span
@@ -182,28 +182,18 @@ export function TaskSteps({
                       className="col-start-1 row-start-1 size-[5px] rounded-[2px] bg-neutral-300 dark:bg-white/20"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: STILL }}
+                      exit={{ opacity: 0, transition: reduced ? STILL : FADE }}
                       transition={STILL}
                     />
                   )}
                 </AnimatePresence>
               </span>
 
-              {row.status === "active" && !reduced ? (
-                <motion.span
-                  className="min-w-0 flex-1 truncate bg-[linear-gradient(90deg,#78716c_38%,#1c1917_50%,#78716c_62%)] bg-clip-text text-[12.5px] font-medium text-transparent [background-size:220%_100%] dark:bg-[linear-gradient(90deg,#a8a29e_38%,#fafaf9_50%,#a8a29e_62%)]"
-                  animate={{ backgroundPosition: ["120% 0", "-120% 0"] }}
-                  transition={{ duration: 1.6, ease: "linear", repeat: Infinity }}
-                >
-                  {row.label}
-                </motion.span>
-              ) : (
-                <span
-                  className={`min-w-0 flex-1 truncate text-[12.5px] transition-colors duration-200 ${tone}`}
-                >
-                  {row.label}
-                </span>
-              )}
+              <span
+                className={`min-w-0 flex-1 truncate text-[12.5px] transition-colors duration-200 ${tone}`}
+              >
+                {row.label}
+              </span>
 
               {row.meta ? (
                 <span
@@ -223,9 +213,6 @@ export function TaskSteps({
       </ol>
       <span role="status" className="sr-only">
         {spoken}
-      </span>
-      <span className="sr-only" aria-live={complete || failed ? "polite" : "off"}>
-        {complete ? "Run complete" : failed ? "Run failed" : ""}
       </span>
     </div>
   );

@@ -65,7 +65,7 @@ export function ScrollSpyDemo() {
         ref={box}
         role="region"
         aria-label="Article body"
-        className="mat-well no-bar h-[220px] overflow-y-auto overscroll-contain rounded-[11px] px-3.5 py-3"
+        className="mat-panel no-bar h-[220px] overflow-y-auto overscroll-contain rounded-[11px] px-3.5 py-3"
       >
         {SECTIONS.map((section) => (
           <section key={section.id} className="pb-5 last:pb-0">

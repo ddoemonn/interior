@@ -92,14 +92,17 @@ export function useHeatCells({ data, levels = 4 }: UseHeatCellsOptions): HeatCel
 export type HeatTone = "green" | "blue" | "violet" | "orange" | "pink";
 
 const TONE: Record<HeatTone, string> = {
-  green: "[--heat:#06B457] dark:[--heat:#2FE582]",
-  blue: "[--heat:#0F6FFF] dark:[--heat:#2E8BFF]",
+  green: "[--heat:#06B457]",
+  blue: "[--heat:#0F6FFF]",
   violet: "[--heat:#7A3DFF] dark:[--heat:#9B6BFF]",
   orange: "[--heat:#FF5A12] dark:[--heat:#FF7A2B]",
   pink: "[--heat:#F02D92] dark:[--heat:#FF4BAB]",
 };
 
 const SHADE = [0, 0.26, 0.48, 0.72, 1, 1, 1, 1];
+
+const longest = (options: string[]) =>
+  options.reduce((a, b) => (b.length > a.length ? b : a), "");
 
 export type HeatCellsProps = UseHeatCellsOptions & {
   label: string;
@@ -121,9 +124,16 @@ export function HeatCells({
   const { cells, columns, active, total, setActive, grid } = useHeatCells({ data, levels });
   const [arrived, setArrived] = useState(false);
 
+  const [settled, setSettled] = useState(false);
+
   useEffect(() => {
     setArrived(true);
-  }, []);
+    const timer = setTimeout(() => setSettled(true), (columns + ROWS) * WAVE + 300);
+    return () => clearTimeout(timer);
+  }, [columns]);
+
+  const widestLabel = longest([label, ...cells.map((cell) => cell.label)]);
+  const widestValue = longest([total, ...cells.map((cell) => cell.value)].map((n) => n.toLocaleString("en-US")));
 
   const day = active !== null ? cells[active] : null;
   const scale = SHADE.map((_, i) => (i === 0 ? 0 : Math.min(1, i / levels)));
@@ -131,26 +141,34 @@ export function HeatCells({
   return (
     <div className={`inline-block ${TONE[tone]} ${className}`}>
       <div className="mb-2 flex items-baseline justify-between gap-6">
-        <span className="text-[12.5px] text-neutral-500 dark:text-neutral-400">
-          {day ? day.label : label}
+        <span className="grid whitespace-nowrap text-[12.5px] text-neutral-500 dark:text-neutral-400">
+          <span aria-hidden className="invisible col-start-1 row-start-1">
+            {widestLabel}
+          </span>
+          <span className="col-start-1 row-start-1">{day ? day.label : label}</span>
         </span>
         <span className="text-[12.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
-          <span className="font-medium text-neutral-900 dark:text-neutral-100">
-            {(day ? day.value : total).toLocaleString("en-US")}
+          <span className="inline-grid justify-items-end font-medium text-neutral-900 dark:text-neutral-100">
+            <span aria-hidden className="invisible col-start-1 row-start-1">
+              {widestValue}
+            </span>
+            <span className="col-start-1 row-start-1">
+              {(day ? day.value : total).toLocaleString("en-US")}
+            </span>
           </span>
           {unit ? ` ${unit}` : ""}
         </span>
       </div>
 
       <div
-        role="grid"
+        role="listbox"
         aria-label={label}
         aria-activedescendant={day ? `${id}-${day.index}` : undefined}
         tabIndex={0}
         onKeyDown={grid.onKeyDown}
         onBlur={grid.onBlur}
         onPointerLeave={grid.onPointerLeave}
-        className="grid grid-flow-col gap-[3px] rounded-[10px] p-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:shadow-[inset_0_0_0_1px_#1A1A1A] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]"
+        className="grid grid-flow-col gap-[3px] -m-1 rounded-[6px] p-1 outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF]"
         style={{
           gridTemplateRows: `repeat(${ROWS}, 11px)`,
           gridTemplateColumns: `repeat(${columns}, 11px)`,
@@ -164,18 +182,18 @@ export function HeatCells({
             <span
               key={cell.index}
               id={`${id}-${cell.index}`}
-              role="gridcell"
+              role="option"
               aria-label={`${cell.label}: ${cell.value}${unit ? ` ${unit}` : ""}`}
               aria-selected={on}
               onPointerEnter={() => setActive(cell.index)}
-              className={`relative block rounded-[3px] bg-neutral-900/[0.07] transition-[transform,opacity,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] dark:bg-white/[0.07] ${
+              className={`relative block rounded-[3px] bg-neutral-900/[0.07] transition-[transform,opacity,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-white/[0.07] ${
                 on ? "shadow-[0_0_0_1.5px_#171717] dark:shadow-[0_0_0_1.5px_#f5f5f5]" : ""
               }`}
               style={{
                 opacity: arrived ? 1 : 0,
-                transform: !arrived ? "scale(0.4)" : on ? "scale(1.28)" : near ? "scale(1.1)" : "scale(1)",
+                transform: reduced ? undefined : !arrived ? "scale(0.4)" : on ? "scale(1.28)" : near ? "scale(1.1)" : "scale(1)",
                 transitionDelay:
-                  reduced || on || active !== null ? "0ms" : `${(cell.column + cell.row) * WAVE}ms`,
+                  reduced || settled || active !== null ? "0ms" : `${(cell.column + cell.row) * WAVE}ms`,
               }}
             >
               <span

@@ -3,9 +3,9 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const DISCLOSE = { type: "spring", stiffness: 190, damping: 30, mass: 1 } as const;
-const NUDGE = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const FOLD = { duration: 0.42, ease: SOFT } as const;
+const NUDGE = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 const INSTANT = { duration: 0 } as const;
 
 export type BannerState = "open" | "folded" | "dismissed";
@@ -89,6 +89,9 @@ const NOTICE_GLYPH = (
   </svg>
 );
 
+const REACHABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
 const CARET_DOWN = (
   <svg width="14" height="14" viewBox="0 0 256 256" fill="none" aria-hidden="true">
     <polyline
@@ -168,38 +171,55 @@ export function CollapsibleBanner({
     onDismiss,
   });
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const leave = () => {
+    const root = rootRef.current;
+    if (root?.contains(document.activeElement)) {
+      const next = Array.from(document.querySelectorAll<HTMLElement>(REACHABLE)).find(
+        (node) =>
+          !root.contains(node) &&
+          !node.closest("[inert]") &&
+          Boolean(root.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+      next?.focus({ preventScroll: true });
+    }
+    dismiss();
+  };
+
   const hasBody = Boolean(description || children || action);
 
   const disclose = reduced
     ? INSTANT
     : {
-        height: DISCLOSE,
-        opacity: { duration: 0.14, ease: EASE, delay: open ? 0.05 : 0 },
-        y: DISCLOSE,
+        height: FOLD,
+        opacity: { duration: 0.32, ease: "linear" as const },
+        y: FOLD,
       };
 
   return (
     <>
       <motion.div
+        ref={rootRef}
+        inert={dismissed}
         initial={false}
         animate={{ height: dismissed ? 0 : "auto", opacity: dismissed ? 0 : 1 }}
         transition={
           reduced
             ? INSTANT
-            : { height: DISCLOSE, opacity: { duration: 0.14, ease: EASE } }
+            : { height: FOLD, opacity: { duration: 0.32, ease: "linear" as const } }
         }
-        style={{ overflow: "hidden" }}
-        className="rounded-[11px]"
+        style={{ overflow: "clip", overflowClipMargin: 24 }}
       >
         <div
           role="region"
           aria-labelledby={titleId}
-          className={`rounded-[11px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+          className={`rounded-[11px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
         >
           <div className="flex items-center gap-2.5 p-2.5">
             <span
               aria-hidden="true"
-              className="grid size-[26px] shrink-0 place-items-center rounded-[7px] text-neutral-500 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:bg-[#1A1A1A] dark:text-neutral-400 dark:shadow-none"
+              className="grid size-[26px] shrink-0 place-items-center rounded-[7px] border border-transparent bg-black/[0.05] text-neutral-500 dark:bg-white/[0.05] dark:text-neutral-400"
             >
               {icon ?? NOTICE_GLYPH}
             </span>
@@ -215,7 +235,7 @@ export function CollapsibleBanner({
                 }}
                 aria-expanded={open}
                 aria-controls={bodyId}
-                className="group flex min-w-0 flex-1 items-center gap-2 rounded-[7px] text-left outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                className="group flex min-w-0 flex-1 items-center gap-2 rounded-[7px] text-left outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1]"
               >
                 <span
                   id={titleId}
@@ -245,9 +265,9 @@ export function CollapsibleBanner({
             {dismissible ? (
               <button
                 type="button"
-                onClick={dismiss}
+                onClick={leave}
                 aria-label={dismissLabel}
-                className="grid size-[26px] shrink-0 place-items-center rounded-[7px] text-neutral-400 transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-100 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                className="grid size-[26px] shrink-0 place-items-center rounded-[7px] text-neutral-400 transition-colors duration-150 hover:bg-black/[0.07] hover:text-neutral-700 focus-visible:outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/[0.07] dark:hover:text-neutral-100 dark:focus-visible:bg-[#0F6FFF]/[0.1]"
               >
                 {CLOSE}
               </button>
@@ -266,7 +286,7 @@ export function CollapsibleBanner({
               <motion.div
                 initial={false}
                 animate={{ y: open ? 0 : -6 }}
-                transition={reduced ? INSTANT : DISCLOSE}
+                transition={reduced ? INSTANT : FOLD}
                 className="pb-2.5 pl-[46px] pr-2.5"
               >
                 {description ? (

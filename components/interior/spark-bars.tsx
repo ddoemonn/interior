@@ -10,10 +10,10 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const SNAP = { type: "spring", stiffness: 700, damping: 44, mass: 0.6 } as const;
-const GROW = { type: "spring", stiffness: 320, damping: 30, mass: 0.8 } as const;
-const SWAP = { type: "spring", stiffness: 520, damping: 36, mass: 0.6 } as const;
-const LEAVE = { duration: 0.1, ease: [0.4, 0, 1, 1] } as const;
+const SNAP = { type: "spring", visualDuration: 0.22, bounce: 0 } as const;
+const GROW = { type: "spring", visualDuration: 0.42, bounce: 0 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
+const LEAVE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const STAGGER = 0.022;
@@ -135,13 +135,26 @@ export function SparkBars({
   className = "",
 }: SparkBarsProps) {
   const reduced = useReducedMotion();
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setDrawn(true), 900);
+    return () => clearTimeout(timer);
+  }, []);
   const { active, best, max, total, plot } = useSparkBars({ data });
   const count = Math.max(1, data.length);
   const point = active !== null ? data[active] : null;
+  const [prevActive, setPrevActive] = useState(active);
+  const [plateAt, setPlateAt] = useState(active ?? 0);
+  const [plateJumps, setPlateJumps] = useState(true);
+  if (prevActive !== active) {
+    setPrevActive(active);
+    setPlateJumps(prevActive === null);
+    if (active !== null) setPlateAt(active);
+  }
 
   return (
     <div
-      className={`w-full rounded-[14px] p-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_0_0_1px_#1A1A1A] ${className}`}
+      className={`w-full rounded-[14px] bg-white p-3.5 border border-black/[0.06] dark:border-transparent dark:bg-[#151515] dark:shadow-none ${className}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-[12.5px] text-neutral-500 dark:text-neutral-400">
@@ -153,15 +166,18 @@ export function SparkBars({
       </div>
       <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
         <span className="relative inline-grid overflow-hidden text-[22px] font-medium leading-7 tracking-[-0.03em] text-neutral-900 dark:text-neutral-100">
+          <span aria-hidden className="invisible col-start-1 row-start-1">
+            {format(total)}
+          </span>
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={point ? "point" : "total"}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.5em", filter: "blur(4px)" }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.5em", filter: "blur(3px)" }}
               animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
               exit={
                 reduced
                   ? { opacity: 0, transition: INSTANT }
-                  : { opacity: 0, y: "-0.5em", filter: "blur(4px)", transition: LEAVE }
+                  : { opacity: 0, y: "-0.5em", filter: "blur(3px)", transition: LEAVE }
               }
               transition={reduced ? INSTANT : SWAP}
               className="col-start-1 row-start-1"
@@ -178,19 +194,21 @@ export function SparkBars({
       <div
         {...plot}
         aria-label={label}
-        className="relative mt-3 grid h-[88px] cursor-crosshair touch-none items-end rounded-[6px] outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]"
+        className="relative mt-3 grid h-[88px] cursor-crosshair touch-none items-end rounded-[6px] outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF]"
         style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
       >
-        {active !== null ? (
-          <motion.span
-            aria-hidden
-            initial={false}
-            animate={{ x: `${active * 100}%` }}
-            transition={reduced ? INSTANT : SNAP}
-            className="pointer-events-none absolute inset-y-[-4px] left-0 rounded-[5px] bg-neutral-900/[0.06] dark:bg-white/[0.07]"
-            style={{ width: `${100 / count}%` }}
-          />
-        ) : null}
+        <motion.span
+          aria-hidden
+          initial={false}
+          animate={{ x: `${plateAt * 100}%`, opacity: active !== null ? 1 : 0 }}
+          transition={
+            reduced
+              ? INSTANT
+              : { x: plateJumps ? INSTANT : SNAP, opacity: { duration: 0.15, ease: "easeOut" } }
+          }
+          className="pointer-events-none absolute inset-y-[-4px] left-0 rounded-[5px] bg-neutral-900/[0.06] dark:bg-white/[0.07]"
+          style={{ width: `${100 / count}%` }}
+        />
 
         {max > 0 ? (
           <span
@@ -209,31 +227,36 @@ export function SparkBars({
           const height = max > 0 ? Math.max(4, Math.round((p.value / max) * 100)) : 4;
           const dim = active !== null && active !== i;
           return (
-            <span
+            <motion.span
               key={p.label}
               aria-hidden
-              className={`relative flex h-full items-end px-[1.5px] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                active === i ? "-translate-y-[3px]" : ""
-              }`}
+              initial={false}
+              animate={{ y: active === i && !reduced ? -3 : 0 }}
+              transition={reduced ? INSTANT : SNAP}
+              className="relative block h-full"
             >
-              <motion.span
-                initial={reduced ? false : { scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={reduced ? INSTANT : { ...GROW, delay: i * STAGGER }}
-                className={`block w-full origin-bottom rounded-[3px] bg-[#0F6FFF] transition-opacity duration-150 dark:bg-[#0F6FFF] ${
-                  dim ? "opacity-45" : "opacity-100"
-                }`}
-                style={{ height: `${height}%` }}
-              />
-              {i === best && active === null ? (
+              <span className="absolute inset-x-[1.5px] inset-y-0 block overflow-hidden rounded-b-[3px]">
+                <motion.span
+                  initial={reduced ? false : { y: "100%" }}
+                  animate={{ y: `${100 - height}%` }}
+                  transition={reduced ? INSTANT : drawn ? GROW : { ...GROW, delay: i * STAGGER }}
+                  className={`block h-full rounded-t-[3px] bg-[#0F6FFF] transition-opacity duration-150 ${
+                    dim ? "opacity-45" : "opacity-100"
+                  }`}
+                />
+              </span>
+              {i === best ? (
                 <span
-                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0F6FFF]/[0.12] px-1.5 text-[10.5px] font-medium leading-4 text-[#0F6FFF] dark:bg-[#0F6FFF]/[0.22] dark:text-[#4C9DFF]"
+                  aria-hidden={active !== null}
+                  className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full transition-opacity duration-150 motion-reduce:transition-none ${
+                    active === null ? "opacity-100" : "opacity-0"
+                  } bg-[#0F6FFF]/[0.12] px-1.5 text-[10.5px] font-medium leading-4 text-[#0F6FFF] dark:bg-[#0F6FFF]/[0.22] dark:text-[#4C9DFF]`}
                   style={{ bottom: `calc(${height}% + 5px)` }}
                 >
                   Best
                 </span>
               ) : null}
-            </span>
+            </motion.span>
           );
         })}
       </div>

@@ -64,7 +64,7 @@ export function LiveActivityDemo() {
         <button
           type="button"
           onClick={deploy}
-          className="inline-flex h-8 select-none items-center rounded-[9px] border border-black/[0.13] bg-white px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] focus-visible:shadow-none active:translate-y-px dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none "
+          className="inline-flex h-8 select-none items-center rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-black/[0.14] focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] active:translate-y-px dark:text-neutral-100 dark:hover:bg-white/[0.08]"
         >
           Deploy
         </button>

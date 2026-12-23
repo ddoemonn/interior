@@ -13,13 +13,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const LEAVE = [0.4, 0, 1, 1] as const;
 
-const RISE = { type: "spring", stiffness: 560, damping: 34, mass: 0.6 } as const;
+const RISE = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
-const WARM = { type: "spring", stiffness: 900, damping: 48, mass: 0.5 } as const;
+const WARM = { type: "spring", visualDuration: 0.16, bounce: 0 } as const;
 
-const GLIDE = { type: "spring", stiffness: 520, damping: 40, mass: 0.75 } as const;
+const GLIDE = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
-const SWAP = { type: "spring", stiffness: 700, damping: 44, mass: 0.5 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 
 let groups = 0;
 
@@ -350,6 +350,15 @@ export function useTooltip({
     store.close(tooltipId, true);
   }, [disabled, store, tooltipId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") store.dismiss(tooltipId);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [open, store, tooltipId]);
+
   const triggerProps: TooltipTriggerProps = {
     onPointerEnter: (event) => {
       if (!disabled) store.open(tooltipId, false, event.clientX);
@@ -474,7 +483,7 @@ export function Tooltip({
                   ? false
                   : skipped
                     ? { opacity: 0, scale: 1, y: 0, filter: "blur(0px)" }
-                    : { opacity: 0, scale: 0.9, y: lift, filter: "blur(4px)" }
+                    : { opacity: 0, scale: 0.96, y: lift, filter: "blur(3px)" }
               }
               animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
               exit={
@@ -500,7 +509,7 @@ export function Tooltip({
                 aria-hidden
                 layout={!reduced}
                 transition={reduced ? { duration: 0 } : GLIDE}
-                className="absolute inset-0 rounded-[8px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none"
+                className="absolute inset-0 rounded-[8px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)]"
               />
               <motion.span
                 layout={reduced ? false : "position"}
@@ -509,10 +518,10 @@ export function Tooltip({
                     ? false
                     : skipped
                       ? { opacity: 0, x: travel * 14, y: 0 }
-                      : { opacity: 0, x: 0, y: 9 }
+                      : false
                 }
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={reduced ? { duration: 0 } : SWAP}
+                transition={reduced ? { duration: 0 } : skipped ? GLIDE : SWAP}
                 className="relative block whitespace-nowrap"
               >
                 {label}

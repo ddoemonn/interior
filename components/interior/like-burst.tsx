@@ -10,9 +10,16 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
+const BURST_MS = 560;
+
+const roll = {
+  enter: (up: boolean) => ({ opacity: 0, y: up ? 5 : -5 }),
+  rest: { opacity: 1, y: 0 },
+  leave: (up: boolean) => ({ opacity: 0, y: up ? -5 : 5 }),
+};
 
 const HEART =
   "M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z";
@@ -209,6 +216,13 @@ export function LikeBurst({
 
   useImperativeHandle(ref, () => ({ toggle }), [toggle]);
 
+  const [bursts, setBursts] = useState<number[]>([]);
+  useEffect(() => {
+    if (burst === 0) return;
+    setBursts((prev) => (prev.includes(burst) ? prev : [...prev, burst]));
+    setTimeout(() => setBursts((prev) => prev.filter((id) => id !== burst)), BURST_MS);
+  }, [burst]);
+
   const low = format(base);
   const high = format(base + 1);
   const widest = high.length >= low.length ? high : low;
@@ -227,7 +241,7 @@ export function LikeBurst({
           onToggle?.(!liked);
         }}
         style={{ touchAction: "manipulation" }}
-        className="inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-neutral-500 dark:shadow-none "
+        className="inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-3 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] disabled:opacity-50 dark:text-neutral-100"
       >
         <span aria-hidden className="relative block size-[18px]">
           <motion.svg
@@ -255,9 +269,9 @@ export function LikeBurst({
             <path d={HEART} />
           </motion.svg>
 
-          {!reduced && burst > 0 ? (
+          {(reduced ? [] : bursts).map((id) => (
             <span
-              key={burst}
+              key={id}
               className="pointer-events-none absolute left-1/2 top-1/2 block size-0"
             >
               {SPARKS.map((spark, i) => (
@@ -276,7 +290,7 @@ export function LikeBurst({
                 />
               ))}
             </span>
-          ) : null}
+          ))}
         </span>
 
         <span aria-hidden className="grid">
@@ -300,16 +314,18 @@ export function LikeBurst({
 
         <span
           aria-hidden
-          className="grid overflow-hidden text-[12px] tabular-nums text-neutral-500 dark:text-neutral-400"
+          className="grid text-[12px] [mask-image:linear-gradient(to_bottom,transparent,black_3px,black_calc(100%-3px),transparent)] tabular-nums text-neutral-500 dark:text-neutral-400"
         >
           <span className="invisible col-start-1 row-start-1">{widest}</span>
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} custom={liked}>
             <motion.span
               key={shown}
+              custom={liked}
+              variants={roll}
               className="col-start-1 row-start-1 justify-self-end"
-              initial={{ opacity: 0, y: reduced ? 0 : -7 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduced ? 0 : 7 }}
+              initial="enter"
+              animate="rest"
+              exit="leave"
               transition={reduced ? INSTANT : CROSSFADE}
             >
               {shown}

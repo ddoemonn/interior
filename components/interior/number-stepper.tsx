@@ -16,9 +16,10 @@ import {
   useReducedMotion,
 } from "motion/react";
 
-const ROLL = { type: "spring", stiffness: 700, damping: 40, mass: 0.4 } as const;
-const BUMP = { type: "spring", stiffness: 620, damping: 22, mass: 0.5 } as const;
-const DROP = { duration: 0.09, ease: [0.4, 0, 1, 1] } as const;
+const ROLL = { type: "spring", visualDuration: 0.32, bounce: 0 } as const;
+const BUMP = { type: "spring", stiffness: 620, damping: 35, mass: 0.5 } as const;
+const BUMP_SPEED = 380;
+const DROP = { duration: 0.12, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const WAIT = 380;
@@ -206,7 +207,7 @@ export function useNumberStepper({
 }
 
 const KEY =
-  "grid size-7 place-items-center rounded-[7px] border border-black/[0.13] bg-white text-neutral-700 outline-none transition-[color,opacity,transform] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none dark:focus-visible:shadow-[0_0_0_2px_#2E8BFF]";
+  "grid size-7 place-items-center rounded-[7px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] text-neutral-700 outline-none transition-[background-color,color,opacity,translate,box-shadow] duration-100 active:translate-y-px focus-visible:shadow-[0_0_0_2px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_2px_#0F6FFF] aria-disabled:opacity-40 dark:text-neutral-200";
 
 export type NumberStepperProps = UseNumberStepperOptions & {
   label: string;
@@ -230,11 +231,16 @@ export function NumberStepper({
 
   useEffect(() => {
     if (bumps === 0 || reduced || wall.current === null) return;
-    x.set(wall.current * 4);
-    animate(x, 0, BUMP);
+    animate(x, 0, { ...BUMP, velocity: wall.current * BUMP_SPEED });
   }, [bumps, reduced, x]);
 
-  const widest = Math.max(format(min ?? value).length, format(max ?? value).length, format(value).length);
+  const [live, setLive] = useState(false);
+  useEffect(() => setLive(true), []);
+
+  const widest =
+    min !== undefined && max !== undefined
+      ? Math.max(format(min).length, format(max).length)
+      : 1;
 
   return (
     <div
@@ -249,8 +255,8 @@ export function NumberStepper({
           className="pointer-events-none absolute inset-x-[38px] bottom-[5px] h-[2px] overflow-hidden rounded-full bg-neutral-900/[0.08] dark:bg-white/[0.1]"
         >
           <span
-            className="block h-full origin-left rounded-full bg-[#0F6FFF] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] dark:bg-[#0F6FFF]"
-            style={{ transform: `scaleX(${Math.round(((value - min) / (max - min)) * 1000) / 1000})` }}
+            className="block h-full rounded-full bg-[#0F6FFF] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(-${Math.round((1 - (value - min) / (max - min)) * 1000) / 10}%)` }}
           />
         </span>
       ) : null}
@@ -273,16 +279,28 @@ export function NumberStepper({
         aria-label={label}
         aria-valuetext={format(value)}
         style={{ x, minWidth: `calc(${widest}ch + 20px)` }}
-        className={`relative inline-grid h-7 place-items-center overflow-hidden rounded-[7px] px-2 text-[13.5px] font-medium tabular-nums outline-none transition-colors duration-200 focus-visible:shadow-[inset_0_0_0_1.5px_#0F6FFF] dark:focus-visible:shadow-[inset_0_0_0_1.5px_#2E8BFF] ${
+        className={`relative inline-grid h-7 place-items-center overflow-hidden rounded-[7px] px-2 text-[13.5px] font-medium tabular-nums outline-none transition-colors duration-200 focus-visible:shadow-[inset_0_0_0_1.5px_#0F6FFF] ${
           blocked !== null
-            ? "text-[#B87400] dark:text-[#FFC21F]"
+            ? "text-[#CC4E00] dark:text-[#FF5A12]"
             : "text-neutral-900 dark:text-neutral-100"
         }`}
       >
         <span aria-hidden className="inline-flex">
+          <AnimatePresence initial={false}>
           {Array.from(format(value)).map((char, i, all) => (
-            <span key={all.length - i} className="relative inline-grid overflow-hidden">
-              <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={all.length - i}
+              initial={reduced || running ? false : { width: 0 }}
+              animate={{ width: "auto" }}
+              exit={
+                reduced || running
+                  ? { width: 0, transition: INSTANT }
+                  : { width: 0, opacity: 0, transition: { width: ROLL, opacity: DROP } }
+              }
+              transition={reduced || running ? INSTANT : ROLL}
+              className="relative inline-grid overflow-hidden"
+            >
+              <AnimatePresence initial={live} mode="popLayout">
                 <motion.span
                   key={char}
                   initial={
@@ -302,8 +320,9 @@ export function NumberStepper({
                   {char}
                 </motion.span>
               </AnimatePresence>
-            </span>
+            </motion.span>
           ))}
+          </AnimatePresence>
         </span>
       </motion.span>
 

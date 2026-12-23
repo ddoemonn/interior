@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Drawer } from "@/components/interior/drawer";
 
 const FIELD =
-  "h-10 w-full rounded-[10px] border border-black/[0.12] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color] duration-150 placeholder:text-neutral-400 focus:border-[#0F6FFF] dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-[#0F6FFF]";
+  "h-10 w-full rounded-[10px] border border-transparent bg-black/[0.05] dark:bg-white/[0.05] px-3 text-[13px] text-neutral-900 outline-none transition-[border-color] duration-150 placeholder:text-neutral-400 focus:border-[#0F6FFF] dark:focus:border-[#0F6FFF] dark:text-neutral-100 dark:placeholder:text-neutral-500";
 
 const LABEL =
   "block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-400 dark:text-neutral-500";
@@ -32,14 +32,14 @@ export function DrawerDemo() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-8 rounded-[8px] border border-black/[0.13] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.1] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF]"
+              className="h-8 rounded-[8px] border border-transparent bg-black/[0.05] dark:bg-white/[0.05] px-3 text-[12.5px] font-medium text-neutral-900 outline-none transition-colors duration-150 hover:bg-black/[0.08] focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100 dark:hover:bg-white/[0.08]"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-8 rounded-[8px] bg-neutral-800 px-3 text-[12.5px] font-medium text-white outline-none transition-colors duration-150 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white dark:bg-[#EDEDED]"
+              className="h-8 rounded-[8px] bg-[#171717] px-3 text-[12.5px] font-medium text-white outline-none transition-colors duration-150 hover:bg-[#383838] dark:text-neutral-900 dark:bg-[#EDEDED] dark:hover:bg-[#CCCCCC]"
             >
               Save changes
             </button>

@@ -78,7 +78,7 @@ const handAuthored: Record<string, ComponentMeta> = {
       { name: "className", type: "string", note: "Appended to the root.", default: "\"\"" },
     ],
     notes: [
-      "The arc is driven by a spring and settles with a small overshoot; a second change redirects it mid-flight instead of waiting.",
+      "The arc is driven by a spring and settles without overshoot, with the ticks lighting as it passes them; a second change redirects it mid-flight instead of waiting.",
       "The percentage counts with the arc by writing to the DOM directly, so a moving dial does not re-render the component every frame.",
       "Colour is the state: green, amber, then red, and the tag under the label says the same thing in words with how much is left.",
       "It is a meter for assistive tech, with the totals and percentage in one sentence.",

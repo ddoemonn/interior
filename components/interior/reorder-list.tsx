@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Reorder, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 const INSTANT = { duration: 0 } as const;
 
 const moveItem = <T,>(list: readonly T[], from: number, to: number): T[] => {
@@ -72,6 +74,31 @@ export function useReorderList<T>({
     [getLabel, indexOf],
   );
 
+  const abandon = useCallback((restore: boolean) => {
+    if (restore && snapshot.current) emit.current([...snapshot.current]);
+    if (restore) {
+      snapshot.current = null;
+      setSpoken("Reorder cancelled, original order restored.");
+    }
+    window.dispatchEvent(new PointerEvent("pointercancel", { isPrimary: true }));
+  }, []);
+
+  useEffect(() => {
+    if (dragging === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") abandon(true);
+    };
+    const leave = () => abandon(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", leave);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", leave);
+    };
+  }, [dragging, abandon]);
+
   const cancel = useCallback(() => {
     if (snapshot.current) emit.current([...snapshot.current]);
     snapshot.current = null;
@@ -128,8 +155,10 @@ export function useReorderList<T>({
 
   const onDragEnd = useCallback(
     (id: string) => {
+      const kept = snapshot.current !== null;
       snapshot.current = null;
       setDragging(null);
+      if (!kept) return;
       const at = indexOf(id);
       const item = live.current[at];
       setSpoken(`${getLabel(item)} dropped at position ${at + 1}.`);
@@ -179,9 +208,24 @@ export function ReorderList<T>({
   const list = useReorderList(options);
   const reduced = useReducedMotion() === true;
   const hintId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const stepping = useRef<string | null>(null);
+
+  useIsoLayoutEffect(() => {
+    const id = stepping.current;
+    if (!id) return;
+    stepping.current = null;
+    const rows = boxRef.current?.querySelectorAll<HTMLElement>("[data-reorder-id]") ?? [];
+    for (const row of rows) {
+      if (row.dataset.reorderId === id) {
+        if (document.activeElement !== row) row.focus({ preventScroll: true });
+        break;
+      }
+    }
+  }, [items]);
 
   return (
-    <div className={`w-full ${className}`}>
+    <div ref={boxRef} className={`w-full ${className}`}>
       <Reorder.Group
         axis="y"
         values={items as T[]}
@@ -201,23 +245,34 @@ export function ReorderList<T>({
               dragListener={!disabled}
               tabIndex={disabled ? -1 : 0}
               aria-describedby={hintId}
-              aria-pressed={held}
-              role="button"
-              onKeyDown={list.rowKeyDown(id)}
+              aria-roledescription="sortable row"
+              data-reorder-id={id}
+              onKeyDown={(event) => {
+                if (held && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+                  stepping.current = id;
+                  requestAnimationFrame(() => {
+                    if (stepping.current === id) stepping.current = null;
+                  });
+                }
+                list.rowKeyDown(id)(event);
+              }}
               onDragStart={() => list.onDragStart(id)}
               onDragEnd={() => list.onDragEnd(id)}
-              onBlur={() => held && list.cancel()}
+              onBlur={() => {
+                if (stepping.current === id) return;
+                if (held) list.cancel();
+              }}
               transition={reduced ? INSTANT : CELL}
-              whileDrag={reduced ? undefined : { scale: 1.02 }}
+              dragTransition={{ bounceStiffness: 700, bounceDamping: 53 }}
               style={{ touchAction: "pan-x" }}
-              className={`relative flex items-center gap-2.5 rounded-[9px] border bg-white px-3 py-2.5 outline-none transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none dark:bg-[#0A0A0A] ${
-                lifted
-                  ? "z-10 cursor-grabbing border-black/[0.13] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_14px_28px_-16px_rgba(0,0,0,0.5)] dark:border-[#1A1A1A] dark:shadow-[0_2px_14px_rgba(0,0,0,0.55)]"
-                  : "cursor-grab border-black/[0.13] dark:border-[#1A1A1A] dark:shadow-none"
+              className={`relative flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 outline-none transition-[box-shadow,background-color] duration-150 ${
+                lifted ? "z-10 cursor-grabbing" : "cursor-grab"
               } ${
                 held
-                  ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.04] dark:border-[#2E8BFF] dark:bg-[#0F6FFF]/[0.08]"
-                  : "focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                  ? "bg-[#E1EDFF] shadow-[inset_0_0_0_1px_rgba(15,111,255,0.4)] dark:bg-[#0B1E3B]"
+                  : lifted
+                    ? "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:bg-[#1F1F1F] dark:shadow-none"
+                    : "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:bg-[#151515] dark:focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF]"
               }`}
             >
               <span

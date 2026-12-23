@@ -15,26 +15,17 @@ import {
   useIsomorphicLayoutEffect,
   useMotionValue,
   useReducedMotion,
+  useDragControls,
 } from "motion/react";
 
-const CELL = {
-  type: "spring",
-  stiffness: 520,
-  damping: 34,
-  mass: 0.45,
-} as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const TRAVEL = { type: "spring", visualDuration: 0.4, bounce: 0 } as const;
 
 const WALL = {
   type: "spring",
   stiffness: 700,
-  damping: 30,
+  damping: 38,
   mass: 0.5,
 } as const;
 
@@ -94,23 +85,28 @@ export function useSnapCarousel({
   changed.current = onIndexChange;
 
   const x = useMotionValue(0);
+  const controls = useDragControls();
   const reduced = useReducedMotion();
 
   const glide = useCallback(
-    (to: number, velocity = 0) => {
+    (to: number, velocity?: number) => {
       desired.current = to;
       anim.current?.stop();
       anim.current = animate(
         x,
         to,
-        reduced ? { duration: 0 } : { ...CROSSFADE, velocity },
+        reduced
+          ? { duration: 0 }
+          : velocity === undefined
+            ? TRAVEL
+            : { ...TRAVEL, velocity },
       );
     },
     [x, reduced],
   );
 
   const goTo = useCallback(
-    (next: number, velocity = 0) => {
+    (next: number, velocity?: number) => {
       const shelf = metrics.current;
       const to = clamp(Math.round(next), 0, shelf.total - 1);
       setTarget(to);
@@ -201,6 +197,26 @@ export function useSnapCarousel({
 
   useEffect(() => () => anim.current?.stop(), []);
 
+  useEffect(() => {
+    if (!dragging) return;
+    const bail = () => {
+      controls.cancel();
+      setDragging(false);
+      goTo(live.current);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      bail();
+    };
+    window.addEventListener("blur", bail);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      window.removeEventListener("blur", bail);
+      window.removeEventListener("keydown", onEscape);
+    };
+  }, [dragging, controls, goTo]);
+
   const onDragStart = useCallback(() => {
     anim.current?.stop();
     setDragging(true);
@@ -225,6 +241,7 @@ export function useSnapCarousel({
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
         next();
@@ -257,6 +274,7 @@ export function useSnapCarousel({
 
   const trackProps = {
     drag: (disabled || total < 2 ? false : "x") as false | "x",
+    dragControls: controls,
     dragDirectionLock: true,
     dragMomentum: false,
     dragElastic: 0.14,
@@ -355,7 +373,7 @@ export function SnapCarousel({
   });
 
   const button =
-    "grid size-7 place-items-center rounded-[6px] border border-black/[0.13] bg-white text-neutral-900 outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 hover:bg-neutral-50 active:translate-y-px active:shadow-none focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ";
+    "grid size-7 place-items-center rounded-[6px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:translate-y-px focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100";
 
   return (
     <div className={`w-full ${className}`}>
@@ -373,7 +391,7 @@ export function SnapCarousel({
               }
             : {}),
         }}
-        className="relative overflow-hidden rounded-[14px] py-1.5 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+        className="relative overflow-hidden rounded-[14px] py-1.5 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1]"
         {...car.viewportProps}
       >
         <motion.div
@@ -395,7 +413,7 @@ export function SnapCarousel({
                   ? { scale: 1, opacity: 1 }
                   : { scale: 0.96, opacity: 0.55 }
               }
-              transition={reduced ? { duration: 0 } : CROSSFADE}
+              transition={reduced ? { duration: 0 } : TRAVEL}
               className="w-full shrink-0 select-none"
             >
               {slide}
@@ -412,7 +430,7 @@ export function SnapCarousel({
               onClick={() => car.goTo(i)}
               aria-label={`Go to slide ${i + 1}`}
               aria-current={i === car.index ? "true" : undefined}
-              className="grid h-[18px] w-[16px] place-items-center rounded-[5px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+              className="grid h-[18px] w-[16px] place-items-center rounded-[5px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1]"
             >
               <motion.span
                 initial={false}
@@ -422,7 +440,7 @@ export function SnapCarousel({
                     : { scaleX: 0.36, opacity: 0.26 }
                 }
                 transition={reduced ? { duration: 0 } : CELL}
-                className="block h-[5px] w-[14px] rounded-[1.5px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
+                className="block h-[5px] w-[14px] rounded-[1.5px] bg-[#0F6FFF]"
               />
             </button>
           ))}

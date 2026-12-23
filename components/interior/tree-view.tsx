@@ -3,16 +3,15 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
 
-const LEAVE = [0.4, 0, 1, 1] as const;
 
-const SMALL = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const SMALL = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
-const OPEN_H = { duration: 0.28, ease: EASE } as const;
-const OPEN_O = { duration: 0.18, ease: EASE } as const;
-const SHUT_H = { duration: 0.2, ease: LEAVE } as const;
-const SHUT_O = { duration: 0.14, ease: LEAVE } as const;
+const OPEN_H = { duration: 0.42, ease: SOFT } as const;
+const OPEN_O = { duration: 0.32, ease: "linear" } as const;
+const SHUT_H = { duration: 0.42, ease: SOFT } as const;
+const SHUT_O = { duration: 0.32, ease: "linear" } as const;
 const STILL = { duration: 0 } as const;
 
 export type TreeNode = {
@@ -297,10 +296,10 @@ export function TreeView({
               tree.focusRow(node.id);
               if (row.branch) tree.toggle(node.id);
             }}
-            className={`flex h-7 cursor-default select-none items-center gap-1 rounded-[8px] px-1.5 outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+            className={`flex h-7 cursor-default select-none items-center gap-1 rounded-[8px] px-1.5 outline-none transition-colors duration-150 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${
               isSelected
-                ? "bg-neutral-100/80 text-neutral-900 dark:bg-white/[0.07] dark:text-neutral-100"
-                : "text-neutral-600 hover:bg-neutral-100/60 dark:text-neutral-300 dark:hover:bg-white/[0.04]"
+                ? "bg-black/[0.07] text-neutral-900 dark:bg-white/[0.07] dark:text-neutral-100"
+                : "text-neutral-600 hover:bg-black/[0.07] dark:text-neutral-300 dark:hover:bg-white/[0.07]"
             }`}
           >
 
@@ -341,11 +340,18 @@ export function TreeView({
                   transition={
                     reduced ? STILL : { height: OPEN_H, opacity: OPEN_O }
                   }
-                  className="overflow-hidden"
+                  className="relative ml-[13px] overflow-hidden border-l border-neutral-200/80 pl-[7px] dark:border-white/[0.065]"
                 >
-                  <div className="ml-[13px] border-l border-neutral-200/80 pl-[7px] dark:border-white/[0.065]">
-                    {renderNodes(node.children ?? [], level + 1)}
-                  </div>
+                  {renderNodes(node.children ?? [], level + 1)}
+                  <motion.li
+                    role="presentation"
+                    aria-hidden
+                    initial={{ opacity: reduced ? 0 : 1 }}
+                    animate={{ opacity: 0 }}
+                    exit={{ opacity: reduced ? 0 : 1, transition: STILL }}
+                    transition={reduced ? STILL : OPEN_H}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white to-white/0 dark:from-[#151515] dark:to-[#151515]/0"
+                  />
                 </motion.ul>
               ) : null}
             </AnimatePresence>
@@ -356,7 +362,7 @@ export function TreeView({
 
   return (
     <div
-      className={`rounded-[13px] border border-black/[0.13] bg-white p-[5px] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`rounded-[13px] bg-white border border-black/[0.06] dark:border-transparent p-[5px] dark:bg-[#151515] ${className}`}
     >
       <ul role="tree" aria-label={label}>
         {renderNodes(nodes, 1)}

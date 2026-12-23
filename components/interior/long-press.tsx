@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const POP = { type: "spring", stiffness: 640, damping: 22, mass: 0.7 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const LINGER = 260;
 const INSTANT = { duration: 0 } as const;
 
 export type UseLongPressOptions = {
@@ -36,6 +36,7 @@ export function useLongPress({
   const phase = useRef<Phase>("idle");
   const raf = useRef(0);
   const startedAt = useRef(0);
+  const firedAt = useRef(0);
   const origin = useRef<{ x: number; y: number } | null>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,6 +59,12 @@ export function useLongPress({
   }, []);
 
   const end = useCallback(() => {
+    if (phase.current === "fired") {
+      if (settle.current) return;
+      const shown = performance.now() - firedAt.current;
+      settle.current = setTimeout(reset, Math.max(60, LINGER - shown));
+      return;
+    }
     if (phase.current !== "holding") return;
     reset();
     cancelled.current?.();
@@ -88,16 +95,13 @@ export function useLongPress({
         phase.current = "fired";
         setStep(cells);
         if (haptic) navigator.vibrate?.(12);
+        firedAt.current = performance.now();
         fire.current();
-
-        settle.current = setTimeout(() => {
-          if (phase.current === "fired") reset();
-        }, 260);
       };
 
       raf.current = requestAnimationFrame(tick);
     },
-    [disabled, duration, cells, haptic, reset],
+    [disabled, duration, cells, haptic],
   );
 
   useEffect(() => {
@@ -129,6 +133,7 @@ export function useLongPress({
     onPointerUp: end,
     onPointerCancel: end,
     onPointerLeave: end,
+    onLostPointerCapture: end,
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.repeat) return;
       if (e.key === " " || e.key === "Enter") {
@@ -189,19 +194,16 @@ export function LongPressButton({
   const progress = fired ? 1 : step / cells;
 
   return (
-    <motion.button
+    <button
       type="button"
       aria-disabled={disabled}
       aria-describedby={hintId}
-      initial={false}
-      animate={{ scale: !reduced && fired ? 1.045 : 1 }}
-      transition={reduced ? INSTANT : POP}
-      className={`group relative inline-flex h-9 select-none items-center rounded-[9px] border px-3.5 text-[13px] outline-none transition-[border-color,background-color,box-shadow,transform] duration-150 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${
+      className={`group relative inline-flex h-9 select-none items-center rounded-[9px] border px-3.5 text-[13px] outline-none transition-[border-color,background-color,box-shadow,translate] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] ${
         holding
-          ? "translate-y-px border-transparent shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:border-transparent dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+          ? "translate-y-px border-black/[0.14] dark:border-transparent bg-white dark:bg-white/[0.08]"
           : fired
-            ? "border-[#0F6FFF] bg-[#0F6FFF]/[0.07] dark:border-[#2E8BFF] dark:bg-[#0F6FFF]/[0.12]"
-            : "border-black/[0.13] bg-white hover:bg-neutral-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:hover:bg-[#1A1A1A] "
+            ? "border-[#0F6FFF]/[0.3] bg-[#0F6FFF]/[0.1] dark:bg-[#0F6FFF]/[0.18]"
+            : "border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08]"
       } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${className}`}
       style={{ touchAction: "manipulation", WebkitTouchCallout: "none" }}
       {...bind}
@@ -217,7 +219,7 @@ export function LongPressButton({
             clipPath: `inset(0 ${((1 - progress) * 100).toFixed(2)}% 0 0)`,
           }}
           transition={reduced ? INSTANT : CELL}
-          className="col-start-1 row-start-1 whitespace-nowrap text-[#0F6FFF] dark:text-[#2E8BFF]"
+          className="col-start-1 row-start-1 whitespace-nowrap text-[#0F6FFF] dark:text-[#4C9DFF]"
         >
           {children}
         </motion.span>
@@ -225,6 +227,6 @@ export function LongPressButton({
       <span id={hintId} className="sr-only">
         Press and hold for {Math.round(duration / 100) / 10} seconds to confirm
       </span>
-    </motion.button>
+    </button>
   );
 }

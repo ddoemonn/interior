@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const PRESS = { type: "spring", stiffness: 900, damping: 38, mass: 0.5 } as const;
-const SWAP = { type: "spring", stiffness: 460, damping: 34, mass: 0.6 } as const;
-const LEAVE = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
+const TAP = { type: "spring", visualDuration: 0.16, bounce: 0 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
+const LEAVE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const DEPTH = 3;
@@ -98,6 +98,9 @@ export function useShortcutKeys({
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       if (!list.includes(key)) return;
+      if (held.current.has(key) && held.current.has("meta") && key !== "meta" && !event.repeat) {
+        armed.current = true;
+      }
       if (!held.current.has(key)) {
         held.current.add(key);
         setDown(new Set(held.current));
@@ -165,7 +168,7 @@ export function ShortcutKeys({
 
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <span className="relative inline-grid overflow-hidden text-[13px] text-neutral-500 dark:text-neutral-400">
+      <span className="relative inline-grid overflow-x-clip text-[13px] text-neutral-500 dark:text-neutral-400">
         <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
           {label}
         </span>
@@ -176,16 +179,16 @@ export function ShortcutKeys({
           <motion.span
             key={matched ? "done" : "rest"}
             aria-hidden
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.6em", filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 5, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={
               reduced
                 ? { opacity: 0, transition: INSTANT }
-                : { opacity: 0, y: "-0.6em", filter: "blur(4px)", transition: LEAVE }
+                : { opacity: 0, y: -5, filter: "blur(3px)", transition: LEAVE }
             }
             transition={reduced ? INSTANT : SWAP}
             className={`col-start-1 row-start-1 whitespace-nowrap transition-colors duration-150 ${
-              matched ? "text-[#0B5CD6] dark:text-[#7DB8FF]" : ""
+              matched ? "text-[#0B5CD6] dark:text-[#4C9DFF]" : ""
             }`}
           >
             {matched ? doneLabel : label}
@@ -193,7 +196,8 @@ export function ShortcutKeys({
         </AnimatePresence>
       </span>
 
-      <kbd aria-label={spoken} className="inline-flex gap-1 font-sans">
+      <kbd className="inline-flex gap-1 font-sans">
+        <span className="sr-only">{spoken}</span>
         {options.keys.map((key, i) => {
           const sunk = pressed[i] || matched;
           const name = key.toLowerCase();
@@ -205,23 +209,14 @@ export function ShortcutKeys({
               className="relative inline-block select-none"
               style={{ paddingBottom: DEPTH }}
             >
-              <span
-                className={`absolute inset-x-0 bottom-0 rounded-[8px] border transition-colors duration-150 ${
-                  matched
-                    ? "border-transparent bg-transparent"
-                    : "border-transparent bg-transparent"
-                }`}
-                style={{ top: DEPTH, transitionDelay: matched ? `${i * 55}ms` : "0ms" }}
-              />
               <motion.span
                 initial={false}
                 animate={{ y: sunk ? DEPTH - 1 : 0 }}
-                transition={reduced ? INSTANT : PRESS}
-                style={{ transitionDelay: matched ? `${i * 55}ms` : "0ms" }}
-                className={`relative grid h-8 min-w-8 place-items-center rounded-[8px] border px-2 text-[13px] font-medium transition-colors duration-150 ${
+                transition={reduced ? INSTANT : TAP}
+                className={`relative grid h-8 min-w-8 place-items-center rounded-[8px] px-2 text-[13px] font-medium transition-colors duration-150 ${
                   matched
-                    ? "border-transparent bg-[#0F6FFF] text-white"
-                    : "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
+                    ? "bg-[#0F6FFF] text-white"
+                    : "bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none text-neutral-900 dark:bg-white/[0.05] dark:text-neutral-100"
                 }`}
               >
                 {icon ? (

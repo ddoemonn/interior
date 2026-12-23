@@ -110,7 +110,7 @@ function HoldFilm({ playing }: { playing: boolean }) {
   );
   return (
     <div className="flex justify-center">
-      <button ref={button} {...bind} type="button" className="relative isolate inline-grid h-10 select-none place-items-center overflow-hidden rounded-[9px] border border-black/[0.13] bg-white px-4 text-[13px] font-medium text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ">
+      <button ref={button} {...bind} type="button" className="relative isolate inline-grid h-10 select-none place-items-center overflow-hidden rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white px-4 text-[13px] font-medium text-neutral-900 dark:bg-[#151515] dark:text-neutral-100">
         {labels}
         <motion.span style={{ clipPath }} className="absolute inset-0 grid place-items-center bg-neutral-800 px-4 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-[0_0_0_1px_#0c0c0c] dark:shadow-[0_0_0_1px_#000] dark:bg-[#EDEDED]">{labels}</motion.span>
       </button>
@@ -161,7 +161,7 @@ function TooltipFilm({ playing }: { playing: boolean }) {
       <TooltipGroup className="flex items-center gap-1">
         {TOOLS.map((tool, index) => (
           <Tooltip key={tool.label} side="top" label={<span className="flex items-center gap-2">{tool.label}<span className="font-mono text-[9.5px] opacity-60">{tool.hint}</span></span>}>
-            <button ref={(node) => { buttons.current[index] = node; }} type="button" aria-label={tool.label} className={`mat-cap flex size-9 items-center justify-center rounded-[7px] text-[12.5px] transition-colors duration-150 ${active === index ? "bg-sub text-ink" : "text-ink-3"}`}>
+            <button ref={(node) => { buttons.current[index] = node; }} type="button" aria-label={tool.label} className={`mat-cap flex size-9 items-center justify-center rounded-[7px] text-[12.5px] transition-colors duration-150 ${active === index ? "text-ink" : "text-ink-3"}`}>
               <span className={index === 0 ? "font-semibold" : index === 1 ? "italic" : index === 2 ? "underline underline-offset-2" : "font-mono"}>{tool.glyph}</span>
             </button>
           </Tooltip>

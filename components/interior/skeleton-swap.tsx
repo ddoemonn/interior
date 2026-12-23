@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 
 const WIDTHS = [100, 93, 97, 88, 95, 91] as const;
 
@@ -105,10 +100,10 @@ export function SkeletonSwap({
       ref={shell}
       aria-busy={!ready}
       aria-label={label}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      role={scrollable ? "region" : undefined}
       tabIndex={scrollable ? 0 : undefined}
       style={{ height: box }}
-      className={`relative grid overflow-y-auto overscroll-contain text-neutral-900 dark:text-neutral-100 ${className}`}
+      className={`relative grid overflow-y-auto overscroll-contain [scrollbar-gutter:stable] text-neutral-900 dark:text-neutral-100 ${className}`}
     >
       <motion.div
         ref={body}
@@ -120,7 +115,7 @@ export function SkeletonSwap({
             : {
                 opacity: showSkeleton ? 0 : 1,
                 scale: showSkeleton ? 0.99 : 1,
-                filter: showSkeleton ? "blur(4px)" : "blur(0px)",
+                filter: showSkeleton ? "blur(3px)" : "blur(0px)",
               }
         }
         transition={reduced ? { duration: 0 } : CROSSFADE}

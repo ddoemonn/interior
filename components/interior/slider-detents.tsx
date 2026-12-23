@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionTemplate,
   useReducedMotion,
@@ -11,12 +12,7 @@ import {
 const CARRIAGE = { stiffness: 520, damping: 34, mass: 0.45 } as const;
 
 const GRAB = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 const THUMB = 18;
 
@@ -84,6 +80,7 @@ export function useSliderDetents({
 
   const marked = useRef(activeDetent);
   const held = useRef(false);
+  const began = useRef(value);
 
   const commit = useCallback(
     (next: number) => {
@@ -146,7 +143,11 @@ export function useSliderDetents({
 
   useEffect(() => {
     window.addEventListener("blur", release);
-    return () => window.removeEventListener("blur", release);
+    document.addEventListener("visibilitychange", release);
+    return () => {
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", release);
+    };
   }, [release]);
 
   const detentLabel = list[activeDetent]?.label;
@@ -174,6 +175,7 @@ export function useSliderDetents({
       e.currentTarget.setPointerCapture?.(e.pointerId);
       e.currentTarget.focus({ preventScroll: true });
       held.current = true;
+      began.current = value;
       setDragging(true);
       const next = capture(e.clientX);
       if (next !== null) commit(next);
@@ -188,6 +190,13 @@ export function useSliderDetents({
     onLostPointerCapture: release,
     onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return;
+      if (e.key === "Escape" && held.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        release();
+        commit(began.current);
+        return;
+      }
       const forward = e.key === "ArrowRight" || e.key === "ArrowUp";
       const back = e.key === "ArrowLeft" || e.key === "ArrowDown";
 
@@ -283,21 +292,18 @@ export function SliderDetents({
     else carriage.set(target);
   }, [carriage, percent, reduced]);
 
-  const widest = useMemo(() => {
-    const options = [
-      format(min),
-      format(max),
-      ...list.map((d) =>
-        d.label ? `${format(d.value)} · ${d.label}` : format(d.value),
-      ),
-    ];
-    return options.reduce((a, b) => (b.length > a.length ? b : a), "");
-  }, [format, list, max, min]);
+  const twins = useMemo(
+    () => [
+      ...new Set([
+        format(min),
+        format(max),
+        ...list.map((d) => (d.label ? `${format(d.value)} · ${d.label}` : format(d.value))),
+      ]),
+    ],
+    [format, list, max, min],
+  );
 
   const suffix = list[activeDetent]?.label ?? "";
-
-  const lastLabel = useRef(suffix);
-  if (suffix) lastLabel.current = suffix;
 
   const span = max - min;
 
@@ -311,32 +317,41 @@ export function SliderDetents({
           {label}
         </span>
         <span className="grid justify-items-start">
+          {twins.map((twin) => (
+            <span
+              key={twin}
+              aria-hidden
+              className="invisible col-start-1 row-start-1 whitespace-pre text-[11px] tabular-nums"
+            >
+              {twin}
+            </span>
+          ))}
           <span
             aria-hidden
-            className="invisible col-start-1 row-start-1 whitespace-pre tabular-nums text-[11px] tabular-nums"
-          >
-            {widest}
-          </span>
-          <span
-            aria-hidden
-            className="col-start-1 row-start-1 whitespace-pre tabular-nums text-[11px] tabular-nums text-neutral-900 dark:text-neutral-100"
+            className="relative col-start-1 row-start-1 whitespace-pre text-[11px] tabular-nums text-neutral-900 dark:text-neutral-100"
           >
             {format(value)}
-            <motion.span
-              initial={false}
-              animate={{ opacity: suffix ? 1 : 0 }}
-              transition={reduced ? INSTANT : CROSSFADE}
-              className="text-neutral-500 dark:text-neutral-400"
-            >
-              {lastLabel.current ? ` · ${lastLabel.current}` : ""}
-            </motion.span>
+            <AnimatePresence initial={false} mode="popLayout">
+              {suffix ? (
+                <motion.span
+                  key={suffix}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={reduced ? INSTANT : SWAP}
+                  className="inline-block text-neutral-500 dark:text-neutral-400"
+                >
+                  {` · ${suffix}`}
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
           </span>
         </span>
       </div>
       <div
         ref={trackRef}
         {...trackProps}
-        className={`relative h-9 w-full rounded-[9px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+        className={`relative h-9 w-full rounded-[9px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${
           disabled
             ? "pointer-events-none opacity-50"
             : dragging
@@ -353,7 +368,7 @@ export function SliderDetents({
               className="absolute inset-y-0 left-0 right-0"
               style={{ x: offset }}
             >
-              <div className="absolute inset-y-0 right-full w-[2000px] bg-[#0F6FFF] dark:bg-[#0F6FFF]" />
+              <div className="absolute inset-y-0 right-full w-[2000px] bg-[#0F6FFF]" />
             </motion.div>
           </div>
         </div>
@@ -361,14 +376,13 @@ export function SliderDetents({
           className="pointer-events-none absolute inset-y-0"
           style={{ left: THUMB / 2, right: THUMB / 2 }}
         >
-
           {list.map((d) => (
             <span
               key={String(d.value)}
               aria-hidden
               className={`absolute top-[26px] block h-[5px] w-[2px] -translate-x-1/2 rounded-full transition-colors duration-200 ${
                 d.value <= value
-                  ? "bg-[#0F6FFF] dark:bg-[#0F6FFF]"
+                  ? "bg-[#0F6FFF]"
                   : "bg-neutral-800/30 dark:bg-neutral-100/30"
               }`}
               style={{
@@ -386,7 +400,7 @@ export function SliderDetents({
             style={{ x: offset }}
           >
             <motion.div
-              className="absolute top-[4px] h-[20px] w-[18px] rounded-[6px] border border-black/[0.18] bg-white dark:border-black dark:bg-neutral-100 dark:bg-[#EDEDED] dark:shadow-none"
+              className="absolute top-[4px] h-[20px] w-[18px] rounded-[6px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] dark:bg-[#EDEDED]"
               style={{ marginLeft: -THUMB / 2 }}
               initial={false}
               animate={{ scale: dragging ? 1.08 : 1 }}

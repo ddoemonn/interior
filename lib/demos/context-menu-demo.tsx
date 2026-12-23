@@ -29,7 +29,7 @@ export function ContextMenuDemo() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[380px]">
+    <div className="mx-auto h-[158px] w-full max-w-[380px]">
       {files.length > 0 ? (
         <ul className="space-y-1">
           {files.map((file) => (
@@ -37,7 +37,7 @@ export function ContextMenuDemo() {
               <ContextMenu
                 label={`Actions for ${file.name}`}
                 items={actions(file.id)}
-                className="flex h-[50px] items-center rounded-[9px] bg-sub px-3"
+                className="flex h-[50px] items-center rounded-[9px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-white/[0.05] px-3"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium text-ink">

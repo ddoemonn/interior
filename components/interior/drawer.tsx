@@ -11,12 +11,7 @@ import {
   useTransform,
 } from "motion/react";
 
-const DISCLOSE = {
-  type: "spring",
-  stiffness: 150,
-  damping: 27,
-  mass: 1,
-} as const;
+const SHEET = { type: "spring", visualDuration: 0.38, bounce: 0 } as const;
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -38,6 +33,7 @@ export type UseDrawerOptions = {
   width?: number;
   dismissRatio?: number;
   modal?: boolean;
+  ready?: boolean;
 };
 
 export function useDrawer({
@@ -48,6 +44,7 @@ export function useDrawer({
   width = 320,
   dismissRatio = 0.38,
   modal = true,
+  ready = true,
 }: UseDrawerOptions = {}) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const [dragging, setDragging] = useState(false);
@@ -85,7 +82,7 @@ export function useDrawer({
   const glide = useCallback(
     (to: number) => {
       anim.current?.stop();
-      anim.current = animate(x, to, reduced ? { duration: 0 } : DISCLOSE);
+      anim.current = animate(x, to, reduced ? { duration: 0 } : SHEET);
     },
     [x, reduced],
   );
@@ -102,7 +99,7 @@ export function useDrawer({
     return () => {
       panel.inert = false;
     };
-  }, [open]);
+  }, [open, ready]);
 
   useEffect(() => {
     if (open) {
@@ -117,7 +114,7 @@ export function useDrawer({
     const target = returnTo.current;
     returnTo.current = null;
     if (target && target.isConnected) target.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, ready]);
 
   useEffect(() => {
     if (!modal || !open) return;
@@ -125,9 +122,10 @@ export function useDrawer({
     const overflow = root.style.overflow;
     const padding = root.style.paddingRight;
     const gutter = window.innerWidth - root.clientWidth;
+    const base = Number.parseFloat(window.getComputedStyle(root).paddingRight);
 
     root.style.overflow = "hidden";
-    if (gutter > 0) root.style.paddingRight = `${gutter}px`;
+    if (gutter > 0) root.style.paddingRight = `${(Number.isFinite(base) ? base : 0) + gutter}px`;
 
     return () => {
       root.style.overflow = overflow;
@@ -151,7 +149,7 @@ export function useDrawer({
     return () => {
       for (const el of muted) el.inert = false;
     };
-  }, [modal, open]);
+  }, [modal, open, ready]);
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
@@ -194,6 +192,17 @@ export function useDrawer({
     },
     [controls],
   );
+
+  useEffect(() => {
+    if (!dragging) return;
+    const bail = () => {
+      controls.cancel();
+      setDragging(false);
+      glide(0);
+    };
+    window.addEventListener("blur", bail);
+    return () => window.removeEventListener("blur", bail);
+  }, [dragging, controls, glide]);
 
   const onDragStart = useCallback(() => setDragging(true), []);
 
@@ -302,23 +311,24 @@ export function Drawer({
   const titleId = useId();
   const hintId = useId();
 
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setHost(container === "viewport" ? document.body : null);
+  }, [container]);
+
   const drawer = useDrawer({
     open,
     onOpenChange,
     side,
     width,
     modal: container === "viewport",
+    ready: container !== "viewport" || host !== null,
   });
 
   const edge =
     side === "right"
-      ? "right-0 rounded-l-[14px] border-l"
-      : "left-0 rounded-r-[14px] border-r";
-
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setHost(container === "viewport" ? document.body : null);
-  }, [container]);
+      ? "right-0 rounded-l-[14px]"
+      : "left-0 rounded-r-[14px]";
 
   const tree = (
     <div
@@ -338,14 +348,14 @@ export function Drawer({
         aria-labelledby={titleId}
         aria-describedby={hintId}
         style={{ x: drawer.x, width, maxWidth: "calc(100% - 40px)", touchAction: "pan-y" }}
-        className={`absolute inset-y-0 flex flex-col border-black/[0.13] bg-white shadow-[0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${edge} ${
+        className={`absolute inset-y-0 flex flex-col bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] outline-none ${edge} ${
           drawer.dragging ? "select-none" : ""
         } ${className}`}
         {...drawer.panelProps}
       >
         <header
           onPointerDown={drawer.gripProps.onPointerDown}
-          className={`flex select-none items-start gap-3 border-b border-black/[0.13] px-4 py-3 dark:border-white/[0.065] ${
+          className={`flex select-none items-start gap-3 px-4 py-3 ${
             drawer.dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
@@ -367,17 +377,22 @@ export function Drawer({
             onPointerDown={(e) => e.stopPropagation()}
             onClick={drawer.close}
             aria-label={closeLabel}
-            className="-mr-1 grid size-7 shrink-0 place-items-center rounded-[7px] text-neutral-400 outline-none transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-100 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:text-neutral-100 dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+            className="-mr-1 grid size-7 shrink-0 place-items-center rounded-[7px] text-neutral-400 outline-none transition-colors duration-150 hover:bg-black/[0.07] hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/[0.07] dark:hover:text-neutral-100 dark:focus-visible:bg-[#0F6FFF]/[0.1] dark:focus-visible:text-neutral-100"
           >
             {CLOSE_ICON}
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+        <div
+          role="region"
+          aria-labelledby={titleId}
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF]"
+        >
           {children}
         </div>
 
         {footer ? (
-          <div className="border-t border-black/[0.13] px-4 py-3 dark:border-white/[0.065]">
+          <div className="px-4 pb-4 pt-2">
             {footer}
           </div>
         ) : null}

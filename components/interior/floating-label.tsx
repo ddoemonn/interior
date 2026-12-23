@@ -12,7 +12,7 @@ import { motion, useReducedMotion } from "motion/react";
 
 const INSTANT = { duration: 0 } as const;
 
-const LIFT = { type: "spring", stiffness: 760, damping: 46, mass: 0.5 } as const;
+const LIFT = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
 const RAISE = -32;
 const SLIDE = -12;
@@ -80,7 +80,19 @@ export function useFloatingLabel({
     const read = () => settle(el.value.length, false);
     el.addEventListener("input", read);
     el.addEventListener("change", read);
+    const form = el.form;
+    let frame = 0;
+    const onReset = () => {
+      frame = requestAnimationFrame(read);
+    };
+    form?.addEventListener("reset", onReset);
+    const autofill = setTimeout(() => {
+      if (el.matches(":autofill")) settle(Math.max(1, el.value.length), false);
+    }, 300);
     return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(autofill);
+      form?.removeEventListener("reset", onReset);
       el.removeEventListener("input", read);
       el.removeEventListener("change", read);
     };
@@ -178,12 +190,12 @@ export function FloatingLabelInput({
     <div className={`w-full ${className}`}>
       <div className="relative pt-[20px]">
         <div
-          className={`relative h-10 rounded-[10px] border transition-[background-color,border-color,box-shadow] duration-150 ${
+          className={`relative h-10 rounded-[10px] border bg-white dark:bg-white/[0.05] transition-[background-color,border-color,box-shadow] duration-150 ${
             invalid
-              ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
+              ? "border-[#F0141E] dark:border-[#FF2D2D]"
               : focused
-                ? "border-[#0F6FFF] bg-white dark:border-[#0F6FFF] dark:bg-[#0A0A0A] dark:shadow-none"
-                : "border-black/[0.12] bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none"
+                ? "border-[#0F6FFF]"
+                : "border-black/[0.06] dark:border-transparent"
           } ${disabled ? "opacity-55" : ""}`}
         >
           <input
@@ -228,7 +240,7 @@ export function FloatingLabelInput({
           }}
           transition={move}
           style={{ originX: 0, originY: 0, willChange: "transform" }}
-          className={`absolute left-3 top-[32px] block cursor-text select-none text-[13px] leading-[16px] ${
+          className={`absolute left-3 top-[32px] block cursor-text select-none text-[13px] leading-[16px] transition-colors duration-150 ${
             invalid
               ? "text-[#F0141E] dark:text-[#FF2D2D]"
               : raised

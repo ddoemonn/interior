@@ -8,7 +8,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 
-const SLOT = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const SLOT = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 const FADE = { duration: 0.24, ease: [0.23, 1, 0.32, 1] } as const;
 const INSTANT = { duration: 0 } as const;
 
@@ -95,7 +95,7 @@ export function usePresence({
 }
 
 const TILE =
-  "absolute left-0 top-0 select-none rounded-[10px] bg-white p-[3px] dark:bg-[#0A0A0A]";
+  "absolute left-0 top-0 select-none rounded-[10px] bg-[#F6F6F6] p-[3px] dark:bg-[#0A0A0A]";
 const WELL =
   "relative grid size-full place-items-center overflow-hidden rounded-[7px] bg-neutral-100 font-medium leading-none text-neutral-500 dark:bg-white/10 dark:text-neutral-300";
 
@@ -226,7 +226,7 @@ export function PresenceAvatars({
 
   const slots = Math.max(1, max);
   const step = size - overlap;
-  const chip = size + 8;
+  const chip = Math.max(size, overlap + 30);
 
   const rail =
     visible.length === 0
@@ -237,13 +237,20 @@ export function PresenceAvatars({
 
   const chipCount = `+${Math.min(overflow, 99)}`;
   const chipMotion = {
-    initial: { opacity: 0, scale: 0.86 },
+    initial: { opacity: 0, scale: 0.86, x: visible.length * step },
     animate: { opacity: 1, scale: 1, x: visible.length * step },
     exit: { opacity: 0, scale: 0.86 },
     transition: reduced ? INSTANT : SLOT,
   };
-  const chipClass =
-    "absolute left-0 top-0 grid place-items-center rounded-[9px] border border-black/[0.13] bg-white tabular-nums text-[10.5px] leading-none tabular-nums text-neutral-500 outline-none ring-2 ring-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:ring-[#0A0A0A] dark:shadow-none";
+  const chipFace = (
+    <span
+      aria-hidden
+      style={{ paddingLeft: Math.max(0, overlap - 3) }}
+      className="grid size-full place-items-center rounded-[7px] border border-black/[0.06] bg-white text-[11px] font-medium leading-none tabular-nums text-neutral-500 transition-colors duration-150 group-focus-visible:border-[#0F6FFF] dark:border-transparent dark:bg-[#1F1F1F] dark:text-neutral-400 dark:group-focus-visible:border-[#0F6FFF]"
+    >
+      {chipCount}
+    </span>
+  );
 
   return (
     <div role="group" aria-label={label} className={`inline-flex items-center ${className}`}>
@@ -275,20 +282,20 @@ export function PresenceAvatars({
                 onClick={() => onOverflowSelect(hidden)}
                 aria-label={`Show ${overflow} more`}
                 style={{ width: chip, height: size, zIndex: 0 }}
-                className={`${chipClass} focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#2E8BFF]`}
+                className={`group outline-none ${TILE}`}
                 {...chipMotion}
               >
-                <span aria-hidden>{chipCount}</span>
+                {chipFace}
               </motion.button>
             ) : (
               <motion.span
                 key="overflow"
                 aria-hidden
                 style={{ width: chip, height: size, zIndex: 0 }}
-                className={chipClass}
+                className={TILE}
                 {...chipMotion}
               >
-                {chipCount}
+                {chipFace}
               </motion.span>
             ))}
         </AnimatePresence>

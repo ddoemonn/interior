@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const DISCLOSE = { type: "spring", stiffness: 150, damping: 27, mass: 1 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const SLIP = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 
 export type UseHideOnScrollOptions = {
   hideAfter?: number;
@@ -165,7 +165,7 @@ export function HideOnScroll({
   });
 
   const reduced = useReducedMotion();
-  const slide = reduced ? { duration: 0 } : DISCLOSE;
+  const slide = reduced ? { duration: 0 } : SLIP;
   const fade = reduced ? { duration: 0 } : CROSSFADE;
 
   const seen = useRef(hidden);
@@ -177,7 +177,7 @@ export function HideOnScroll({
 
   return (
     <div
-      className={`relative w-full min-w-0 overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`relative w-full min-w-0 overflow-hidden rounded-[14px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
     >
       <motion.div
         data-hidden={hidden ? "true" : "false"}
@@ -187,7 +187,7 @@ export function HideOnScroll({
         initial={false}
         animate={{ y: hidden ? -barHeight : 0 }}
         transition={slide}
-        className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-white px-3 dark:bg-[#0A0A0A]"
+        className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-white px-3 dark:bg-[#151515]"
       >
         {bar}
 
@@ -196,28 +196,26 @@ export function HideOnScroll({
           initial={false}
           animate={{ opacity: atTop ? 0 : 1 }}
           transition={fade}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-neutral-200 dark:bg-white/[0.065]"
+          className="pointer-events-none absolute inset-x-0 top-full h-5 bg-gradient-to-b from-white to-transparent dark:from-[#151515]"
         />
       </motion.div>
       <div
         ref={ref}
-
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="region"
         aria-label={label}
         style={{ maxHeight, scrollPaddingTop: barHeight + 8 }}
-        className="overflow-y-auto overscroll-y-contain outline-none [scrollbar-gutter:stable] focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.06] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+        className="overflow-y-auto overscroll-y-contain outline-none [scrollbar-gutter:stable] focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.06]"
       >
         <div aria-hidden style={{ height: barHeight }} />
         <div
           aria-hidden
-          className="pointer-events-none sticky top-0 -mb-5 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#0A0A0A]"
+          className="pointer-events-none sticky top-0 -mb-5 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#151515]"
         />
         {children}
         <div
           aria-hidden
-          className="pointer-events-none sticky bottom-0 -mt-5 h-5 bg-gradient-to-t from-white to-transparent dark:from-[#0A0A0A]"
+          className="pointer-events-none sticky bottom-0 -mt-5 h-5 bg-gradient-to-t from-white to-transparent dark:from-[#151515]"
         />
       </div>
     </div>

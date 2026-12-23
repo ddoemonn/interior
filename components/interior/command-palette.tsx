@@ -4,7 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const SLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
+const MARK = { duration: 0.12, ease: "linear" } as const;
+const INSTANT = { duration: 0 } as const;
 const BOUNDARY = /[\s\-_/.:]/;
 const ROW = 36;
 const GAP = 2;
@@ -209,10 +211,12 @@ export function CommandPalette({
   const rows = Math.max(1, Math.min(maxRows, items.length));
   const height = PAD * 2 + rows * ROW + (rows - 1) * GAP;
   const count = results.length;
+  const activeIndex = results.findIndex((item) => item.id === activeId);
+  const [glides, setGlides] = useState(false);
 
   useEffect(() => {
-    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
-  }, [autoFocus]);
+    if (autoFocus && open === undefined) inputRef.current?.focus({ preventScroll: true });
+  }, [autoFocus, open]);
 
   useEffect(() => {
     if (open) setQuery("");
@@ -229,15 +233,14 @@ export function CommandPalette({
     return () => clearTimeout(id);
   }, [count, emptyLabel]);
 
-
   const overlaid = open !== undefined;
 
   const surface = (
     <div
       ref={panelRef}
-      className={`overflow-hidden rounded-[20px] border border-black/[0.13] bg-white p-2 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${
+      className={`overflow-hidden rounded-[20px] border border-black/[0.06] dark:border-transparent bg-white p-2 dark:bg-[#151515] ${
         overlaid
-          ? "w-full max-w-[540px] shadow-[0_1px_2px_rgba(0,0,0,0.07),0_28px_56px_-24px_rgba(24,22,20,0.5)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.9)]"
+          ? "w-full max-w-[540px] shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)]"
           : ""
       } ${className}`}
     >
@@ -267,47 +270,58 @@ export function CommandPalette({
           spellCheck={false}
           value={query}
           placeholder={placeholder}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onKeyDown}
+          onChange={(e) => {
+            setGlides(false);
+            setQuery(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            setGlides(false);
+            onKeyDown(e);
+          }}
           className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500"
         />
-        <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-neutral-900/[0.08] px-2 text-[11.5px] font-medium tabular-nums text-neutral-600 dark:bg-white/[0.12] dark:text-neutral-300">
-          {count}
+        <span className="inline-grid h-[22px] shrink-0 items-center justify-items-center rounded-full bg-neutral-900/[0.08] px-2 text-[11.5px] font-medium tabular-nums text-neutral-600 dark:bg-white/[0.12] dark:text-neutral-300">
+          <span aria-hidden className="invisible col-start-1 row-start-1">
+            {String(items.length).replace(/\d/g, "0")}
+          </span>
+          <span className="col-start-1 row-start-1">{count}</span>
         </span>
       </div>
       <div
-        className="relative -mx-2 border-y border-black/[0.08] dark:border-white/[0.065]"
+        className="relative -mx-2"
         style={{ height }}
       >
         <ul
           ref={listRef}
           id={`${uid}-list`}
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
           role="listbox"
           aria-label={label}
           onMouseDown={(e) => e.preventDefault()}
           className="absolute inset-0 flex flex-col gap-[2px] overflow-y-auto overscroll-contain px-2 py-[5px] [scrollbar-gutter:stable]"
         >
+          <motion.li
+            role="presentation"
+            aria-hidden
+            initial={false}
+            animate={{ y: Math.max(0, activeIndex) * (ROW + GAP), opacity: activeIndex < 0 ? 0 : 1 }}
+            transition={{ y: glides && !reduced ? SLIDE : INSTANT, opacity: INSTANT }}
+            className="pointer-events-none absolute inset-x-2 top-[5px] h-9 rounded-[9px] bg-neutral-900/[0.06] dark:bg-white/[0.07]"
+          />
           {results.map((item) => {
             const active = item.id === activeId;
             return (
-              /* eslint-disable-next-line jsx-a11y/interactive-supports-focus */
               <motion.li
                 key={item.id}
                 id={`${uid}-${item.id}`}
                 role="option"
                 aria-selected={active}
-                onPointerMove={(e) => pointerActivate(item.id, e)}
+                onPointerMove={(e) => {
+                  if (!active) setGlides(true);
+                  pointerActivate(item.id, e);
+                }}
                 onClick={() => run(item)}
                 className="relative flex h-9 shrink-0 cursor-default items-center rounded-[9px] px-2.5"
               >
-                <motion.span
-                  aria-hidden
-                  initial={false}
-                  animate={{ opacity: active ? 1 : 0 }}
-                  transition={reduced ? { duration: 0 } : CROSSFADE}
-                  className="absolute inset-0 rounded-[9px] bg-neutral-900/[0.06] dark:bg-white/[0.1]"
-                />
                 <span className="relative flex min-w-0 flex-1 items-center gap-2.5">
                   <span className="truncate text-[13px] font-medium text-neutral-900 dark:text-neutral-100">
                     {item.label}
@@ -324,7 +338,7 @@ export function CommandPalette({
                       {item.shortcut.map((key) => (
                         <span
                           key={key}
-                          className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border border-black/[0.13] px-1 tabular-nums text-[9.5px] tabular-nums text-neutral-500 dark:border-white/[0.1] dark:text-neutral-400"
+                          className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-black/[0.07] dark:bg-white/[0.07] px-1 tabular-nums text-[9.5px] tabular-nums text-neutral-500 dark:text-neutral-400"
                         >
                           {key}
                         </span>
@@ -335,9 +349,9 @@ export function CommandPalette({
                   <motion.span
                     aria-hidden
                     initial={false}
-                    animate={{ opacity: active ? 1 : 0, x: active ? 0 : -4 }}
-                    transition={reduced ? { duration: 0 } : CROSSFADE}
-                    className={`${item.shortcut ? "" : "ml-auto"} grid h-[20px] min-w-[20px] shrink-0 place-items-center rounded-[6px] border border-black/[0.13] px-1 text-neutral-700 dark:border-white/[0.1] dark:text-neutral-200`}
+                    animate={{ opacity: active ? 1 : 0 }}
+                    transition={reduced ? INSTANT : MARK}
+                    className={`${item.shortcut ? "" : "ml-auto"} grid h-[20px] min-w-[20px] shrink-0 place-items-center rounded-[6px] bg-black/[0.07] dark:bg-white/[0.07] px-1 text-neutral-700 dark:text-neutral-200`}
                   >
                     <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12.5 3.5v4a2 2 0 0 1-2 2h-7M6 7 3.5 9.5 6 12" />
@@ -350,14 +364,11 @@ export function CommandPalette({
         </ul>
 
         {count === 0 ? (
-          <motion.p
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={reduced ? { duration: 0 } : CROSSFADE}
+          <p
             className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 text-center text-[12.5px] text-neutral-500 dark:text-neutral-400"
           >
             {emptyLabel}
-          </motion.p>
+          </p>
         ) : null}
       </div>
       <div
@@ -373,7 +384,7 @@ export function CommandPalette({
             {hint.keys.map((key) => (
               <span
                 key={key}
-                className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-black/[0.13] bg-white px-1 text-[10.5px] font-medium text-neutral-700 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-200 dark:shadow-none"
+                className="grid h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-black/[0.07] dark:bg-white/[0.07] px-1 text-[10.5px] font-medium text-neutral-700 dark:text-neutral-200"
               >
                 {key}
               </span>
@@ -393,27 +404,31 @@ export function CommandPalette({
       onDismiss={onDismiss}
       reduced={Boolean(reduced)}
       panelRef={panelRef}
+      inputRef={inputRef}
+      label={label}
     >
       {surface}
     </PaletteLayer>
   );
 }
 
-const LAYER_EASE = [0.23, 1, 0.32, 1] as const;
-const LAYER_OUT = [0.4, 0, 1, 1] as const;
-const PANEL = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
+const PANEL = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
 
 function PaletteLayer({
   open,
   onDismiss,
   reduced,
   panelRef,
+  inputRef,
+  label,
   children,
 }: {
   open: boolean;
   onDismiss?: () => void;
   reduced: boolean;
   panelRef: React.RefObject<HTMLDivElement | null>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  label: string;
   children: React.ReactNode;
 }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -441,13 +456,49 @@ function PaletteLayer({
     const overflow = root.style.overflow;
     const padding = root.style.paddingRight;
     const gutter = window.innerWidth - root.clientWidth;
+    const base = Number.parseFloat(window.getComputedStyle(root).paddingRight);
     root.style.overflow = "hidden";
-    if (gutter > 0) root.style.paddingRight = `${gutter}px`;
+    if (gutter > 0) root.style.paddingRight = `${(Number.isFinite(base) ? base : 0) + gutter}px`;
     return () => {
       root.style.overflow = overflow;
       root.style.paddingRight = padding;
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !host) return;
+    const previous =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    inputRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (previous && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, [open, host, inputRef]);
+
+  const onTrap = (event: React.KeyboardEvent) => {
+    if (event.key !== "Tab") return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const items = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        "input:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
+      ),
+    ).filter((el) => el.getClientRects().length > 0);
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!first || !last) {
+      event.preventDefault();
+      return;
+    }
+    if (event.shiftKey && (active === first || !panel.contains(active))) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  };
 
   if (!host) return null;
 
@@ -482,17 +533,21 @@ function PaletteLayer({
                 opacity: 1,
                 transition: reduced
                   ? { duration: 0 }
-                  : { duration: 0.2, ease: LAYER_EASE },
+                  : { duration: 0.15, ease: "linear" },
               },
               gone: {
                 opacity: 0,
                 transition: reduced
                   ? { duration: 0 }
-                  : { duration: 0.15, ease: LAYER_OUT },
+                  : { duration: 0.12, ease: "linear" },
               },
             }}
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
+            onKeyDown={onTrap}
             className="relative flex w-full justify-center"
             variants={{
               closed: reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 },
@@ -502,7 +557,7 @@ function PaletteLayer({
                 y: 0,
                 transition: reduced
                   ? { duration: 0 }
-                  : { ...PANEL, opacity: { duration: 0.16, ease: LAYER_EASE } },
+                  : { ...PANEL, opacity: { duration: 0.11, ease: "linear" } },
               },
               gone: reduced
                 ? { opacity: 0, transition: { duration: 0 } }
@@ -510,7 +565,7 @@ function PaletteLayer({
                     opacity: 0,
                     scale: 0.98,
                     y: 6,
-                    transition: { duration: 0.15, ease: LAYER_OUT },
+                    transition: { duration: 0.12, ease: "linear" },
                   },
             }}
           >

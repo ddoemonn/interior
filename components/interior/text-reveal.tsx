@@ -124,7 +124,7 @@ export function TextReveal({
                   key={unit.key}
                   className="inline-block align-baseline"
                   initial={reduced ? false : HIDDEN}
-                  animate={started ? SHOWN : HIDDEN}
+                  animate={started || reduced ? SHOWN : HIDDEN}
                   transition={
                     reduced
                       ? { duration: 0 }

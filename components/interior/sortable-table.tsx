@@ -1,20 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
-const SMALL = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const SMALL = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const LEAVE = [0.4, 0, 1, 1] as const;
-const HIDE = { duration: 0.12, ease: LEAVE } as const;
-const SHOW = { duration: 0.25, ease: EASE } as const;
-
-const STEP = 0.018;
-const STEP_CAP = 8;
-const SETTLE_MS = 380;
 
 export type SortDirection = "asc" | "desc";
 
@@ -151,15 +143,6 @@ export function SortableTable<T>({
   const reduced = useReducedMotion();
   const [marked, setMarked] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const [moving, setMoving] = useState(false);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (settleTimer.current) clearTimeout(settleTimer.current);
-    },
-    [],
-  );
 
   const getValue = useCallback(
     (row: T, columnId: string) => {
@@ -188,11 +171,24 @@ export function SortableTable<T>({
   const onToggle = (columnId: string) => {
     setTouched(true);
     toggle(columnId);
-    if (reduced) return;
-    setMoving(true);
-    if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => setMoving(false), SETTLE_MS);
   };
+
+  const [seen, setSeen] = useState(ordered);
+  const [depth, setDepth] = useState<Map<string, number>>(() => new Map());
+  if (seen !== ordered) {
+    const before = new Map(seen.map((o) => [o.id, o.index]));
+    const next = new Map<string, number>();
+    for (const o of ordered) {
+      const from = before.get(o.id) ?? o.index;
+      const delta = o.index - from;
+      next.set(
+        o.id,
+        delta === 0 ? 100 : Math.max(1, (delta < 0 ? 80 : 60) - Math.abs(delta)),
+      );
+    }
+    setDepth(next);
+    setSeen(ordered);
+  }
 
   const onMark = (id: string) => {
     const next = marked === id ? null : id;
@@ -205,6 +201,8 @@ export function SortableTable<T>({
 
   const activeHeader = columns.find((c) => c.id === current?.columnId)?.header;
 
+  const scrolls = maxHeight !== undefined && rows.length * rowHeight > maxHeight;
+
   const message = !touched
     ? ""
     : current && activeHeader
@@ -215,7 +213,7 @@ export function SortableTable<T>({
 
   return (
     <div
-      className={`overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`overflow-hidden rounded-[14px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
     >
       <div
         role="table"
@@ -227,7 +225,7 @@ export function SortableTable<T>({
           <div
             role="row"
             aria-rowindex={1}
-            className="grid h-9 items-center gap-x-2 border-b border-black/[0.13] px-2 dark:border-white/[0.065]"
+            className="grid h-9 items-center gap-x-2 px-2"
             style={{ gridTemplateColumns: template }}
           >
             {markable && (
@@ -250,7 +248,7 @@ export function SortableTable<T>({
                 >
                   {column.sortable === false ? (
                     <span
-                      className={`block truncate px-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400 ${
+                      className={`block truncate px-1.5 text-[11.5px] text-neutral-500 dark:text-neutral-400 ${
                         end ? "text-right" : ""
                       }`}
                     >
@@ -260,12 +258,12 @@ export function SortableTable<T>({
                     <button
                       type="button"
                       onClick={() => onToggle(column.id)}
-                      className={`group flex h-7 w-full items-center gap-1.5 rounded-[6px] px-1.5 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.06] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+                      className={`group flex h-7 w-full items-center gap-1.5 rounded-[6px] px-1.5 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.06] ${
                         end ? "flex-row-reverse" : ""
                       }`}
                     >
                       <span
-                        className={`truncate text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                        className={`truncate text-[11.5px] ${
                           active
                             ? "text-neutral-900 dark:text-neutral-100"
                             : "text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200"
@@ -280,7 +278,6 @@ export function SortableTable<T>({
                         animate={{
                           rotate: state === "descending" ? 180 : 0,
                           opacity: active ? 1 : 0,
-                          scale: active ? 1 : 0.72,
                         }}
                         transition={reduced ? { duration: 0 } : SMALL}
                       >
@@ -303,7 +300,9 @@ export function SortableTable<T>({
         </div>
         <div
           role="rowgroup"
-          className={`relative overflow-y-auto overscroll-contain ${
+          aria-label={scrolls ? `${label} rows` : undefined}
+          tabIndex={scrolls ? 0 : undefined}
+          className={`relative overflow-y-auto overscroll-contain outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[#0F6FFF] ${
             maxHeight ? "[scrollbar-gutter:stable]" : ""
           }`}
           style={{
@@ -337,15 +336,15 @@ export function SortableTable<T>({
                 aria-current={isMarked ? true : undefined}
                 initial={false}
                 animate={{ y: index * rowHeight }}
-                transition={
-                  reduced
-                    ? { duration: 0 }
-                    : { ...CELL, delay: Math.min(index, STEP_CAP) * STEP }
-                }
+                transition={reduced ? { duration: 0 } : CELL}
                 className={`absolute inset-x-0 top-0 grid items-center gap-x-2 px-2 transition-colors duration-150 ${
-                  isMarked ? "bg-neutral-100 dark:bg-white/[0.06]" : ""
+                  isMarked ? "bg-[#F2F2F2] dark:bg-[#1F1F1F]" : "bg-white dark:bg-[#151515]"
                 }`}
-                style={{ height: rowHeight, gridTemplateColumns: template }}
+                style={{
+                  height: rowHeight,
+                  gridTemplateColumns: template,
+                  zIndex: depth.get(id) ?? 100,
+                }}
               >
                 {markable && (
                   <div role="cell" className="min-w-0">
@@ -353,10 +352,10 @@ export function SortableTable<T>({
                       type="button"
                       aria-pressed={marked === id}
                       onClick={() => onMark(id)}
-                      className={`flex size-[18px] items-center justify-center rounded-[5px] border outline-none focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${
+                      className={`flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6FFF] ${
                         marked === id
-                          ? "border-[#0F6FFF] bg-[#0F6FFF] text-white dark:border-[#2E8BFF] dark:bg-[#0F6FFF] dark:text-neutral-900"
-                          : "border-black/[0.13] text-transparent dark:border-white/[0.1]"
+                          ? "border-[#0F6FFF] bg-[#0F6FFF] text-white"
+                          : "border-black/[0.24] text-transparent dark:border-white/[0.26]"
                       }`}
                     >
                       <span className="sr-only">Follow {nameOf(row)}</span>
@@ -410,21 +409,6 @@ export function SortableTable<T>({
             );
           })}
 
-          <motion.div
-            aria-hidden
-            initial={false}
-            animate={{ opacity: moving ? 0 : 1 }}
-            transition={moving ? HIDE : SHOW}
-            className="pointer-events-none absolute inset-0"
-          >
-            {Array.from({ length: Math.max(0, rows.length - 1) }, (_, i) => (
-              <div
-                key={i}
-                className="absolute inset-x-0 border-t border-black/[0.13] dark:border-white/[0.065]"
-                style={{ top: (i + 1) * rowHeight }}
-              />
-            ))}
-          </motion.div>
         </div>
       </div>
       <div role="status" aria-live="polite" className="sr-only">

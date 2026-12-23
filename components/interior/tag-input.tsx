@@ -4,9 +4,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const LEAVE = [0.4, 0, 1, 1] as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-const CHIP = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+const CHIP = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 const EXIT = { duration: 0.18, ease: LEAVE } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const clean = (raw: string) => raw.trim().replace(/\s+/g, " ");
@@ -323,7 +324,7 @@ export function TagInput({
           e.preventDefault();
           inputRef.current?.focus();
         }}
-        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain rounded-[10px] border border-black/[0.12] bg-white p-[4px] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] focus-within:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-within:border-[#0F6FFF] dark:focus-within:shadow-none"
+        className="relative flex max-h-[116px] min-h-10 list-none flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] rounded-[10px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] p-[4px] transition-[background-color,border-color,box-shadow] duration-150 focus-within:border-[#0F6FFF] dark:focus-within:border-[#0F6FFF]"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {rows.map(({ tag, key }, index) => {
@@ -341,10 +342,10 @@ export function TagInput({
                     : { opacity: 0, scale: 0.9, transition: EXIT }
                 }
                 transition={reduced ? INSTANT : { default: CHIP, layout: CHIP }}
-                className={`flex h-6 max-w-full shrink-0 select-none items-center gap-1 rounded-[6px] border pl-2 pr-1.5 text-[12.5px] transition-[background-color,border-color,box-shadow,color] duration-150 ${
+                className={`flex h-6 max-w-full shrink-0 select-none items-center gap-1 rounded-[6px] pl-2 pr-1.5 text-[12.5px] transition-[background-color,border-color,box-shadow,color] duration-150 ${
                   lit
-                    ? "border-neutral-800 bg-neutral-800 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:bg-[#EDEDED]"
-                    : "border-transparent bg-[#0F6FFF]/[0.1] text-[#0B5CD6] dark:bg-[#0F6FFF]/[0.18] dark:text-[#7DB8FF]"
+                    ? "bg-[#171717] text-white dark:bg-[#EDEDED] dark:text-neutral-900"
+                    : "bg-[#F2F2F2] text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-100"
                 }`}
               >
                 <span className="truncate">{tag}</span>
@@ -415,9 +416,20 @@ export function TagInput({
             initial={false}
             animate={{ opacity: showMessage ? 1 : 0 }}
             transition={reduced ? INSTANT : CROSSFADE}
-            className="col-start-1 row-start-1 truncate text-[11.5px] text-neutral-900 dark:text-neutral-100"
+            className="col-start-1 row-start-1 grid text-[11.5px] text-neutral-900 dark:text-neutral-100"
           >
-            {message}
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={message}
+                className="col-start-1 row-start-1 truncate"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={reduced ? INSTANT : SWAP}
+              >
+                {message}
+              </motion.span>
+            </AnimatePresence>
           </motion.p>
         </div>
 

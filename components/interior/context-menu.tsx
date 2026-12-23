@@ -18,7 +18,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-const EXIT = [0.4, 0, 1, 1] as const;
+const SLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
+const OPEN_X = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
+const OPEN_Y = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const SHUT = { duration: 0.11, ease: "linear" } as const;
+const TINT = { duration: 0.12, ease: "linear" } as const;
+const INSTANT = { duration: 0 } as const;
 
 const ITEM_H = 32;
 const SEP_H = 9;
@@ -38,6 +43,8 @@ export type ContextMenuItem =
     };
 
 export type ContextMenuPlacement = {
+  id: number;
+  quick: boolean;
   left: number;
   top: number;
   width: number;
@@ -76,6 +83,9 @@ export function useContextMenu({
 }: UseContextMenuOptions) {
   const [placement, setPlacement] = useState<ContextMenuPlacement | null>(null);
   const [active, setActive] = useState(-1);
+  const [glides, setGlides] = useState(false);
+  const openings = useRef(0);
+  const swallowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -120,9 +130,10 @@ export function useContextMenu({
       clearHold();
       if (!opened.current) return;
       opened.current = false;
+      const inside = menuRef.current?.contains(document.activeElement) ?? false;
       setPlacement(null);
       setActive(-1);
-      if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
+      if (restoreFocus || inside) triggerRef.current?.focus({ preventScroll: true });
     },
     [clearHold],
   );
@@ -142,7 +153,11 @@ export function useContextMenu({
 
       opened.current = true;
       pressed.current = -1;
+      openings.current += 1;
+      setGlides(false);
       setPlacement({
+        id: openings.current,
+        quick: source === "keyboard",
         left,
         top,
         width: w,
@@ -169,6 +184,7 @@ export function useContextMenu({
     const order = stepsRef.current;
     if (order.length === 0) return;
     const at = order.indexOf(activeRef.current);
+    setGlides(false);
     setActive(
       at === -1
         ? (dir === 1 ? order[0] : order[order.length - 1])
@@ -179,6 +195,7 @@ export function useContextMenu({
   const edge = useCallback((which: "first" | "last") => {
     const order = stepsRef.current;
     if (order.length === 0) return;
+    setGlides(false);
     setActive(which === "first" ? order[0] : order[order.length - 1]);
   }, []);
 
@@ -195,6 +212,7 @@ export function useContextMenu({
       const index = order[(from + k) % order.length];
       const item = list.current[index];
       if (item.type !== "separator" && item.label.toLowerCase().startsWith(query.current)) {
+        setGlides(false);
         setActive(index);
         return;
       }
@@ -202,13 +220,14 @@ export function useContextMenu({
   }, []);
 
   const isOpen = placement !== null;
+  const openId = placement?.id;
 
   useEffect(() => {
     if (!isOpen) return;
     const node = activeRef.current >= 0 ? itemRefs.current[activeRef.current] : menuRef.current;
     node?.focus({ preventScroll: true });
     if (activeRef.current >= 0) node?.scrollIntoView({ block: "nearest" });
-  }, [isOpen, active]);
+  }, [isOpen, openId, active]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -248,13 +267,32 @@ export function useContextMenu({
     };
   }, [isOpen, close]);
 
+  useEffect(() => {
+    window.addEventListener("blur", clearHold);
+    document.addEventListener("visibilitychange", clearHold);
+    return () => {
+      window.removeEventListener("blur", clearHold);
+      document.removeEventListener("visibilitychange", clearHold);
+    };
+  }, [clearHold]);
+
   useEffect(
     () => () => {
+      if (swallowTimer.current !== null) clearTimeout(swallowTimer.current);
       if (hold.current !== null) clearTimeout(hold.current);
       if (queryTimer.current !== null) clearTimeout(queryTimer.current);
     },
     [],
   );
+
+  const letGo = () => {
+    clearHold();
+    if (!swallowClick.current) return;
+    if (swallowTimer.current !== null) clearTimeout(swallowTimer.current);
+    swallowTimer.current = setTimeout(() => {
+      swallowClick.current = false;
+    }, 350);
+  };
 
   const triggerProps = {
     tabIndex: disabled ? -1 : 0,
@@ -298,8 +336,8 @@ export function useContextMenu({
       if (hold.current === null || !from) return;
       if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > moveTolerance) clearHold();
     },
-    onPointerUp: clearHold,
-    onPointerCancel: clearHold,
+    onPointerUp: letGo,
+    onPointerCancel: letGo,
     onPointerLeave: clearHold,
     onClick: (event: ReactMouseEvent<HTMLElement>) => {
       if (!swallowClick.current) return;
@@ -344,13 +382,14 @@ export function useContextMenu({
 
   const getItemProps = (index: number) => ({
     ref: (node: HTMLButtonElement | null) => {
-      itemRefs.current[index] = node;
+      if (node) itemRefs.current[index] = node;
     },
     role: "menuitem" as const,
     tabIndex: -1,
     onPointerMove: () => {
       const item = list.current[index];
       if (activeRef.current === index || item.type === "separator" || item.disabled) return;
+      setGlides(activeRef.current >= 0);
       setActive(index);
     },
     onPointerDown: () => {
@@ -366,6 +405,7 @@ export function useContextMenu({
   return {
     isOpen,
     active,
+    glides,
     placement,
     openAt,
     close,
@@ -405,6 +445,7 @@ export function ContextMenu({
   const {
     isOpen,
     active,
+    glides,
     placement,
     triggerRef,
     triggerProps,
@@ -416,6 +457,16 @@ export function ContextMenu({
   const hasIcons = items.some((item) => item.type !== "separator" && item.icon);
 
   const menuId = `${uid}-menu`;
+  const still = reduced || placement?.quick;
+  const ground = items
+    .slice(0, Math.max(0, active))
+    .reduce((y, item) => y + (item.type === "separator" ? SEP_H : ITEM_H), PAD);
+  const holdMenu = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) menuRef.current = node;
+    },
+    [menuRef],
+  );
 
   return (
     <>
@@ -424,7 +475,7 @@ export function ContextMenu({
         {...triggerProps}
         aria-controls={isOpen ? menuId : undefined}
         aria-describedby={`${uid}-hint`}
-        className={`outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.08] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${className}`}
+        className={`outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.08] ${className}`}
       >
         {children}
         <span id={`${uid}-hint`} className="sr-only">
@@ -435,19 +486,19 @@ export function ContextMenu({
       <AnimatePresence>
         {placement ? (
           <motion.div
-            key={menuId}
-            ref={menuRef}
+            key={placement.id}
+            ref={holdMenu}
             id={menuId}
             {...menuProps}
             aria-label={label}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={placement.quick ? false : reduced ? { opacity: 0 } : { opacity: 0, scaleX: 0.96, scaleY: 0.88 }}
+            animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
             exit={
-              reduced
-                ? { opacity: 0, transition: { duration: 0 } }
-                : { opacity: 0, scale: 0.98, transition: { duration: 0.14, ease: EXIT } }
+              still
+                ? { opacity: 0, transition: INSTANT }
+                : { opacity: 0, scaleX: 0.98, scaleY: 0.96, transition: SHUT }
             }
-            transition={reduced ? { duration: 0 } : { duration: 0.2, ease: EASE }}
+            transition={still ? INSTANT : { scaleX: OPEN_X, scaleY: OPEN_Y, opacity: TINT }}
             style={{
               position: "fixed",
               left: placement.left,
@@ -457,8 +508,18 @@ export function ContextMenu({
               transformOrigin: placement.transformOrigin,
               zIndex: 60,
             }}
-            className="overflow-y-auto overscroll-contain rounded-[14px] border border-black/[0.13] bg-white p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] outline-none dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
+            className="overflow-y-auto overscroll-contain rounded-[12px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] p-[5px] outline-none"
           >
+            <motion.span
+              aria-hidden
+              initial={false}
+              animate={{ y: ground, opacity: active < 0 ? 0 : 1 }}
+              transition={{
+                y: glides && !reduced ? SLIDE : INSTANT,
+                opacity: reduced ? INSTANT : { duration: 0.1, ease: EASE },
+              }}
+              className="pointer-events-none absolute inset-x-[5px] top-0 h-[32px] rounded-[7px] bg-black/[0.05] dark:bg-white/[0.07]"
+            />
             {items.map((item, index) =>
               item.type === "separator" ? (
                 <div key={item.id} className="px-1 py-1">
@@ -470,11 +531,11 @@ export function ContextMenu({
                   type="button"
                   aria-disabled={item.disabled || undefined}
                   {...getItemProps(index)}
-                  className={`flex h-[32px] w-full cursor-default select-none items-center gap-2 rounded-[7px] px-2.5 text-left text-[13px] outline-none ${
+                  className={`relative flex h-[32px] w-full cursor-default select-none items-center gap-2 rounded-[7px] px-2.5 text-left text-[13px] outline-none ${
                     item.disabled
                       ? "text-neutral-400 dark:text-neutral-500"
                       : "text-neutral-900 dark:text-neutral-100"
-                  } ${active === index ? "bg-neutral-100 dark:bg-white/10" : ""}`}
+                  }`}
                 >
                   {hasIcons ? (
                     <span

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -76,65 +76,59 @@ export function StickyHeader({
   const sprung = useSpring(tracked, SMOOTH);
   const progress = reduced ? tracked : sprung;
 
+  const [gutter, setGutter] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setGutter(el.offsetWidth - el.clientWidth);
+  }, [ref]);
+
   const plate = useTransform(progress, (p) => (tall - travel * p) / tall);
   const edge = useTransform(progress, (p) => tall - travel * p);
   const lifted = useTransform(progress, [0, 0.12], [0, 1], { clamp: true });
 
   const bigY = useTransform(progress, (p) => -travel * p);
-  const bigOpacity = useTransform(progress, [0, 0.45], [1, 0], { clamp: true });
+  const bigOpacity = useTransform(progress, [0, 0.5], [1, 0], { clamp: true });
   const bigScale = useTransform(progress, (p) => 1 - 0.05 * p);
 
-  const smallOpacity = useTransform(progress, [0.55, 0.9], [0, 1], {
+  const smallOpacity = useTransform(progress, [0.5, 0.9], [0, 1], {
     clamp: true,
   });
   const smallY = useTransform(smallOpacity, (o) => (1 - o) * 6);
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`relative overflow-hidden rounded-[14px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
     >
       <div
         ref={ref}
-
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="region"
         aria-label={title}
         style={{ maxHeight, scrollPaddingTop: short + 10 }}
-        className="overflow-y-auto overscroll-y-contain outline-none [scrollbar-gutter:stable] focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.06] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+        className="peer overflow-y-auto overscroll-y-contain outline-none [scrollbar-gutter:stable]"
       >
         <div aria-hidden style={{ height: tall }} />
         {children}
 
         <div
           aria-hidden
-          className="pointer-events-none sticky bottom-0 -mt-6 h-6 bg-gradient-to-t from-white to-transparent dark:from-[#0A0A0A]"
+          className="pointer-events-none sticky bottom-0 -mt-6 h-6 bg-gradient-to-t from-white to-transparent dark:from-[#151515]"
         />
       </div>
       <header
         data-condensed={condensed ? "true" : "false"}
-        style={{ height: tall }}
-        className="pointer-events-none absolute inset-x-0 top-0"
+        style={{ height: tall, right: gutter }}
+        className="pointer-events-none absolute left-0 top-0"
       >
         <motion.div
           aria-hidden
           style={{ height: tall, scaleY: plate }}
-          className="absolute inset-x-0 top-0 origin-top bg-white dark:bg-[#0A0A0A]"
+          className="absolute inset-x-0 top-0 origin-top bg-white dark:bg-[#151515]"
         />
         <motion.div
           aria-hidden
           style={{ y: edge, opacity: lifted }}
-          className="absolute inset-x-0 top-0 h-px shadow-[0_6px_16px_-10px_rgba(0,0,0,0.4)] dark:shadow-[0_6px_16px_-10px_rgba(0,0,0,0.7)]"
-        />
-        <motion.div
-          aria-hidden
-          style={{ y: edge, opacity: lifted }}
-          className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#0A0A0A]"
-        />
-        <motion.div
-          aria-hidden
-          style={{ y: edge, opacity: lifted }}
-          className="absolute inset-x-0 top-0 h-px bg-neutral-200 dark:bg-white/[0.065]"
+          className="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-white to-transparent dark:from-[#151515]"
         />
         <div className="absolute inset-x-0 top-0 flex items-start gap-2.5 px-4 pt-3">
           {leading ? (
@@ -177,6 +171,10 @@ export function StickyHeader({
           ) : null}
         </div>
       </header>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[14px] peer-focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF]"
+      />
     </div>
   );
 }

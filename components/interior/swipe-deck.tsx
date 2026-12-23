@@ -5,15 +5,23 @@ import {
   AnimatePresence,
   animate,
   motion,
+  useDragControls,
   useMotionValue,
   useReducedMotion,
   useTransform,
 } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const DISCLOSE = { type: "spring", stiffness: 150, damping: 27, mass: 1 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-const LEAVE = [0.4, 0, 1, 1] as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const HOMING = { type: "spring", visualDuration: 0.38, bounce: 0 } as const;
+const STEP = { type: "spring", visualDuration: 0.32, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+const THROW = {
+  type: "spring",
+  visualDuration: 0.3,
+  bounce: 0,
+  restDelta: 20,
+  restSpeed: 200,
+} as const;
 
 export type SwipeChoice = "left" | "right";
 
@@ -272,9 +280,34 @@ function DeckCard({
 
   useEffect(() => {
     if (x.get() === 0) return;
-    const controls = animate(x, 0, skip.current ? { duration: 0 } : DISCLOSE);
+    const controls = animate(x, 0, skip.current ? { duration: 0 } : HOMING);
     return () => controls.stop();
   }, [x, entryX]);
+
+  const controls = useDragControls();
+  const dragging = useRef(false);
+  const moved = useRef(onMove);
+  moved.current = onMove;
+
+  useEffect(() => {
+    const abandon = () => {
+      if (!dragging.current) return;
+      dragging.current = false;
+      controls.cancel();
+      moved.current(0);
+      animate(x, 0, skip.current ? { duration: 0 } : HOMING);
+    };
+    const hidden = () => document.hidden && abandon();
+    const onEscape = (event: KeyboardEvent) => event.key === "Escape" && abandon();
+    window.addEventListener("blur", abandon);
+    window.addEventListener("keydown", onEscape);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("blur", abandon);
+      window.removeEventListener("keydown", onEscape);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [controls, x]);
 
   const commit = active ? 0 : depth === 1 ? intent.step / steps : 0;
   const y = depth * 10 - commit * 10;
@@ -291,14 +324,14 @@ function DeckCard({
           scale: on ? 1 : 0.94,
         }}
         transition={reduced ? { duration: 0 } : CELL}
-        className={`pointer-events-none absolute top-3 whitespace-nowrap rounded-[6px] border bg-white px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors duration-150 dark:bg-[#0A0A0A] ${
+        className={`pointer-events-none absolute top-3 whitespace-nowrap rounded-[6px] px-2 py-1 text-[11.5px] font-medium transition-colors duration-150 ${
           on && intent.step >= steps
             ? side < 0
-              ? "border-[#F0141E] bg-[#F0141E]/[0.1] text-[#D11F2E] dark:border-[#FF2D2D] dark:bg-[#FF2D2D]/[0.16] dark:text-[#FF2D2D]"
-              : "border-[#06B457] bg-[#06B457]/[0.1] text-[#058A43] dark:border-[#2FE582] dark:bg-[#2FE582]/[0.16] dark:text-[#2FE582]"
+              ? "bg-[#F0141E] text-white"
+              : "bg-[#06B457] text-white"
             : side < 0
-              ? "border-[#F0141E]/40 text-[#D11F2E] dark:border-[#FF2D2D]/40 dark:text-[#FF2D2D]"
-              : "border-[#06B457]/40 text-[#058A43] dark:border-[#2FE582]/40 dark:text-[#2FE582]"
+              ? "bg-white text-[#D11F2E] dark:bg-[#1F1F1F] dark:text-[#FF2D2D]"
+              : "bg-white text-[#058A43] dark:bg-[#1F1F1F] dark:text-[#06B457]"
         } ${place}`}
       >
         {text}
@@ -316,34 +349,41 @@ function DeckCard({
         exit: (dir: number) => ({
           x: dir * 560,
           zIndex: 12,
-          borderColor: "rgba(0,0,0,0)",
           transition: reduced
             ? { duration: 0 }
             : {
-                x: { duration: 0.3, ease: LEAVE },
-                borderColor: { duration: 0.1, ease: "linear" },
+                x: THROW,
               },
         }),
       }}
-      initial={{ y, scale }}
+      initial={depth === 0 ? { y, scale } : { y: y - 10, scale: scale + 0.045 }}
       animate={{ y, scale }}
       exit="exit"
       transition={
         reduced
           ? { duration: 0 }
-          : active
-            ? { ...CROSSFADE, delay: 0.1 }
-            : CROSSFADE
+          : STEP
       }
       drag={active ? "x" : false}
       dragDirectionLock
       dragMomentum={false}
       dragElastic={1}
       dragConstraints={{ left: 0, right: 0 }}
-      dragTransition={{ bounceStiffness: 260, bounceDamping: 34 }}
-      whileDrag={reduced ? undefined : { scale: 1.03 }}
+      dragControls={controls}
+      dragTransition={
+        reduced
+          ? { bounceStiffness: 100000, bounceDamping: 10000 }
+          : { bounceStiffness: 260, bounceDamping: 34 }
+      }
+      onDragStart={() => {
+        dragging.current = true;
+      }}
       onDrag={(_event, info) => onMove(info.offset.x)}
-      onDragEnd={(_event, info) => onRelease(info.offset.x, info.velocity.x)}
+      onDragEnd={(event, info) => {
+        dragging.current = false;
+        if (event.type === "pointercancel") onMove(0);
+        else onRelease(info.offset.x, info.velocity.x);
+      }}
       style={{
         x,
         rotate,
@@ -353,13 +393,20 @@ function DeckCard({
         transformOrigin: "50% 100%",
         touchAction: "pan-y",
       }}
-      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${
+      className={`absolute inset-x-5 top-0 select-none overflow-hidden rounded-[14px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-[#151515] ${
         active
-          ? "cursor-grab shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_32px_-18px_rgba(0,0,0,0.55)] active:cursor-grabbing dark:shadow-[0_2px_16px_rgba(0,0,0,0.6)]"
-          : " dark:shadow-none"
+          ? "cursor-grab active:cursor-grabbing"
+          : ""
       }`}
     >
       {children}
+      <motion.span
+        aria-hidden
+        initial={false}
+        animate={{ opacity: Math.max(0, depth - commit) }}
+        transition={reduced ? { duration: 0 } : CROSSFADE}
+        className="pointer-events-none absolute inset-0 bg-black/[0.07] dark:bg-white/[0.07]"
+      />
       {active ? badge(-1, leftLabel, "left-3") : null}
       {active ? badge(1, rightLabel, "right-3") : null}
     </motion.div>
@@ -420,11 +467,39 @@ export function SwipeDeck<T>({
     },
   });
 
+  const leftRef = useRef<HTMLButtonElement>(null);
+  const rightRef = useRef<HTMLButtonElement>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const held = useRef<"left" | "right" | "undo" | null>(null);
+  const hold = (which: "left" | "right" | "undo") => ({
+    onFocus: () => {
+      held.current = which;
+    },
+    onBlur: (event: React.FocusEvent) => {
+      if (event.relatedTarget) held.current = null;
+    },
+  });
+
+  useEffect(() => {
+    const active = document.activeElement;
+    const lost =
+      active === null ||
+      active === document.body ||
+      (active instanceof HTMLElement && active.closest("[inert]") !== null);
+    if (!lost) return;
+    const was = held.current;
+    if ((was === "left" || was === "right") && deck.done) {
+      undoRef.current?.focus({ preventScroll: true });
+    } else if (was === "undo" && !deck.canUndo) {
+      rightRef.current?.focus({ preventScroll: true });
+    }
+  }, [deck.done, deck.canUndo]);
+
   const stack = items.slice(deck.index, deck.index + Math.max(1, peek));
   const current = items[deck.index];
 
   const control =
-    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,opacity] duration-150 hover:bg-neutral-100 focus-visible:border-[#0F6FFF] dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:border-[#2E8BFF] dark:shadow-none ";
+    "inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-2.5 text-[12px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow,opacity] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100";
 
   return (
     <div className={`w-full ${className}`}>
@@ -432,7 +507,7 @@ export function SwipeDeck<T>({
         aria-label={label}
         aria-describedby={hintId}
         style={{ height: height + 26 }}
-        className="relative w-full overflow-hidden rounded-[14px] outline-none focus-visible:shadow-[0_0_0_1px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_1px_#2E8BFF]"
+        className="relative w-full overflow-hidden rounded-[14px] outline-none focus-visible:shadow-[0_0_0_1px_#0F6FFF]"
         {...deck.deckProps}
       >
         <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]">
@@ -442,7 +517,7 @@ export function SwipeDeck<T>({
             animate={{ opacity: deck.done ? 1 : 0 }}
             transition={reduced ? { duration: 0 } : CROSSFADE}
             style={{ height }}
-            className="absolute inset-x-5 top-0 z-0 grid place-items-center rounded-[14px] px-4 text-center text-[12.5px] text-neutral-500 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:bg-[#1A1A1A] dark:text-neutral-400 dark:shadow-none"
+            className="absolute inset-x-5 top-0 z-0 grid place-items-center rounded-[14px] px-4 text-center text-[12.5px] text-neutral-500 bg-white border border-black/[0.06] dark:border-transparent dark:bg-white/[0.06] dark:text-neutral-400"
           >
             {emptyLabel}
           </motion.div>
@@ -474,6 +549,8 @@ export function SwipeDeck<T>({
       <div className="mt-3 grid h-8 grid-cols-[1fr_auto_1fr] items-center gap-3">
         <button
           type="button"
+          ref={leftRef}
+          {...hold("left")}
           onClick={() => deck.decide("left")}
           inert={deck.done}
           className={`${control} justify-self-start ${spent(deck.done)}`}
@@ -491,9 +568,11 @@ export function SwipeDeck<T>({
           <span aria-hidden>left</span>
           <button
             type="button"
+            ref={undoRef}
+            {...hold("undo")}
             onClick={deck.undo}
             inert={!deck.canUndo}
-            className={`inline-flex items-center gap-1 rounded-[5px] px-1 py-0.5 text-neutral-900 outline-none transition-[background-color,box-shadow,opacity] duration-150 hover:bg-neutral-100 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-100 dark:hover:bg-white/10 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${spent(
+            className={`inline-flex items-center gap-1 rounded-[5px] px-1 py-0.5 text-neutral-900 outline-none transition-[background-color,box-shadow,opacity] duration-150 hover:bg-black/[0.07] focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-100 dark:hover:bg-white/[0.07] dark:focus-visible:bg-[#0F6FFF]/[0.1] ${spent(
               !deck.canUndo,
             )}`}
           >
@@ -503,6 +582,8 @@ export function SwipeDeck<T>({
         </span>
         <button
           type="button"
+          ref={rightRef}
+          {...hold("right")}
           onClick={() => deck.decide("right")}
           inert={deck.done}
           className={`${control} justify-self-end ${spent(deck.done)}`}

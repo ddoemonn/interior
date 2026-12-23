@@ -12,11 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-
-const LEAVE = [0.4, 0, 1, 1] as const;
-
-const SURFACE = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
+const SURFACE = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -363,8 +359,8 @@ export function Modal({
     return {
       backdrop: {
         closed: { opacity: 0 },
-        open: { opacity: 1, transition: { duration: 0.2, ease: EASE } },
-        gone: { opacity: 0, transition: { duration: 0.15, ease: LEAVE } },
+        open: { opacity: 1, transition: { duration: 0.15, ease: "linear" as const } },
+        gone: { opacity: 0, transition: { duration: 0.12, ease: "linear" as const } },
       },
       panel: {
         closed: { opacity: 0, scale: 0.96, y: 12 },
@@ -372,14 +368,14 @@ export function Modal({
           opacity: 1,
           scale: 1,
           y: 0,
-          transition: { ...SURFACE, opacity: { duration: 0.16, ease: EASE } },
+          transition: { ...SURFACE, opacity: { duration: 0.11, ease: "linear" as const } },
         },
 
         gone: {
           opacity: 0,
           scale: 0.98,
           y: 6,
-          transition: { duration: 0.15, ease: LEAVE },
+          transition: { duration: 0.12, ease: "linear" as const },
         },
       },
     };
@@ -410,7 +406,7 @@ export function Modal({
             aria-describedby={description ? descriptionId : undefined}
             variants={variants.panel}
             style={{ maxWidth, maxHeight }}
-            className={`relative flex w-full flex-col overflow-hidden rounded-[14px] border border-black/[0.13] bg-white text-neutral-900 shadow-[0_28px_56px_-24px_rgba(24,22,20,0.45)] outline-none dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ${className}`}
+            className={`relative flex w-full flex-col overflow-hidden rounded-[14px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] text-neutral-900 outline-none dark:text-neutral-100 ${className}`}
           >
             <div className="flex shrink-0 items-start gap-3 px-4 pb-3 pt-4">
               <div className="min-w-0 flex-1">
@@ -435,7 +431,7 @@ export function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label={closeLabel}
-                  className="-mr-1 -mt-1 grid size-7 shrink-0 place-items-center rounded-[7px] text-neutral-400 outline-none transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-100 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:text-neutral-100 dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                  className="-mr-1 -mt-1 grid size-7 shrink-0 place-items-center rounded-[7px] text-neutral-400 outline-none transition-colors duration-150 hover:bg-black/[0.07] hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:text-neutral-500 dark:hover:bg-white/[0.07] dark:hover:text-neutral-100 dark:focus-visible:bg-[#0F6FFF]/[0.1] dark:focus-visible:text-neutral-100"
                 >
                   {CLOSE_ICON}
                 </button>
@@ -443,13 +439,18 @@ export function Modal({
             </div>
 
             {children ? (
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 text-[13px] leading-relaxed">
+              <div
+                role="region"
+                aria-labelledby={titleId}
+                tabIndex={0}
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 text-[13px] leading-relaxed outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF]"
+              >
                 {children}
               </div>
             ) : null}
 
             {footer ? (
-              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-black/[0.13] px-4 py-3 dark:border-white/[0.065]">
+              <div className="flex shrink-0 items-center justify-end gap-2 px-4 pb-4 pt-1">
                 {footer}
               </div>
             ) : null}

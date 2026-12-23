@@ -48,45 +48,6 @@ export function useRipple({
     born.current.delete(id);
   }, []);
 
-  const spawn = useCallback(
-    (el: HTMLElement, clientX?: number, clientY?: number) => {
-      const rect = el.getBoundingClientRect();
-      const x = Math.round(
-        clientX === undefined ? rect.width / 2 : clientX - rect.left,
-      );
-      const y = Math.round(
-        clientY === undefined ? rect.height / 2 : clientY - rect.top,
-      );
-      const reach = Math.max(
-        Math.hypot(x, y),
-        Math.hypot(rect.width - x, y),
-        Math.hypot(x, rect.height - y),
-        Math.hypot(rect.width - x, rect.height - y),
-      );
-
-      let next = list.current;
-      while (next.length >= max) {
-        forget(next[0].id);
-        next = next.slice(1);
-      }
-
-      const id = (seq.current += 1);
-      born.current.set(id, performance.now());
-      commit([
-        ...next,
-        {
-          id,
-          x,
-          y,
-          scale: Math.round((reach * 200) / BASE) / 100,
-          released: false,
-        },
-      ]);
-      return id;
-    },
-    [commit, forget, max],
-  );
-
   const release = useCallback(
     (id: number) => {
       if (timers.current.has(id)) return;
@@ -111,6 +72,42 @@ export function useRipple({
       timers.current.set(id, [start, drop]);
     },
     [commit, fade, forget, minVisible],
+  );
+
+  const spawn = useCallback(
+    (el: HTMLElement, clientX?: number, clientY?: number) => {
+      const rect = el.getBoundingClientRect();
+      const x = Math.round(
+        clientX === undefined ? rect.width / 2 : clientX - rect.left,
+      );
+      const y = Math.round(
+        clientY === undefined ? rect.height / 2 : clientY - rect.top,
+      );
+      const reach = Math.max(
+        Math.hypot(x, y),
+        Math.hypot(rect.width - x, y),
+        Math.hypot(x, rect.height - y),
+        Math.hypot(rect.width - x, rect.height - y),
+      );
+
+      const live = list.current.filter((r) => !timers.current.has(r.id));
+      if (live.length >= max) release(live[0].id);
+
+      const id = (seq.current += 1);
+      born.current.set(id, performance.now());
+      commit([
+        ...list.current,
+        {
+          id,
+          x,
+          y,
+          scale: Math.round((reach * 200) / BASE) / 100,
+          released: false,
+        },
+      ]);
+      return id;
+    },
+    [commit, max, release],
   );
 
   const releaseAll = useCallback(() => {
@@ -210,7 +207,7 @@ export function Ripple({
       disabled={disabled}
       onClick={onPress}
       style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
-      className={`relative isolate inline-flex select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3.5 py-2 text-[13px] font-medium text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-white/25 dark:shadow-none ${className}`}
+      className={`relative isolate inline-flex select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-3.5 py-2 text-[13px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] disabled:opacity-50 dark:text-neutral-100 ${className}`}
       {...bind}
     >
       <span

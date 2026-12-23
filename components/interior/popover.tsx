@@ -10,8 +10,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const OPEN = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 const RADIUS = 11;
 const MIN_W = 160;
 const MIN_H = 88;
@@ -63,6 +62,7 @@ export type UsePopoverResult<A extends HTMLElement = HTMLElement> = {
   contentRef: React.RefObject<HTMLDivElement | null>;
   arrowRef: React.RefObject<HTMLSpanElement | null>;
   side: PopoverSide;
+  scrolls: boolean;
   update: () => void;
 };
 
@@ -82,6 +82,7 @@ export function usePopover<A extends HTMLElement = HTMLElement>({
   const arrowRef = useRef<HTMLSpanElement>(null);
 
   const [resolved, setResolved] = useState<PopoverSide>(side);
+  const [scrolls, setScrolls] = useState(false);
 
   const update = useCallback(() => {
     const anchor = anchorRef.current;
@@ -179,6 +180,7 @@ export function usePopover<A extends HTMLElement = HTMLElement>({
     }
 
     setResolved((prev) => (prev === next ? prev : next));
+    if (content) setScrolls(content.scrollHeight > content.clientHeight + 1);
   }, [side, align, offset, padding, arrowSize, boundary]);
 
   useIsoLayoutEffect(() => {
@@ -212,7 +214,7 @@ export function usePopover<A extends HTMLElement = HTMLElement>({
     };
   }, [open, update]);
 
-  return { anchorRef, floatingRef, panelRef, contentRef, arrowRef, side: resolved, update };
+  return { anchorRef, floatingRef, panelRef, contentRef, arrowRef, side: resolved, scrolls, update };
 }
 
 export type PopoverProps = {
@@ -257,7 +259,7 @@ export function Popover({
   const notify = useRef(onOpenChange);
   notify.current = onOpenChange;
 
-  const { anchorRef, floatingRef, panelRef, contentRef, arrowRef, side: at } =
+  const { anchorRef, floatingRef, panelRef, contentRef, arrowRef, side: at, scrolls } =
     usePopover<HTMLButtonElement>({
       open,
       side,
@@ -315,7 +317,7 @@ export function Popover({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
-        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${triggerClassName}`}
+        className={`inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-3 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100 ${triggerClassName}`}
       >
         {trigger}
       </button>
@@ -339,24 +341,24 @@ export function Popover({
               aria-label={label}
               tabIndex={-1}
               initial={
-                reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, ...FROM[at] }
+                reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...FROM[at] }
               }
               animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
               exit={
                 reduced
-                  ? { opacity: 0, transition: { duration: 0.1 } }
+                  ? { opacity: 0, transition: { duration: 0 } }
                   : {
                       opacity: 0,
-                      scale: 0.97,
-                      transition: { duration: 0.13, ease: EASE },
+                      scale: 0.98,
+                      transition: { duration: 0.11, ease: "linear" },
                     }
               }
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { ...CROSSFADE, opacity: { duration: 0.14, ease: EASE } }
+                  : { ...OPEN, opacity: { duration: 0.12, ease: "linear" } }
               }
-              className={`relative rounded-[11px] border border-black/[0.13] bg-white p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] focus-visible:outline-none dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ${className}`}
+              className={`relative rounded-[12px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] p-3 focus-visible:outline-none ${className}`}
             >
               <span
                 ref={arrowRef}
@@ -373,19 +375,17 @@ export function Popover({
                 >
                   <path
                     d="M0.5 8.5 L5 0.5 L9.5 8.5 V10 H0.5 Z"
-                    className="fill-white dark:fill-[#0A0A0A]"
-                  />
-                  <path
-                    d="M0.5 8.5 L5 0.5 L9.5 8.5"
-                    fill="none"
-                    strokeWidth={1}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="stroke-[#DEDEDE] dark:stroke-[#2C2C2C]"
+                    className="fill-white dark:fill-[#151515]"
                   />
                 </svg>
               </span>
-              <div ref={contentRef} className="relative overflow-y-auto overscroll-contain">
+              <div
+                ref={contentRef}
+                role={scrolls ? "region" : undefined}
+                aria-label={scrolls ? label : undefined}
+                tabIndex={scrolls ? 0 : undefined}
+                className="relative overflow-y-auto overscroll-contain rounded-[6px] outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF]"
+              >
                 {children}
               </div>
             </motion.div>

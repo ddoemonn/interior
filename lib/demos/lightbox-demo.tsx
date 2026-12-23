@@ -19,7 +19,7 @@ export function LightboxDemo() {
             originRef.current = e.currentTarget;
             setOpen(true);
           }}
-          className="group block w-full cursor-zoom-in overflow-hidden rounded-[9px] outline-none focus-visible:shadow-[0_0_0_1.5px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_1.5px_#2E8BFF]"
+          className="group block w-full cursor-zoom-in overflow-hidden rounded-[9px] outline-none focus-visible:shadow-[0_0_0_1.5px_#0F6FFF]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

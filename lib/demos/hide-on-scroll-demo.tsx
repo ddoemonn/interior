@@ -32,8 +32,8 @@ export function HideOnScrollDemo() {
               aria-pressed={saved}
               aria-label={saved ? "Remove bookmark" : "Bookmark"}
               onClick={() => setSaved((v) => !v)}
-              className={`mat-cap press flex size-7 items-center justify-center rounded-[6px] transition-colors duration-150 ${
-                saved ? "text-[#0F6FFF] dark:text-[#2E8BFF]" : "text-ink-2"
+              className={`bg-black/[0.05] dark:bg-white/[0.05] press flex size-7 items-center justify-center rounded-[6px] transition-colors duration-150 ${
+                saved ? "text-[#0F6FFF] dark:text-[#4C9DFF]" : "text-ink-2"
               }`}
             >
               <svg width="15" height="15" viewBox="0 0 256 256" aria-hidden>

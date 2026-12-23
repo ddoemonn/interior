@@ -13,7 +13,7 @@ export function SpringSwitchDemo() {
   const [on, setOn] = useState<Record<string, boolean>>({ deploys: true, alerts: false, digest: true });
 
   return (
-    <ul className="mx-auto w-full max-w-[340px] divide-y divide-hairline">
+    <ul className="mx-auto w-full max-w-[340px]">
       {ROWS.map((row) => (
         <li key={row.id} className="flex items-center justify-between gap-4 py-3">
           <span className="min-w-0">

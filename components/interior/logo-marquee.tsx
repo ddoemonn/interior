@@ -36,11 +36,12 @@ export function useLogoMarquee({
   const groupRef = useRef<HTMLUListElement>(null);
 
   const [copies, setCopies] = useState(4);
-  const [held, setHeld] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [near, setNear] = useState(false);
 
   const reduced = useReducedMotion() === true;
-  const stopped = held || paused;
+  const stopped = hovered || focused || paused;
 
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
@@ -158,7 +159,10 @@ export function useLogoMarquee({
   }, []);
 
   useEffect(() => {
-    const release = () => setHeld(false);
+    const release = () => {
+      setHovered(false);
+      setFocused(false);
+    };
     window.addEventListener("blur", release);
     return () => window.removeEventListener("blur", release);
   }, []);
@@ -184,19 +188,19 @@ export function useLogoMarquee({
 
   const bind = {
     onPointerEnter: (e: React.PointerEvent) => {
-      if (e.pointerType !== "touch") setHeld(true);
+      if (e.pointerType !== "touch") setHovered(true);
     },
-    onPointerDown: () => setHeld(true),
+    onPointerDown: () => setHovered(true),
     onPointerUp: (e: React.PointerEvent) => {
-      if (e.pointerType === "touch") setHeld(false);
+      if (e.pointerType === "touch") setHovered(false);
     },
-    onPointerCancel: () => setHeld(false),
-    onPointerLeave: () => setHeld(false),
+    onPointerCancel: () => setHovered(false),
+    onPointerLeave: () => setHovered(false),
     onFocus: (e: React.FocusEvent) => {
-      setHeld(true);
+      setFocused(true);
       reveal(e.target as HTMLElement);
     },
-    onBlur: () => setHeld(false),
+    onBlur: () => setFocused(false),
   };
 
   return {
@@ -232,7 +236,7 @@ const FACE =
   "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] px-3 text-[13px] tracking-[-0.01em] text-neutral-500 dark:text-neutral-400";
 
 const HIT =
-  "outline-none transition-colors duration-150 hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:hover:text-neutral-200 dark:focus-visible:bg-[#2E8BFF]/[0.10] dark:focus-visible:text-neutral-200 dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]";
+  "outline-none transition-colors duration-150 hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:text-neutral-700 focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:hover:text-neutral-200 dark:focus-visible:bg-[#0F6FFF]/[0.10] dark:focus-visible:text-neutral-200";
 
 function face(item: LogoMarqueeItem) {
   if (!item.mark) return item.label;
@@ -263,16 +267,14 @@ export function LogoMarquee({
   return (
     <section
       aria-label={label}
-      className={`relative isolate w-full min-w-0 max-w-full overflow-hidden rounded-[14px] border border-black/[0.13] bg-white dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none ${className}`}
+      className={`relative isolate w-full min-w-0 max-w-full overflow-hidden rounded-[14px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515] ${className}`}
       {...bind}
     >
       <div
         ref={viewportRef}
-
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={reduced ? 0 : undefined}
         style={{ overflowX: reduced ? "auto" : "hidden" }}
-        className="overflow-y-hidden py-2 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.10] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+        className="overflow-y-hidden py-2 outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.10]"
       >
         <div
           ref={trackRef}
@@ -314,11 +316,11 @@ export function LogoMarquee({
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-white/0 dark:from-[#0A0A0A] dark:to-[#0A0A0A]/0"
+        className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-white/0 dark:from-[#151515] dark:to-[#151515]/0"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-white/0 dark:from-[#0A0A0A] dark:to-[#0A0A0A]/0"
+        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-white/0 dark:from-[#151515] dark:to-[#151515]/0"
       />
     </section>
   );

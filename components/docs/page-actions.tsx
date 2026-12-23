@@ -214,7 +214,7 @@ export function PageActions({
           >
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-1.5 rounded-[9px] bg-[#f2f2f2] dark:bg-[#1a1a1a]"
+              className="pointer-events-none absolute inset-x-1.5 rounded-[9px] bg-[#f2f2f2] dark:bg-white/[0.07]"
               style={{
                 top: plate.top,
                 bottom: plate.bottom,

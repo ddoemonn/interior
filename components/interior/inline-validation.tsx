@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const LINE = 16;
@@ -201,10 +202,10 @@ export function InlineValidation({
           aria-describedby={described || undefined}
           onChange={(e) => onChange(e.target.value)}
           {...fieldProps}
-          className={`h-10 w-full rounded-[10px] border pl-3 pr-9 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-neutral-400 focus-visible:outline-none disabled:opacity-50 dark:text-neutral-100 dark:placeholder:text-neutral-500 ${
+          className={`h-10 w-full rounded-[10px] border bg-white dark:bg-white/[0.05] pl-3 pr-9 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-neutral-400 focus-visible:outline-none disabled:opacity-50 dark:text-neutral-100 dark:placeholder:text-neutral-500 ${
             invalid
-              ? "border-[#F0141E] bg-white dark:border-[#FF2D2D] dark:bg-[#0A0A0A] dark:shadow-none"
-              : "border-black/[0.12] bg-white focus:border-[#0F6FFF] focus:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:shadow-none dark:focus:border-[#0F6FFF] dark:focus:shadow-none"
+              ? "border-[#F0141E] dark:border-[#FF2D2D]"
+              : "border-black/[0.06] dark:border-transparent focus:border-[#0F6FFF] dark:focus:border-[#0F6FFF]"
           }`}
         />
 
@@ -256,16 +257,22 @@ export function InlineValidation({
       ) : null}
 
       <div className="relative mt-1 grid" style={{ height: reserveLines * LINE }}>
-        <motion.p
-          aria-hidden
-          style={clamp}
-          className="col-start-1 row-start-1 text-[11.5px] leading-[16px] text-[#F0141E] dark:text-[#FF2D2D]"
-          initial={false}
-          animate={{ opacity: invalid ? 1 : 0, y: invalid ? 0 : -3 }}
-          transition={fade}
-        >
-          {error ?? message}
-        </motion.p>
+        <AnimatePresence initial={false}>
+          {invalid ? (
+            <motion.p
+              key={error ?? message}
+              aria-hidden
+              style={clamp}
+              className="col-start-1 row-start-1 text-[11.5px] leading-[16px] text-[#F0141E] dark:text-[#FF2D2D]"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(3px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(3px)" }}
+              transition={reduced ? INSTANT : SWAP}
+            >
+              {error ?? message}
+            </motion.p>
+          ) : null}
+        </AnimatePresence>
 
         {hint ? (
           <span id={hintId} className="sr-only">

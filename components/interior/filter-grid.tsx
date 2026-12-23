@@ -11,10 +11,13 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const MOVE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const PLATE = { duration: 0.3, ease: SOFT } as const;
+const MOVE = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
+const CLEAR = 0.06;
 const EASE = [0.23, 1, 0.32, 1] as const;
-const LEAVE = { duration: 0.14, ease: [0.4, 0, 1, 1] } as const;
+const LEAVE = { duration: 0.12, ease: "linear" } as const;
+const ENTER = { duration: 0.2, ease: EASE, delay: 0.24 } as const;
 const INSTANT = { duration: 0 } as const;
 
 export type FilterDefinition<T> = {
@@ -192,8 +195,18 @@ export function FilterGrid<T>({
     }
   };
 
-  const swap = reduced ? INSTANT : CELL;
-  const step = reduced ? INSTANT : { layout: MOVE, duration: 0.2, ease: EASE };
+  const [trail, setTrail] = useState({ at: active, from: active });
+  if (trail.at !== active) setTrail({ at: active, from: trail.at });
+  const previous = filters.find((f) => f.id === trail.from);
+  const kept = visible.filter((item) => previous?.match(item));
+  const growing = visible.length > (counts[trail.from] ?? 0);
+
+  const step = (item: T) => {
+    if (reduced) return INSTANT;
+    const place = Math.max(0, kept.indexOf(item));
+    const turn = growing ? kept.length - 1 - place : place;
+    return { ...ENTER, layout: { ...MOVE, delay: turn * CLEAR }, zIndex: INSTANT };
+  };
   const leave = reduced ? INSTANT : LEAVE;
 
   const capped = Math.ceil(total / cols) > Math.max(1, maxRows);
@@ -204,7 +217,7 @@ export function FilterGrid<T>({
         role="radiogroup"
         aria-label={label}
         aria-controls={gridId}
-        className="flex flex-wrap items-center gap-1.5"
+        className="isolate flex flex-wrap items-center gap-1.5"
       >
         {filters.map((filter, i) => {
           const on = i === index;
@@ -220,64 +233,52 @@ export function FilterGrid<T>({
               tabIndex={on ? 0 : -1}
               onClick={() => choose(filter.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className="group relative inline-grid h-8 select-none place-items-center rounded-[6px] px-3 outline-none focus-visible:shadow-none dark:focus-visible:shadow-none"
+              className="group relative inline-grid h-8 select-none place-items-center rounded-[6px] px-3 outline-none"
               style={{ touchAction: "manipulation" }}
             >
               {on ? (
                 <motion.span
                   aria-hidden
                   layoutId={reduced ? undefined : `${uid}-thumb`}
-                  transition={CELL}
-                  className="absolute inset-0 rounded-[6px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
+                  transition={PLATE}
+                  className="absolute inset-0 -z-10 rounded-[6px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-white/[0.12]"
                 />
               ) : null}
 
               <span
                 aria-hidden
-                className={`pointer-events-none absolute inset-0 rounded-[6px] border group-focus-visible:border-[#0F6FFF] dark:group-focus-visible:border-[#2E8BFF] ${
-                  on ? "border-transparent" : "border-black/[0.13] dark:border-white/[0.1]"
-                }`}
+                className="pointer-events-none absolute inset-0 rounded-[6px] border border-transparent group-focus-visible:border-[#0F6FFF]"
               />
-              <span className="relative col-start-1 row-start-1 inline-grid">
-                <motion.span
-                  aria-hidden
-                  initial={false}
-                  animate={{ opacity: on ? 0 : 1 }}
-                  transition={swap}
-                  className="col-start-1 row-start-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium text-neutral-900 dark:text-neutral-100"
-                >
-                  {filter.label}
-                  <span className="text-[10.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
-                    {counts[filter.id]}
-                  </span>
-                </motion.span>
-                <motion.span
-                  aria-hidden
-                  initial={false}
-                  animate={{ opacity: on ? 1 : 0 }}
-                  transition={swap}
-                  className="col-start-1 row-start-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium text-neutral-900 dark:text-neutral-100"
-                >
-                  {filter.label}
-                  <span className="text-[10.5px] tabular-nums opacity-70">
-                    {counts[filter.id]}
-                  </span>
-                </motion.span>
-                <span className="sr-only">
-                  {filter.label}, {counts[filter.id]} of {total}
+              <span
+                aria-hidden
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium transition-colors duration-150 ${
+                  on
+                    ? "text-neutral-900 dark:text-neutral-100"
+                    : "text-neutral-500 group-hover:text-neutral-900 dark:text-neutral-400 dark:group-hover:text-neutral-100"
+                }`}
+              >
+                {filter.label}
+                <span className="text-[10.5px] tabular-nums opacity-70">
+                  {counts[filter.id]}
                 </span>
+              </span>
+              <span className="sr-only">
+                {filter.label}, {counts[filter.id]} of {total}
               </span>
             </button>
           );
         })}
       </div>
       <div className="relative mt-2.5">
-        <ul
+        <motion.ul
+          layoutScroll
           id={gridId}
           ref={gridRef}
           tabIndex={-1}
-          className={`relative overflow-y-auto overscroll-contain outline-none ${
-            capped ? "[scrollbar-gutter:stable]" : ""
+          className={`relative outline-none ${
+            capped
+              ? "overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-gutter:stable]"
+              : ""
           }`}
           style={{
             display: "grid",
@@ -292,17 +293,17 @@ export function FilterGrid<T>({
               <motion.li
                 key={getKey(item)}
                 layout={reduced ? false : "position"}
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98, transition: leave }}
-                transition={step}
-                className="min-w-0 overflow-hidden rounded-[11px] border border-black/[0.13] bg-white p-2.5 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none"
+                initial={{ opacity: 0, scale: 0.97, zIndex: 0 }}
+                animate={{ opacity: 1, scale: 1, zIndex: 1 }}
+                exit={{ opacity: 0, scale: 0.98, zIndex: 0, transition: leave }}
+                transition={step(item)}
+                className="relative min-w-0 overflow-hidden rounded-[11px] border border-black/[0.06] dark:border-transparent bg-white p-2.5 dark:bg-[#151515]"
               >
                 {renderItem(item)}
               </motion.li>
             ))}
           </AnimatePresence>
-        </ul>
+        </motion.ul>
         <AnimatePresence initial={false}>
           {visible.length === 0 && (
             <motion.div

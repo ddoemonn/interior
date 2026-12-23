@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const PLATE = { duration: 0.34, ease: SOFT } as const;
 const SETTLE = 420;
 const RELEASE = 900;
 
@@ -184,11 +185,11 @@ export function useScrollSpy({
           ? Math.min(max, Math.max(0, (H - offset) / (1 + usable / max)))
           : 0;
 
-      if (container) container.scrollTo({ top, behavior });
-      else window.scrollTo({ top, behavior });
-
       if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
       node.focus({ preventScroll: true });
+
+      if (container) container.scrollTo({ top, behavior });
+      else window.scrollTo({ top, behavior });
 
       if (lockTimer.current) clearTimeout(lockTimer.current);
       lockTimer.current = setTimeout(() => {
@@ -243,20 +244,32 @@ export function ScrollSpy({
   });
   const reduced = useReducedMotion();
   const thumbId = useId();
+  const stripRef = useRef<HTMLOListElement>(null);
   const chips = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
-    chips.current.get(activeId)?.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-      block: "nearest",
-      inline: "nearest",
-    });
+    const strip = stripRef.current;
+    const chip = chips.current.get(activeId);
+    if (!strip || !chip) return;
+    const start = chip.offsetLeft;
+    const end = start + chip.offsetWidth;
+    const left =
+      start < strip.scrollLeft
+        ? start
+        : end > strip.scrollLeft + strip.clientWidth
+          ? end - strip.clientWidth
+          : null;
+    if (left !== null) strip.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
   }, [activeId, reduced]);
 
   return (
     <nav aria-label={label} className={`w-full ${className}`}>
       <div className="rounded-[10px] p-1">
-        <ol className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <motion.ol
+          ref={stripRef}
+          layoutScroll
+          className="relative isolate flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {sections.map((section) => {
             const active = section.id === activeId;
             return (
@@ -272,14 +285,14 @@ export function ScrollSpy({
                   <motion.span
                     layoutId={reduced ? undefined : thumbId}
                     aria-hidden
-                    transition={CELL}
-                    className="absolute inset-0 rounded-[6px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
+                    transition={PLATE}
+                    className="absolute inset-0 -z-10 rounded-[6px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-white/[0.12]"
                   />
                 ) : null}
 
                 <a
                   {...getLinkProps(section.id)}
-                  className="group relative flex h-7 w-full items-center justify-center rounded-[6px] px-2.5 text-[12.5px] outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#2E8BFF]/[0.1] dark:focus-visible:after:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                  className="group relative flex h-7 w-full items-center justify-center rounded-[6px] px-2.5 text-[12.5px] outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:bg-[#0F6FFF]/[0.06] focus-visible:after:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:after:bg-[#0F6FFF]/[0.1]"
                 >
                   <span className="relative grid">
                     <span
@@ -302,7 +315,7 @@ export function ScrollSpy({
               </li>
             );
           })}
-        </ol>
+        </motion.ol>
       </div>
       <p aria-live="polite" className="sr-only">
         {announce}

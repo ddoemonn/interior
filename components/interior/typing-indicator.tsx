@@ -13,8 +13,8 @@ import {
 
 const WAVE_MS = 1.25;
 
-const SURFACE = { type: "spring", stiffness: 380, damping: 30, mass: 0.8 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const SURFACE = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
 const EASE = [0.23, 1, 0.32, 1] as const;
 const LEAVE = [0.4, 0, 1, 1] as const;
 const INSTANT = { duration: 0 } as const;
@@ -210,7 +210,7 @@ function Dot({
 
   return (
     <motion.span
-      className="block rounded-full bg-[#0F6FFF] dark:bg-[#0F6FFF]"
+      className="block rounded-full bg-[#0F6FFF]"
       style={{ width: size, height: size, scale, opacity }}
     />
   );
@@ -243,10 +243,8 @@ export function TypingIndicator({
 
   const wave = useMotionValue(0);
   useEffect(() => {
-    if (!active || reduced) {
-      wave.jump(0);
-      return;
-    }
+    if (!active || reduced) return;
+    wave.jump(0);
     const controls = animate(wave, 3, {
       duration: WAVE_MS,
       ease: "linear",
@@ -278,7 +276,7 @@ export function TypingIndicator({
             <motion.div
               key="bubble"
               aria-hidden
-              className="absolute inset-0 flex items-center justify-center bg-neutral-200 dark:bg-white/[0.09]"
+              className="absolute inset-0 flex items-center justify-center bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none dark:bg-white/[0.05]"
               style={{ borderRadius: radius, transformOrigin: "0% 100%", gap }}
               initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.74 }}
               animate={
@@ -307,7 +305,7 @@ export function TypingIndicator({
                 reduced ? (
                   <span
                     key={i}
-                    className="block rounded-full bg-[#0F6FFF] opacity-90 dark:bg-[#0F6FFF]"
+                    className="block rounded-full bg-[#0F6FFF] opacity-90"
                     style={{ width: dot, height: dot }}
                   />
                 ) : (
@@ -327,10 +325,10 @@ export function TypingIndicator({
                 key={label}
                 aria-hidden
                 className="col-start-1 row-start-1 self-center truncate text-[13px] text-neutral-500 dark:text-neutral-400"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 7 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
-                transition={reduced ? INSTANT : CROSSFADE}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 5, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -5, filter: "blur(3px)" }}
+                transition={reduced ? INSTANT : SWAP}
               >
                 {label}
               </motion.span>

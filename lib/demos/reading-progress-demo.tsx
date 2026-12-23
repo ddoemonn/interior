@@ -20,7 +20,7 @@ export function ReadingProgressDemo() {
   return (
     <div className="mx-auto w-full max-w-[420px]">
       <div className="mat-panel overflow-hidden rounded-[14px]">
-        <div className="border-b border-hairline px-3.5 pb-3 pt-3">
+        <div className="px-3.5 pb-3 pt-3">
           <ReadingProgress scroller={scroller} words={WORDS} />
         </div>
         <div>

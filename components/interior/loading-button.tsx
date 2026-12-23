@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 export type AsyncActionStatus = "idle" | "pending" | "success" | "error";
@@ -98,17 +98,14 @@ export function useAsyncAction({
 
 function Spinner({ still }: { still: boolean }) {
   return (
-    <motion.svg
+    <svg
       width="12"
       height="12"
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden="true"
-      className="shrink-0"
-      animate={still ? undefined : { rotate: 360 }}
-      transition={
-        still ? undefined : { duration: 0.85, repeat: Infinity, ease: "linear" }
-      }
+      className="shrink-0 animate-spin [animation-duration:850ms]"
+      style={{ animationPlayState: still ? "paused" : "running" }}
     >
       <circle
         cx="6"
@@ -124,7 +121,7 @@ function Spinner({ still }: { still: boolean }) {
         strokeWidth="1.5"
         strokeLinecap="round"
       />
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -198,7 +195,6 @@ export function LoadingButton({
 
   const fade = reduced ? INSTANT : CROSSFADE;
 
-
   const label =
     status === "pending"
       ? pendingLabel
@@ -224,7 +220,7 @@ export function LoadingButton({
     {
       key: "success",
       text: successLabel,
-      tone: "text-[#06B457] dark:text-[#2FE582]",
+      tone: "text-[#0F6FFF] dark:text-[#4C9DFF]",
       icon: <CheckMark />,
     },
     {
@@ -252,7 +248,7 @@ export function LoadingButton({
           }
           run();
         }}
-        className={`relative inline-flex h-9 select-none items-center justify-center rounded-[9px] border border-black/[0.13] bg-white px-3.5 text-[13px] text-neutral-900 outline-none transition-[border-color,box-shadow,background-color] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] focus-visible:shadow-none disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none ${className}`}
+        className={`relative inline-flex h-9 select-none items-center justify-center rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-3.5 text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] disabled:opacity-50 dark:text-neutral-100 ${className}`}
         style={{ borderRadius: 9, touchAction: "manipulation" }}
       >
         <span aria-hidden className="relative grid place-items-center">

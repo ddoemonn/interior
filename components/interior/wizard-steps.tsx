@@ -2,13 +2,23 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 const EXIT_EASE = [0.4, 0, 1, 1] as const;
 
-const RAIL = { type: "spring", stiffness: 520, damping: 40, mass: 0.5 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const RAIL = { type: "spring", visualDuration: 0.42, bounce: 0 } as const;
+const SWAP = { duration: 0.15, ease: "linear" } as const;
+const REEL = { duration: 0.62, ease: [0.5, 0, 0.18, 1] } as const;
+const FOG = 26;
 
 export type WizardDirection = 1 | -1;
 
@@ -152,6 +162,11 @@ export function WizardSteps({
   const viewportRef = useRef<HTMLDivElement>(null);
   const intent = useRef<"list" | "panel" | null>(null);
 
+  const focusPanel = useCallback(() => {
+    const panels = viewportRef.current?.querySelectorAll<HTMLElement>("[data-wizard-panel]");
+    panels?.[panels.length - 1]?.focus({ preventScroll: true });
+  }, []);
+
   const { index: at, direction, furthest, total, isFirst, isLast, next, back, goTo } = wizard;
 
   useEffect(() => {
@@ -163,26 +178,45 @@ export function WizardSteps({
         ?.focus();
       return;
     }
-    if (move === "panel") viewportRef.current?.focus({ preventScroll: true });
-  }, [at]);
+    if (move === "panel") focusPanel();
+  }, [at, focusPanel]);
+
+  const wasComplete = useRef(complete);
+  useEffect(() => {
+    if (complete && !wasComplete.current) focusPanel();
+    wasComplete.current = complete;
+  }, [complete, focusPanel]);
+
+  const fog = useMotionValue(0);
+  const reach = useTransform(fog, (v) => v * FOG);
+  const edge = useMotionTemplate`linear-gradient(to right, transparent 0, #000 ${reach}%, #000 calc(100% - ${reach}%), transparent 100%)`;
+  const view = complete ? "__complete" : (steps[at]?.id ?? "");
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    if (reduced) return;
+    const run = animate(fog, [fog.get(), 1, 0], {
+      duration: REEL.duration,
+      times: [0, 0.42, 1],
+      ease: "easeInOut",
+    });
+    return () => run.stop();
+  }, [view, reduced, fog]);
 
   const variants = useMemo(
     () => ({
-      enter: (d: WizardDirection) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 22 }),
-      center: reduced ? { opacity: 1 } : { opacity: 1, x: 0 },
+      enter: (d: WizardDirection) => (reduced ? { opacity: 1 } : { x: `${d * 100}%` }),
+      center: reduced ? { opacity: 1 } : { x: "0%" },
       exit: (d: WizardDirection) =>
         reduced
           ? { opacity: 0, transition: { duration: 0 } }
-          : {
-              opacity: 0,
-              x: d * -22,
-              transition: { duration: 0.14, ease: EXIT_EASE },
-            },
+          : { x: `${d * -100}%`, transition: REEL },
     }),
     [reduced],
   );
 
-  const panelTransition = reduced ? { duration: 0 } : CROSSFADE;
+  const panelTransition = reduced ? { duration: 0 } : REEL;
 
   const onStepKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     let target = at;
@@ -217,8 +251,12 @@ export function WizardSteps({
             key={s.id}
             className="col-start-1 row-start-1 truncate"
             initial={false}
-            animate={{ opacity: i === at ? 1 : 0 }}
-            transition={reduced ? { duration: 0 } : CROSSFADE}
+            animate={
+              i === at
+                ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                : { opacity: 0, y: i < at ? -5 : 5, filter: "blur(3px)" }
+            }
+            transition={reduced ? { duration: 0 } : SWAP}
           >
             {s.label}
           </motion.span>
@@ -234,21 +272,21 @@ export function WizardSteps({
           const here = !complete && i === at;
 
           const tile = (
-            <motion.span
+            <span
               aria-hidden
-              className={`grid size-7 place-items-center rounded-[8px] border text-[11.5px] font-medium tabular-nums transition-colors duration-150 dark:shadow-none ${
+              className={`grid size-7 place-items-center rounded-[8px] border text-[11.5px] font-medium tabular-nums transition-colors duration-150 ${
                 done
                   ? "border-transparent bg-[#0F6FFF] text-white"
                   : here
-                    ? "border-black/[0.13] bg-white text-neutral-900 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
-                    : "border-black/[0.13] bg-white text-neutral-400 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-500 dark:shadow-none"
+                    ? "border-black/[0.06] dark:border-transparent bg-white text-neutral-900 dark:bg-white/[0.14] dark:text-neutral-100"
+                    : "border-black/[0.06] dark:border-transparent bg-white text-neutral-400 dark:bg-white/[0.05] dark:text-neutral-400"
               }`}
-              initial={false}
-              animate={{ scale: here ? 1 : 0.92 }}
-              transition={reduced ? { duration: 0 } : RAIL}
             >
-              {done ? (
+              <span className={`col-start-1 row-start-1 transition-opacity duration-150 motion-reduce:transition-none ${done ? "opacity-0" : ""}`}>
+                {i + 1}
+              </span>
                 <svg
+                  className={`col-start-1 row-start-1 transition-opacity duration-150 motion-reduce:transition-none ${done ? "" : "opacity-0"}`}
                   width="12"
                   height="12"
                   viewBox="0 0 256 256"
@@ -263,10 +301,7 @@ export function WizardSteps({
                     strokeLinejoin="round"
                   />
                 </svg>
-              ) : (
-                i + 1
-              )}
-            </motion.span>
+            </span>
           );
 
           return (
@@ -285,7 +320,7 @@ export function WizardSteps({
                     intent.current = "list";
                     goTo(i);
                   }}
-                  className="rounded-[8px] outline-none focus-visible:shadow-[0_0_0_1.5px_#0F6FFF] dark:focus-visible:shadow-[0_0_0_1.5px_#2E8BFF]"
+                  className="rounded-[8px] outline-none focus-visible:shadow-[0_0_0_1.5px_#0F6FFF]"
                 >
                   {tile}
                 </button>
@@ -299,12 +334,12 @@ export function WizardSteps({
               {i < total - 1 ? (
                 <span
                   aria-hidden
-                  className="relative h-[3px] flex-1 overflow-hidden rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.06] dark:shadow-none"
+                  className="relative h-[3px] flex-1 overflow-hidden rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.06]"
                 >
                   <motion.span
-                    className="absolute inset-0 origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
+                    className="absolute inset-0 rounded-[2px] bg-[#0F6FFF]"
                     initial={false}
-                    animate={{ scaleX: complete || i < at ? 1 : 0 }}
+                    animate={{ x: complete || i < at ? "0%" : "-101%" }}
                     transition={reduced ? { duration: 0 } : RAIL}
                   />
                 </span>
@@ -315,15 +350,20 @@ export function WizardSteps({
       </ol>
       <div
         ref={viewportRef}
-        tabIndex={-1}
         role="group"
         aria-label={position}
         style={{ height }}
-        className="relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-none dark:focus-visible:border-[#2E8BFF]"
+        className="relative overflow-hidden rounded-[11px] bg-white border border-black/[0.06] dark:border-transparent dark:bg-[#151515]"
       >
+        <motion.div
+          style={{ maskImage: edge, WebkitMaskImage: edge }}
+          className="absolute inset-0"
+        >
         <AnimatePresence initial={false} custom={direction}>
           <motion.div
-            key={complete ? "__complete" : step.id}
+            key={view}
+            data-wizard-panel=""
+            tabIndex={-1}
             custom={direction}
             variants={variants}
             initial="enter"
@@ -331,7 +371,7 @@ export function WizardSteps({
             exit="exit"
             transition={panelTransition}
             style={{ scrollbarGutter: "stable" }}
-            className="absolute inset-0 overflow-y-auto overscroll-contain p-4 text-[13.5px] leading-relaxed text-neutral-900 dark:text-neutral-100"
+            className="absolute inset-0 overflow-y-auto overscroll-contain rounded-[11px] p-4 outline-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] text-[13.5px] leading-relaxed text-neutral-900 dark:text-neutral-100"
           >
 
             {complete ? (
@@ -348,6 +388,7 @@ export function WizardSteps({
             )}
           </motion.div>
         </AnimatePresence>
+        </motion.div>
       </div>
       <div className="mt-3 flex h-9 items-center gap-3">
         <AnimatePresence initial={false}>
@@ -366,7 +407,7 @@ export function WizardSteps({
                 intent.current = "panel";
                 back();
               }}
-              className="h-9 rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none "
+              className="h-9 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100"
             >
               {backLabel}
             </motion.button>
@@ -391,8 +432,8 @@ export function WizardSteps({
                   ? { duration: 0 }
                   : { duration: 0.14, ease: EXIT_EASE },
               }}
-              transition={reduced ? { duration: 0 } : CROSSFADE}
-              className="ml-auto grid h-9 place-items-center rounded-[9px] bg-neutral-800 px-3.5 text-[13px] font-medium text-white outline-none focus-visible:shadow-[inset_0_0_0_1.5px_#2E8BFF] dark:bg-neutral-100 dark:text-neutral-900 dark:focus-visible:shadow-[inset_0_0_0_1.5px_#0F6FFF] dark:bg-[#EDEDED]"
+              transition={reduced ? { duration: 0 } : SWAP}
+              className="ml-auto grid h-9 place-items-center rounded-[9px] bg-[#171717] px-3.5 text-[13px] font-medium text-white outline-none focus-visible:shadow-[inset_0_0_0_1.5px_#0F6FFF] dark:text-neutral-900 dark:bg-[#EDEDED]"
             >
               <span aria-hidden className="invisible col-start-1 row-start-1">
                 {finishLabel.length > nextLabel.length ? finishLabel : nextLabel}
@@ -402,7 +443,7 @@ export function WizardSteps({
                 className="col-start-1 row-start-1"
                 initial={false}
                 animate={{ opacity: isLast ? 0 : 1 }}
-                transition={reduced ? { duration: 0 } : CROSSFADE}
+                transition={reduced ? { duration: 0 } : SWAP}
               >
                 {nextLabel}
               </motion.span>
@@ -411,7 +452,7 @@ export function WizardSteps({
                 className="col-start-1 row-start-1"
                 initial={false}
                 animate={{ opacity: isLast ? 1 : 0 }}
-                transition={reduced ? { duration: 0 } : CROSSFADE}
+                transition={reduced ? { duration: 0 } : SWAP}
               >
                 {finishLabel}
               </motion.span>

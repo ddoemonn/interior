@@ -5,17 +5,19 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-const EXIT = [0.4, 0, 1, 1] as const;
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
-const NUDGE = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const NUDGE = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 const NONE = { duration: 0 } as const;
 
-const SLIDE = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
+const SLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
 
 const ROW_H = 32;
 
-const OPEN = { type: "spring", stiffness: 620, damping: 38, mass: 0.6 } as const;
+const OPEN_X = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
+const OPEN_Y = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const SHUT = { duration: 0.11, ease: "linear" } as const;
+const TINT = { duration: 0.12, ease: "linear" } as const;
 
 export type DropdownItem = {
   value: string;
@@ -59,6 +61,9 @@ export function useDropdown({
   const listRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const viaKey = useRef(false);
+  const roamed = useRef(false);
+  const [glides, setGlides] = useState(false);
+  const [quick, setQuick] = useState(false);
   const buffer = useRef("");
   const bufferTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -85,10 +90,13 @@ export function useDropdown({
   );
 
   const openMenu = useCallback(
-    (index?: number) => {
+    (index?: number, fromKeyboard = false) => {
       if (disabled || items.length === 0) return;
       const usable = selectedIndex >= 0 && !items[selectedIndex].disabled;
       viaKey.current = true;
+      roamed.current = false;
+      setGlides(false);
+      setQuick(fromKeyboard);
       setActiveIndex(index ?? (usable ? selectedIndex : edge(1)));
       setOpen(true);
     },
@@ -99,7 +107,7 @@ export function useDropdown({
     buffer.current = "";
     setOpen(false);
     setActiveIndex(-1);
-    if (restoreFocus) triggerRef.current?.focus();
+    if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
   }, []);
 
   const select = useCallback(
@@ -130,6 +138,7 @@ export function useDropdown({
         const it = items[i];
         if (!it.disabled && it.label.toLowerCase().startsWith(q)) {
           viaKey.current = true;
+          setGlides(false);
           setActiveIndex(i);
           return;
         }
@@ -139,7 +148,7 @@ export function useDropdown({
   );
 
   useEffect(() => {
-    if (open) listRef.current?.focus();
+    if (open) listRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
@@ -147,7 +156,7 @@ export function useDropdown({
     const onDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) close(false);
     };
-    const onWindowBlur = () => close(false);
+    const onWindowBlur = () => close();
     document.addEventListener("pointerdown", onDown, true);
     window.addEventListener("blur", onWindowBlur);
     return () => {
@@ -180,10 +189,10 @@ export function useDropdown({
     onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
       if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openMenu();
+        openMenu(undefined, true);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        openMenu(edge(-1));
+        openMenu(edge(-1), true);
       }
     },
   };
@@ -199,10 +208,12 @@ export function useDropdown({
         e.preventDefault();
         const dir = e.key === "ArrowDown" ? 1 : -1;
         viaKey.current = true;
+        setGlides(false);
         setActiveIndex((i) => step(i, dir));
       } else if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
         viaKey.current = true;
+        setGlides(false);
         setActiveIndex(edge(e.key === "Home" ? 1 : -1));
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -237,15 +248,20 @@ export function useDropdown({
       onPointerMove: () => {
         if (items[index]?.disabled) return;
         viaKey.current = false;
+        if (index === activeIndex) return;
+        setGlides(roamed.current);
+        roamed.current = true;
         setActiveIndex(index);
       },
       onClick: () => select(index),
     }),
-    [itemId, items, selectedIndex, select],
+    [itemId, items, activeIndex, selectedIndex, select],
   );
 
   return {
     open,
+    quick,
+    glides,
     openMenu,
     close,
     select,
@@ -286,6 +302,8 @@ export function Dropdown({
   const reduced = useReducedMotion();
   const {
     open,
+    quick,
+    glides,
     activeIndex,
     selectedIndex,
     selectedItem,
@@ -301,16 +319,27 @@ export function Dropdown({
     <div ref={rootRef} className={`relative inline-block text-left ${className}`}>
       <button
         {...triggerProps}
-        className={`flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-[9px] border border-black/[0.13] bg-white px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[box-shadow,border-color] duration-150 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none ${
+        className={`flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] px-3 text-[13px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 disabled:opacity-50 dark:text-neutral-100 ${
           open
-            ? " dark:shadow-none"
-            : " hover:border-neutral-300 hover:shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_18px_-12px_rgba(0,0,0,0.5)] focus-visible:border-neutral-400 focus-visible:shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_22px_-12px_rgba(0,0,0,0.55)] dark:shadow-none dark:hover:border-white/[0.26] dark:hover:shadow-[0_2px_10px_rgba(0,0,0,0.55)] dark:focus-visible:border-white/30 dark:focus-visible:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
+            ? ""
+            : "focus-visible:border-[#0F6FFF] hover:border-black/[0.14] dark:hover:bg-white/[0.08]"
         }`}
       >
         <span className="sr-only">
           {label}: {selectedItem ? selectedItem.label : placeholder}
         </span>
-        <span aria-hidden>{label}</span>
+        <span aria-hidden className="grid text-left">
+          {[placeholder, ...items.map((item) => item.label)].map((text, i) => (
+            <span
+              key={i === 0 ? "placeholder" : items[i - 1].value}
+              className={`col-start-1 row-start-1 transition-opacity duration-150 ease-linear motion-reduce:transition-none ${
+                i === selectedIndex + 1 ? "" : "opacity-0"
+              }`}
+            >
+              {text}
+            </span>
+          ))}
+        </span>
         <motion.svg
           aria-hidden
           viewBox="0 0 12 12"
@@ -332,21 +361,21 @@ export function Dropdown({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={quick ? false : reduced ? { opacity: 0 } : { opacity: 0, scaleX: 0.96, scaleY: 0.88 }}
+            animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
             exit={{
               opacity: 0,
-              scale: 0.97,
-              y: -6,
-              transition: reduced ? NONE : { duration: 0.12, ease: EXIT },
+              scaleX: 0.98,
+              scaleY: 0.96,
+              transition: reduced || quick ? NONE : SHUT,
             }}
             transition={
               reduced
                 ? NONE
-                : { ...OPEN, opacity: { duration: 0.12, ease: EASE } }
+                : { scaleX: OPEN_X, scaleY: OPEN_Y, opacity: TINT }
             }
             style={{ transformOrigin: "top left" }}
-            className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-[224px] whitespace-nowrap rounded-[11px] border border-black/[0.13] bg-white p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
+            className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-[224px] whitespace-nowrap rounded-[12px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] p-[5px]"
           >
             <ul
               {...listProps}
@@ -355,7 +384,7 @@ export function Dropdown({
             >
               <motion.span
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-8 rounded-[7px] bg-neutral-100 dark:bg-white/10"
+                className="pointer-events-none absolute inset-x-0 top-0 h-8 rounded-[7px] bg-black/[0.05] dark:bg-white/[0.07]"
                 initial={false}
                 animate={{
                   y: activeIndex < 0 ? 0 : activeIndex * ROW_H,
@@ -364,11 +393,10 @@ export function Dropdown({
                 transition={
                   reduced
                     ? NONE
-                    : { ...SLIDE, opacity: { duration: 0.1, ease: EASE } }
+                    : { y: glides ? SLIDE : NONE, opacity: { duration: 0.1, ease: EASE } }
                 }
               />
               {items.map((item, i) => {
-                const active = i === activeIndex && !item.disabled;
                 const picked = i === selectedIndex;
                 return (
                   <li
@@ -377,9 +405,7 @@ export function Dropdown({
                     className={`relative flex h-8 cursor-default select-none items-center rounded-[7px] px-2.5 text-[13px] ${
                       item.disabled
                         ? "text-neutral-500/70 dark:text-neutral-400/70"
-                        : active
-                          ? "text-neutral-900 dark:text-neutral-100"
-                          : "text-neutral-900 dark:text-neutral-100"
+                        : "text-neutral-900 dark:text-neutral-100"
                     }`}
                   >
                     <span className="relative flex min-w-0 flex-1 items-center gap-3">

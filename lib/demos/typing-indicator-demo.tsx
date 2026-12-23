@@ -100,7 +100,7 @@ export function TypingIndicatorDemo() {
                   className={`max-w-[76%] rounded-[14px] px-3 py-2 text-[12.5px] leading-snug ${
                     mine
                       ? "self-end bg-[#0F6FFF] text-white"
-                      : "self-start bg-neutral-200 text-ink dark:bg-white/[0.09]"
+                      : "self-start bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-none text-ink dark:bg-white/[0.05]"
                   }`}
                 >
                   {message.text}
@@ -118,7 +118,7 @@ export function TypingIndicatorDemo() {
           </motion.div>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5 border-t border-hairline px-4 py-3">
+      <div className="flex shrink-0 items-center gap-1.5 px-4 py-3">
         <button
           type="button"
           onClick={() => types("Nadia")}

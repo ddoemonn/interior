@@ -39,7 +39,7 @@ const NODES: TreeNode[] = [
 
 export function TreeViewDemo() {
   return (
-    <div className="mx-auto w-full max-w-[300px]">
+    <div className="mx-auto h-[320px] w-full max-w-[300px]">
       <TreeView
         nodes={NODES}
         label="Project files"

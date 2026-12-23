@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 
 const CHARS_PER_TOKEN = 4;
 
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
+
+const CLEAR = { duration: 0.12, ease: "linear" } as const;
+
+const useIsoLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const MAX_FRAME_DELTA = 64;
 
@@ -136,7 +136,7 @@ export function useStreamingText({
     setStatus("done");
   }, [reduced, total]);
 
-  const visible = useMemo(() => text.slice(0, index), [text, index]);
+  const visible = useMemo(() => (reduced ? text : text.slice(0, index)), [text, index, reduced]);
 
   return {
     tokens,
@@ -170,7 +170,7 @@ export function StreamingText({
   onDone,
   className = "",
 }: StreamingTextProps) {
-  const { visible, status, skip, start, reset } = useStreamingText({
+  const { visible, index, status, skip, start, reset } = useStreamingText({
     text,
     tokensPerSecond,
     autoStart,
@@ -181,6 +181,27 @@ export function StreamingText({
   const done = status === "done";
   const blink = !reduced && (status === "idle" || status === "paused");
 
+  const ink = useMotionValue(1);
+  const clearing = useRef(false);
+
+  useIsoLayoutEffect(() => {
+    if (index === 0) ink.jump(1);
+  }, [index, ink]);
+
+  const replay = () => {
+    if (clearing.current) return;
+    const again = () => {
+      clearing.current = false;
+      reset();
+      start();
+    };
+    if (reduced) {
+      again();
+      return;
+    }
+    clearing.current = true;
+    animate(ink, 0, { ...CLEAR, onComplete: again });
+  };
 
   const caret = (
     <span
@@ -188,7 +209,7 @@ export function StreamingText({
       className="relative inline-block h-[1.1em] w-0 align-[-0.22em]"
     >
       <motion.span
-        className="absolute inset-y-0 left-px block w-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF]"
+        className="absolute inset-y-0 left-px block w-[2px] bg-[#0F6FFF]"
         initial={false}
         animate={blink ? { opacity: [1, 1, 0, 0] } : { opacity: done ? 0 : 1 }}
         transition={
@@ -215,10 +236,10 @@ export function StreamingText({
       <p aria-hidden className="relative whitespace-pre-line">
         <span className="invisible">{text}</span>
 
-        <span className="absolute inset-0 whitespace-pre-line">
+        <motion.span style={{ opacity: ink }} className="absolute inset-0 whitespace-pre-line">
           {visible}
           {caret}
-        </span>
+        </motion.span>
       </p>
 
       <span role="status" aria-live="polite" className="sr-only">
@@ -230,19 +251,14 @@ export function StreamingText({
           <button
             type="button"
             onClick={
-              done
-                ? () => {
-                    reset();
-                    start();
-                  }
-                : skip
+              done ? replay : skip
             }
             aria-label={
               done
                 ? `Replay ${label}`
                 : "Skip to the end"
             }
-            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.13] px-2.5 text-[11.5px] font-medium text-neutral-500 transition-colors duration-150 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:border-white/[0.1] dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus-visible:ring-neutral-500"
+            className="inline-grid h-7 place-items-center rounded-[6px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] px-2.5 text-[11.5px] font-medium text-neutral-500 outline-none transition-[color,border-color,box-shadow] duration-150 hover:text-neutral-700 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-400 dark:hover:text-neutral-200"
           >
             <motion.span
               aria-hidden

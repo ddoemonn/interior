@@ -2,24 +2,17 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import {
+  animate,
   motion,
   useIsomorphicLayoutEffect,
+  useMotionValue,
   useReducedMotion,
 } from "motion/react";
 
-const DISCLOSE = {
-  type: "spring",
-  stiffness: 190,
-  damping: 30,
-  mass: 1,
-} as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const DISCLOSE = { duration: 0.52, ease: SOFT } as const;
 
-const SMALL = {
-  type: "spring",
-  stiffness: 700,
-  damping: 46,
-  mass: 0.5,
-} as const;
+const SMALL = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
 const INSTANT = { duration: 0 } as const;
 
@@ -157,8 +150,18 @@ export function ShowMore({
       onExpandedChange,
     });
 
+  const slide = useMotionValue(0);
+
   const press = () => {
-    if (open) regionRef.current?.scrollTo({ top: 0 });
+    const region = regionRef.current;
+    if (open && region && region.scrollTop > 0) {
+      const from = region.scrollTop;
+      region.scrollTop = 0;
+      if (!reduced) {
+        slide.jump(-from);
+        animate(slide, 0, DISCLOSE);
+      }
+    }
     toggle();
   };
 
@@ -181,29 +184,29 @@ export function ShowMore({
           style={{
             maxHeight: height === null ? `${lines}lh` : undefined,
             overflowY: scrollable ? "auto" : "hidden",
-
             scrollbarGutter: capped ? "stable" : undefined,
           }}
-          className="overflow-hidden overscroll-contain rounded-[6px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.10] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+          className="overflow-hidden overscroll-contain rounded-[6px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.10]"
         >
-          <div ref={contentRef}>{children}</div>
+          <motion.div ref={contentRef} style={{ y: slide }}>
+            {children}
+          </motion.div>
         </motion.div>
         <motion.div
           aria-hidden
           initial={false}
           animate={{ opacity: veiled ? 1 : 0 }}
-          transition={reduced ? INSTANT : SMALL}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-white to-white/0 dark:from-[#0A0A0A] dark:to-[#0A0A0A]/0"
+          transition={reduced ? INSTANT : veiled ? SMALL : DISCLOSE}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-white to-white/0 dark:from-[#151515] dark:to-[#151515]/0"
         />
       </div>
       <div className="mt-2 flex h-8 items-center">
-        {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
         <button
           type="button"
           onClick={press}
           aria-expanded={open}
           aria-controls={regionId}
-          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-black/[0.13] bg-white px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-300 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:hover:border-white/[0.26] dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ${
+          className={`inline-flex h-8 select-none items-center gap-2 rounded-[9px] border border-transparent bg-black/[0.05] dark:bg-white/[0.05] hover:bg-black/[0.08] dark:hover:bg-white/[0.08] px-2.5 text-[12.5px] text-neutral-900 outline-none transition-[background-color,border-color] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-100 ${
             expandable ? "" : "pointer-events-none invisible"
           }`}
         >

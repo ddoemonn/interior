@@ -3,8 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
+const CROSSFADE = { duration: 0.15, ease: "linear" } as const;
 const INSTANT = { duration: 0 } as const;
 
 const NUMBER = /-?\d*\.?\d+/g;
@@ -204,12 +204,12 @@ export function IconMorph({
       type="button"
       disabled={disabled}
       onClick={toggle}
-      aria-label={label}
+      aria-label={semantics === "label" ? label : labels[0]}
       aria-pressed={semantics === "pressed" ? index === 1 : undefined}
       aria-expanded={semantics === "expanded" ? index === 1 : undefined}
       whileTap={disabled ? undefined : { y: 1 }}
       transition={transition}
-      className={`inline-flex h-9 shrink-0 select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.13] bg-white text-[13px] text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:focus-visible:ring-white/30 dark:shadow-none ${
+      className={`inline-flex h-9 shrink-0 select-none items-center justify-center gap-2 rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-white/[0.05] hover:border-black/[0.14] dark:hover:bg-white/[0.08] text-[13px] text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] disabled:opacity-50 dark:text-neutral-100 ${
         showLabel ? "px-3" : "w-9"
       } ${className}`}
       style={{ touchAction: "manipulation" }}
@@ -253,7 +253,7 @@ export function IconMorph({
               initial={false}
               animate={{
                 opacity: i === index ? 1 : 0,
-                y: i === index ? 0 : i < index ? -3 : 3,
+                y: i === index ? 0 : i < index ? -5 : 5,
               }}
               transition={labelTransition}
               className="col-start-1 row-start-1 whitespace-nowrap"

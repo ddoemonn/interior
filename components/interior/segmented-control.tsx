@@ -9,7 +9,9 @@ import {
   useTransform,
 } from "motion/react";
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const SOFT = [0.4, 0, 0.1, 1] as const;
+const LEAD = { duration: 0.3, ease: SOFT } as const;
+const TRAIL = { duration: 0.38, ease: SOFT } as const;
 
 const SEG =
   "px-3 py-[7px] text-center text-[13px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap";
@@ -55,18 +57,34 @@ export function SegmentedControl({
   emit.current = onValueChange;
 
   const reduced = useReducedMotion();
-  const pos = useMotionValue(index);
-  const thumbX = useTransform(pos, (v) => `${v * 100}%`);
-  const maskX = useTransform(pos, (v) => `${v * -100}%`);
+  const left = useMotionValue(index);
+  const right = useMotionValue(index + 1);
+  const cut = useTransform([left, right], ([l, r]: number[]) => {
+    const part = 100 / count;
+    return `inset(0 ${(count - r) * part}% 0 ${l * part}% round 6px)`;
+  });
 
+  const face = useTransform([left, right], ([l, r]: number[]) => {
+    const part = 100 / count;
+    return `inset(1px calc(${(count - r) * part}% + 1px) 1px calc(${l * part}% + 1px) round 5px)`;
+  });
+
+  const last = useRef(index);
   useEffect(() => {
+    const forward = index >= last.current;
+    last.current = index;
     if (reduced) {
-      pos.set(index);
+      left.set(index);
+      right.set(index + 1);
       return;
     }
-    const controls = animate(pos, index, CELL);
-    return () => controls.stop();
-  }, [index, reduced, pos]);
+    const near = animate(left, index, forward ? TRAIL : LEAD);
+    const far = animate(right, index + 1, forward ? LEAD : TRAIL);
+    return () => {
+      near.stop();
+      far.stop();
+    };
+  }, [index, reduced, left, right]);
 
   const select = useCallback(
     (next: string) => {
@@ -124,11 +142,24 @@ export function SegmentedControl({
         className="relative grid"
         style={{ gridTemplateColumns: template, touchAction: "manipulation" }}
       >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+        >
+          <motion.div
+            className="absolute inset-0 bg-[#F0F0F0] dark:bg-[#272727]"
+            style={{ clipPath: cut }}
+          />
+          <motion.div
+            className="absolute inset-0 bg-white dark:bg-[#272727]"
+            style={{ clipPath: face }}
+          />
+        </div>
         {options.map((option, i) => (
           <span
             key={option.value}
             aria-hidden
-            className={`${SEG} pointer-events-none transition-colors duration-150 ${
+            className={`${SEG} pointer-events-none relative transition-colors duration-150 ${
               option.disabled
                 ? "text-neutral-300 dark:text-neutral-600"
                 : hovered === i || i === index
@@ -140,32 +171,6 @@ export function SegmentedControl({
           </span>
         ))}
 
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[6px] bg-neutral-900/[0.08] dark:bg-white/[0.12]"
-          style={{ width: `${100 / count}%`, x: thumbX }}
-          initial={false}
-        >
-          <motion.div
-            className="absolute inset-0"
-            style={{ x: maskX }}
-            initial={false}
-          >
-            <div
-              className="absolute inset-y-0 left-0 grid"
-              style={{ width: `${count * 100}%`, gridTemplateColumns: template }}
-            >
-              {options.map((option) => (
-                <span
-                  key={option.value}
-                  className={`${SEG} text-neutral-900 dark:text-neutral-100`}
-                >
-                  {option.label}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </motion.div>
         <div
           className="absolute inset-0 grid"
           style={{ gridTemplateColumns: template }}
@@ -185,7 +190,7 @@ export function SegmentedControl({
               onClick={() => !option.disabled && select(option.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               onPointerEnter={() => !option.disabled && setHovered(i)}
-              className="cursor-default rounded-[6px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#2E8BFF]/[0.08] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+              className="cursor-default rounded-[6px] outline-none focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] dark:focus-visible:bg-[#0F6FFF]/[0.08]"
             >
               <span className="sr-only">{option.label}</span>
             </button>

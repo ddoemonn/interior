@@ -42,13 +42,13 @@ export function useSegmentMeter({
 
 const FILL: Record<MeterTone, string> = {
   good: "bg-[#06B457]",
-  warn: "bg-[#F29D00] dark:bg-[#FFC21F]",
+  warn: "bg-[#F2711C] dark:bg-[#FF5A12]",
   over: "bg-[#F0141E] dark:bg-[#FF2D2D]",
 };
 
 const INK: Record<MeterTone, string> = {
-  good: "text-[#058A43] dark:text-[#2FE582]",
-  warn: "text-[#B87400] dark:text-[#FFC21F]",
+  good: "text-[#058A43] dark:text-[#06B457]",
+  warn: "text-[#CC4E00] dark:text-[#FF5A12]",
   over: "text-[#D11F2E] dark:text-[#FF2D2D]",
 };
 
@@ -73,7 +73,8 @@ function Figure({
     if (node.current) node.current.textContent = format(Math.round(latest));
   });
 
-  return <span ref={node}>{format(value)}</span>;
+  const [first] = useState(() => format(value));
+  return <span ref={node}>{first}</span>;
 }
 
 export type SegmentMeterProps = UseSegmentMeterOptions & {
@@ -104,17 +105,14 @@ export function SegmentMeter({
   });
 
   const [mounted, setMounted] = useState(false);
-  const last = useRef(0);
   const shown = mounted ? filled : 0;
-  const from = last.current;
+  const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    last.current = shown;
-  }, [shown]);
+    const timer = setTimeout(() => setDrawn(true), segments * STEP + 300);
+    return () => clearTimeout(timer);
+  }, [segments]);
 
   return (
     <div className={`w-full ${className}`}>
@@ -144,8 +142,7 @@ export function SegmentMeter({
       >
         {tones.map((segmentTone, i) => {
           const on = i < shown;
-          const distance = on ? i - from : from - 1 - i;
-          const delay = reduced ? 0 : Math.max(0, distance) * STEP;
+          const delay = reduced || drawn ? 0 : i * STEP;
           return (
             <span
               key={i}
@@ -153,7 +150,7 @@ export function SegmentMeter({
               className="relative overflow-hidden rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.1]"
             >
               <span
-                className={`absolute inset-0 origin-bottom rounded-[2px] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${FILL[segmentTone]}`}
+                className={`absolute inset-0 origin-bottom rounded-[2px] ${reduced ? "transition-opacity" : "transition-[transform,opacity]"} duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${FILL[segmentTone]}`}
                 style={{
                   transform: on ? "scaleY(1)" : "scaleY(0.2)",
                   opacity: on ? 1 : 0,

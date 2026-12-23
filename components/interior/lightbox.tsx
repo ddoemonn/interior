@@ -15,14 +15,10 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useIsPresent,
 } from "motion/react";
 
-const CELL = {
-  type: "spring",
-  stiffness: 520,
-  damping: 34,
-  mass: 0.45,
-} as const;
+const CELL = { type: "spring", visualDuration: 0.3, bounce: 0 } as const;
 
 const HOME = {
   type: "spring",
@@ -31,22 +27,12 @@ const HOME = {
   mass: 1,
 } as const;
 
-const VEIL = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const VEIL = { duration: 0.15, ease: "linear" } as const;
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 const EXIT = { duration: 0.2, ease: [0.4, 0, 1, 1] } as const;
 
-const GLYPH = {
-  type: "spring",
-  stiffness: 700,
-  damping: 46,
-  mass: 0.5,
-} as const;
+const GLYPH = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 
 const TOGGLE = 2.5;
 const KEY_ZOOM = 1.6;
@@ -57,14 +43,9 @@ const NEAR_HOME = 1.02;
 const SNAP_HOME = 1.05;
 
 const CHROME_BUTTON =
-  "grid size-8 place-items-center rounded-[9px] border border-black/[0.13] bg-white text-neutral-500 outline-none transition-[border-color,color,box-shadow] duration-150 hover:border-neutral-300 hover:text-neutral-700 focus-visible:border-[#0F6FFF] focus-visible:shadow-none dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:text-neutral-400 dark:hover:border-white/[0.26] dark:hover:text-neutral-200 dark:focus-visible:border-[#2E8BFF] dark:focus-visible:shadow-none dark:shadow-none ";
+  "grid size-8 place-items-center rounded-[9px] border border-black/[0.06] dark:border-transparent bg-white dark:bg-[#151515] text-neutral-500 outline-none transition-[border-color,color,box-shadow] duration-150 hover:text-neutral-700 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] dark:text-neutral-400 dark:hover:text-neutral-200";
 
-type Spring = {
-  type: "spring";
-  stiffness: number;
-  damping: number;
-  mass: number;
-};
+type Spring = typeof CELL | typeof HOME;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -165,8 +146,12 @@ export function useLightbox<
     };
   }, []);
 
+  const runs = useRef<{ stop: () => void }[]>([]);
+
   const place = useCallback(
     (s: number, nx: number, ny: number) => {
+      for (const run of runs.current) run.stop();
+      runs.current = [];
       const { mx, my } = limit(s);
       scale.set(s);
       x.set(clamp(nx, -mx, mx));
@@ -186,9 +171,11 @@ export function useLightbox<
         x.set(tx);
         y.set(ty);
       } else {
-        animate(scale, s, spring);
-        animate(x, tx, spring);
-        animate(y, ty, spring);
+        runs.current = [
+          animate(scale, s, spring),
+          animate(x, tx, spring),
+          animate(y, ty, spring),
+        ];
       }
       mark(s);
       settle(s);
@@ -487,8 +474,22 @@ function Stage({
     return () => runs.forEach((r) => r.stop());
   }, [fo, fr, fs, fx, fy, landing, reduced]);
 
+  const present = useIsPresent();
+  const wasPresent = useRef(true);
+  useEffect(() => {
+    const back = present && !wasPresent.current;
+    wasPresent.current = present;
+    if (!back) return;
+    const spring = reduced ? { duration: 0 } : HOME;
+    animate(fx, 0, spring);
+    animate(fy, 0, spring);
+    animate(fs, 1, spring);
+    animate(fo, 1, spring);
+    animate(fr, 14, spring);
+  }, [present, reduced, fo, fr, fs, fx, fy]);
+
   const away = useCallback(() => {
-    if (reduced) return { opacity: 0, transition: { duration: 0.12 } };
+    if (reduced) return { opacity: 0, transition: { duration: 0 } };
     const d = landing();
     animate(fr, d.r, HOME);
     return {
@@ -496,7 +497,7 @@ function Stage({
       y: d.dy,
       scale: d.s,
       opacity: d.o,
-      filter: "blur(4px)",
+      filter: "blur(3px)",
       transition: HOME,
     };
   }, [fr, landing, reduced]);
@@ -538,7 +539,7 @@ function Stage({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (zoomed) return;
+        if (scale.get() > NEAR_HOME) return;
         e.preventDefault();
         onClose();
         return;
@@ -565,7 +566,7 @@ function Stage({
 
     shell.addEventListener("keydown", onKeyDown);
     return () => shell.removeEventListener("keydown", onKeyDown);
-  }, [onClose, zoomed]);
+  }, [onClose, scale]);
 
   return (
     <div
@@ -594,14 +595,14 @@ function Stage({
         aria-labelledby={titleId}
         aria-describedby={hintId}
         style={{ touchAction: "none", WebkitTouchCallout: "none" }}
-        className={`absolute inset-0 overflow-hidden outline-none select-none focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF] ${
+        className={`absolute inset-0 overflow-hidden outline-none select-none focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] ${
           zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
         }`}
         {...bind}
       >
         <motion.div
           style={{ x: fx, y: fy, scale: fs, opacity: fo }}
-          initial={reduced ? false : { filter: "blur(6px)" }}
+          initial={reduced ? false : { filter: "blur(3px)" }}
           animate={{ filter: "blur(0px)" }}
           variants={{ away }}
           exit="away"
@@ -635,7 +636,7 @@ function Stage({
       >
         <p
           id={titleId}
-          className="pointer-events-auto max-w-[65%] truncate rounded-[9px] border border-black/[0.13] bg-white px-2.5 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:text-neutral-100 dark:shadow-none"
+          className="pointer-events-auto max-w-[65%] truncate rounded-[9px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)] px-2.5 py-1.5 text-[12.5px] text-neutral-900 dark:text-neutral-100"
         >
           {caption ?? alt}
         </p>

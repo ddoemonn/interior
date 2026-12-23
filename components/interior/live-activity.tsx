@@ -9,10 +9,11 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const SURFACE = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-const SMALL = { type: "spring", stiffness: 700, damping: 46, mass: 0.5 } as const;
-const FILL = { type: "spring", stiffness: 210, damping: 34, mass: 0.9 } as const;
+const SURFACE = { type: "spring", visualDuration: 0.34, bounce: 0 } as const;
+const SMALL = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
+const FILL = { type: "spring", visualDuration: 0.56, bounce: 0 } as const;
+const FACE_IN = { duration: 0.16, ease: "linear", delay: 0.1 } as const;
+const FACE_OUT = { duration: 0.11, ease: "linear" } as const;
 const EASE = [0.23, 1, 0.32, 1] as const;
 const LEAVE = [0.4, 0, 1, 1] as const;
 const DRAW = { duration: 0.3, ease: EASE } as const;
@@ -130,13 +131,26 @@ export function LiveActivity({
 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [peeking, setPeeking] = useState(false);
+  const [folded, setFolded] = useState(false);
+  const cameFrom = useRef<HTMLElement | null>(null);
+  const [peeking, setPeeking] = useState(activity !== null);
+  const [hadActivity, setHadActivity] = useState(activity !== null);
+  if (hadActivity !== (activity !== null)) {
+    setHadActivity(activity !== null);
+    if (activity !== null) setPeeking(true);
+  }
   const [spoken, setSpoken] = useState("");
 
   const compactRef = useRef<HTMLDivElement>(null);
   const expandedRef = useRef<HTMLDivElement>(null);
   const sizes = useRef({ c: { w: 0, h: 0 }, e: { w: 0, h: 0 } });
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
+  const [prevDims, setPrevDims] = useState(dims);
+  const [dimsJump, setDimsJump] = useState(true);
+  if (prevDims !== dims) {
+    setPrevDims(dims);
+    setDimsJump(prevDims === null);
+  }
 
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -144,7 +158,7 @@ export function LiveActivity({
 
   const phase = activity?.phase ?? "running";
   const expanded =
-    activity !== null && (hovered || focused || peeking || phase === "error");
+    activity !== null && ((!folded && (hovered || focused || peeking)) || phase === "error");
 
   const apply = useCallback((open: boolean) => {
     const target = open ? sizes.current.e : sizes.current.c;
@@ -175,8 +189,12 @@ export function LiveActivity({
     return () => observer.disconnect();
   }, [activity, expanded, apply]);
 
+  const hasActivity = activity !== null;
+  const activityId = activity?.id;
+  const activityPhase = activity?.phase;
+
   useEffect(() => {
-    if (!activity) {
+    if (!hasActivity) {
       setPeeking(false);
       setHovered(false);
       setFocused(false);
@@ -189,7 +207,7 @@ export function LiveActivity({
       peekTimer.current = null;
       setPeeking(false);
     }, PEEK_FOR);
-  }, [activity?.id, activity?.phase, activity]);
+  }, [hasActivity, activityId, activityPhase]);
 
   useEffect(
     () => () => {
@@ -217,6 +235,7 @@ export function LiveActivity({
   const enter = () => {
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     leaveTimer.current = null;
+    setFolded(false);
     setHovered(true);
   };
 
@@ -226,6 +245,12 @@ export function LiveActivity({
       leaveTimer.current = null;
       setHovered(false);
     }, LEAVE_DELAY);
+  };
+
+  const leaveFor = () => {
+    if (cameFrom.current?.isConnected) cameFrom.current.focus({ preventScroll: true });
+    cameFrom.current = null;
+    onDismiss?.();
   };
 
   const percent =
@@ -246,7 +271,7 @@ export function LiveActivity({
             initial={
               reduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: -10, scale: 0.9, filter: "blur(6px)" }
+                : { opacity: 0, y: -10, scale: 0.9, filter: "blur(3px)" }
             }
             animate={{
               opacity: 1,
@@ -272,6 +297,8 @@ export function LiveActivity({
                 ? INSTANT
                 : {
                     ...SURFACE,
+                    width: dimsJump ? INSTANT : SURFACE,
+                    height: dimsJump ? INSTANT : SURFACE,
                     opacity: { duration: 0.2, ease: EASE },
                     filter: { duration: 0.2, ease: EASE },
                   }
@@ -279,19 +306,24 @@ export function LiveActivity({
             style={{ transformOrigin: "50% 0%" }}
             onPointerEnter={enter}
             onPointerLeave={leave}
-            onFocusCapture={() => setFocused(true)}
+            onFocusCapture={(e) => {
+              const from = e.relatedTarget;
+              if (from instanceof HTMLElement && !e.currentTarget.contains(from)) cameFrom.current = from;
+              setFocused(true);
+            }}
             onBlurCapture={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
                 setFocused(false);
+                setFolded(false);
               }
             }}
             onKeyDown={(e) => {
               if (e.key !== "Escape") return;
               e.preventDefault();
-              if (phase === "running") setHovered(false);
-              else onDismiss?.();
+              if (phase === "running") setFolded(true);
+              else leaveFor();
             }}
-            className="pointer-events-auto relative overflow-hidden rounded-[11px] border border-black/[0.13] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.07),0_16px_36px_-18px_rgba(0,0,0,0.5)] dark:border-[#1A1A1A] dark:bg-[#0A0A0A] dark:shadow-[0_2px_12px_rgba(0,0,0,0.55)] "
+            className="pointer-events-auto relative overflow-hidden rounded-[11px] bg-white dark:bg-[#151515] border border-black/[0.06] dark:border-transparent shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_32px_-8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_24px_4px_rgba(0,0,0,0.7),0_20px_40px_-8px_rgba(0,0,0,0.8)]"
           >
             <motion.div
               ref={compactRef}
@@ -299,13 +331,16 @@ export function LiveActivity({
               inert={expanded}
               initial={false}
               animate={{ opacity: expanded ? 0 : 1 }}
-              transition={reduced ? INSTANT : CROSSFADE}
+              transition={reduced ? INSTANT : expanded ? FACE_OUT : FACE_IN}
               className={`absolute left-0 top-0 flex h-8 w-max items-center gap-1.5 px-2.5 ${face(!expanded)}`}
             >
               <PhaseGlyph phase={phase} reduced={reduced} />
               {percent !== null && phase === "running" ? (
-                <span className="tabular-nums text-[10.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
-                  {percent}%
+                <span className="inline-grid text-[10.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
+                  <span aria-hidden className="invisible col-start-1 row-start-1">
+                    100%
+                  </span>
+                  <span className="col-start-1 row-start-1 text-right">{percent}%</span>
                 </span>
               ) : (
                 <span className="max-w-[120px] truncate text-[12px] font-medium text-neutral-900 dark:text-neutral-100">
@@ -320,7 +355,7 @@ export function LiveActivity({
               inert={!expanded}
               initial={false}
               animate={{ opacity: expanded ? 1 : 0 }}
-              transition={reduced ? INSTANT : CROSSFADE}
+              transition={reduced ? INSTANT : expanded ? FACE_IN : FACE_OUT}
               style={{ width }}
               className={`absolute left-0 top-0 px-3.5 py-3 ${face(expanded)}`}
             >
@@ -334,7 +369,7 @@ export function LiveActivity({
                     type="button"
                     tabIndex={expanded ? 0 : -1}
                     onClick={activity.action.onClick}
-                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-black/[0.13] bg-white px-2 text-[11px] font-medium text-neutral-900 outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:bg-neutral-50 focus-visible:border-[#0F6FFF] active:translate-y-px dark:border-white/[0.1] dark:bg-[#1A1A1A] dark:text-neutral-100 dark:shadow-none dark:hover:bg-[#1A1A1A] dark:focus-visible:border-[#2E8BFF] "
+                    className="inline-flex h-[24px] shrink-0 select-none items-center whitespace-nowrap rounded-[6px] border border-transparent bg-black/[0.05] dark:bg-white/[0.05] hover:bg-black/[0.08] dark:hover:bg-white/[0.08] px-2 text-[11px] font-medium text-neutral-900 outline-none transition-[background-color,border-color] duration-150 focus-visible:border-[#0F6FFF] dark:focus-visible:border-[#0F6FFF] active:translate-y-px dark:text-neutral-100"
                   >
                     {activity.action.label}
                   </button>
@@ -344,8 +379,8 @@ export function LiveActivity({
                     type="button"
                     tabIndex={expanded ? 0 : -1}
                     aria-label={dismissLabel}
-                    onClick={onDismiss}
-                    className="grid size-[22px] shrink-0 place-items-center rounded-[6px] text-neutral-400 transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] focus-visible:outline-none dark:text-neutral-500 dark:hover:bg-white/10 dark:hover:text-neutral-100 dark:focus-visible:bg-[#2E8BFF]/[0.1] dark:focus-visible:shadow-[inset_0_0_0_1px_#2E8BFF]"
+                    onClick={leaveFor}
+                    className="grid size-[22px] shrink-0 place-items-center rounded-[6px] text-neutral-400 transition-colors duration-150 hover:bg-black/[0.07] hover:text-neutral-700 focus-visible:bg-[#0F6FFF]/[0.06] focus-visible:shadow-[inset_0_0_0_1px_#0F6FFF] focus-visible:outline-none dark:text-neutral-500 dark:hover:bg-white/[0.07] dark:hover:text-neutral-100 dark:focus-visible:bg-[#0F6FFF]/[0.1]"
                   >
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden>
                       <path
@@ -371,15 +406,18 @@ export function LiveActivity({
                     <div className="relative h-[4px] overflow-hidden rounded-[2px]">
                       <motion.span
                         aria-hidden
-                        className="absolute inset-0 block origin-left rounded-[2px] bg-[#0F6FFF] dark:bg-[#0F6FFF] dark:shadow-none"
+                        className="absolute inset-0 block rounded-[2px] bg-[#0F6FFF]"
                         initial={false}
-                        animate={{ scaleX: (percent ?? 0) / 100 }}
+                        animate={{ x: `${(percent ?? 0) - 100}%` }}
                         transition={reduced ? INSTANT : FILL}
                       />
                     </div>
                   </div>
-                  <span className="shrink-0 tabular-nums text-[10.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
-                    {percent}%
+                  <span className="inline-grid shrink-0 text-right text-[10.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
+                    <span aria-hidden className="invisible col-start-1 row-start-1">
+                      100%
+                    </span>
+                    <span className="col-start-1 row-start-1">{percent}%</span>
                   </span>
                 </div>
               ) : null}
@@ -420,7 +458,7 @@ function PhaseGlyph({ phase, reduced }: { phase: ActivityPhase; reduced: boolean
             style={{ transformOrigin: "50% 50%" }}
             animate={{ rotate: 360 }}
             transition={SPIN}
-            className="text-[#0F6FFF] dark:text-[#2E8BFF]"
+            className="text-[#0F6FFF] dark:text-[#4C9DFF]"
           >
             <circle cx="6" cy="6" r="4.4" stroke="currentColor" strokeWidth="1.6" fill="none" opacity="0.25" />
             <path d="M6 1.6a4.4 4.4 0 0 1 4.4 4.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
@@ -428,7 +466,7 @@ function PhaseGlyph({ phase, reduced }: { phase: ActivityPhase; reduced: boolean
         )}
       </motion.span>
       <motion.span
-        className="col-start-1 row-start-1 flex text-[#06B457] dark:text-[#2FE582]"
+        className="col-start-1 row-start-1 flex text-[#0F6FFF] dark:text-[#4C9DFF]"
         initial={false}
         animate={{
           opacity: phase === "success" ? 1 : 0,
