@@ -114,12 +114,12 @@ export default async function Home() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-12">
-                <Link
-                  href="/docs"
+                <a
+                  href="#components"
                   className="mat-ink press inline-flex h-9 items-center rounded-[9px] px-3.5 text-[13.5px] font-medium sm:h-10 sm:px-4 sm:text-[14.5px]"
                 >
                   See the components
-                </Link>
+                </a>
                 <a
                   href={GITHUB}
                   target="_blank"

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CodeBlock } from "@/components/docs/code-block";
 import { SHIPPED } from "@/lib/registry";
-import { GITHUB } from "@/lib/site";
+import { GITHUB, MCP } from "@/lib/site";
 import { LAUNCH_POST } from "@/lib/testimonials";
 import { LandingDemo, LandingShowcase, type LandingDemoSlug } from "./landing-demo";
 import { Logo } from "./logo";
@@ -84,6 +84,7 @@ export function LandingSections() {
         </div>
         <div className="min-w-0 space-y-3">
           <CodeBlock filename="terminal" lang="bash" code={install} />
+          <CodeBlock filename="Claude Code" lang="bash" code={`claude mcp add --transport http interior \\\n  ${MCP}`} />
           <CodeBlock filename="your-component.tsx" code={'import { CopyButton } from "@/components/interior/copy-button";\n\n<CopyButton value="hello@interior.dev" />'} />
         </div>
       </section>

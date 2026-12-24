@@ -7,6 +7,7 @@ import { Preview } from "@/components/docs/preview";
 import { NewBadge } from "@/components/site/new-badge";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageActions } from "@/components/docs/page-actions";
+import { ProLink } from "@/components/docs/pro-link";
 import { componentReference } from "@/lib/component-reference";
 import { bleedDemos, demos } from "@/lib/demos";
 import { getCategoryOf, getEntry, readyEntries } from "@/lib/registry";
@@ -133,6 +134,7 @@ export default async function SheetPage({
           <Preview label={entry.slug} bleed={bleedDemos.has(slug)}>
             <Demo />
           </Preview>
+          <ProLink slug={slug} />
         </Enter>
       )}
 
