@@ -7,7 +7,7 @@ import { CheckIcon, XIcon } from "@phosphor-icons/react";
 
 export const COPIED = "interior:copied";
 const KEY = "interior-updates";
-const STAY = 20;
+const STAY = 13;
 const OPEN = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
 const CLOSE = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
 const STILL = { duration: 0 } as const;
@@ -17,7 +17,7 @@ type State = "idle" | "sending" | "sent" | "bad" | "failed";
 const LINE: Record<State, string> = {
   idle: "Once a month at most. Leave whenever you like.",
   sending: "Once a month at most. Leave whenever you like.",
-  sent: "Check your inbox and open the link to finish.",
+  sent: "You're in. The next one lands in your inbox.",
   bad: "That address doesn't look right.",
   failed: "That didn't go through. Try again.",
 };
