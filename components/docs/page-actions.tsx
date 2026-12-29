@@ -12,6 +12,7 @@ import {
   PlugsConnectedIcon,
   TerminalIcon,
 } from "@phosphor-icons/react";
+import { COPIED } from "@/components/site/updates";
 
 const OPEN = { type: "spring", stiffness: 520, damping: 34, mass: 0.6 } as const;
 const CLOSE = { duration: 0.12, ease: [0.4, 0, 1, 1] } as const;
@@ -80,6 +81,7 @@ export function PageActions({
       return;
     }
     setCopied(which);
+    window.dispatchEvent(new Event(COPIED));
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 1800);
   }

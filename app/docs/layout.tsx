@@ -7,6 +7,7 @@ import { LauncherButton } from "@/components/site/launcher";
 import { Logo } from "@/components/site/logo";
 import { PRO } from "@/lib/site";
 import { SideRing } from "@/components/site/side-ring";
+import { Updates } from "@/components/site/updates";
 import { Ready } from "@/components/docs/ready";
 
 export default function DocsLayout({
@@ -27,7 +28,7 @@ export default function DocsLayout({
 
       <div className="min-w-0 flex-1">
         <div className="scroll-inset h-full overflow-y-auto overflow-x-hidden overscroll-contain">
-          <header className="docs-head sticky top-0 z-20 flex h-[72px] items-center gap-2.5 px-4 backdrop-blur-md sm:gap-4 sm:px-6">
+          <header className="docs-head sticky top-0 z-30 flex h-[72px] items-center gap-2.5 px-4 backdrop-blur-md sm:gap-4 sm:px-6">
             <Link href="/docs" className="lg:hidden">
               <Logo size={14} />
             </Link>
@@ -44,6 +45,7 @@ export default function DocsLayout({
               </svg>
             </a>
             <LauncherButton />
+            <Updates />
             <ThemeToggle />
           </header>
 

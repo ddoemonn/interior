@@ -4,6 +4,7 @@ import { Logo } from "@/components/site/logo";
 import { NewBadge } from "@/components/site/new-badge";
 import { LandingSections } from "@/components/site/landing-sections";
 import { LIBRARY_FEATURE, VIDEO_FEATURE } from "@/lib/testimonials";
+import { readyEntries } from "@/lib/registry";
 import { GITHUB, PRO, SEO_DESCRIPTION, SITE, TITLE } from "@/lib/site";
 
 const STAR_BADGE = /^\d+(\.\d+)?[kKmM]?$/;
@@ -114,12 +115,12 @@ export default async function Home() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-12">
-                <a
-                  href="#components"
+                <Link
+                  href={`/docs/${readyEntries[0].slug}`}
                   className="mat-ink press inline-flex h-9 items-center rounded-[9px] px-3.5 text-[13.5px] font-medium sm:h-10 sm:px-4 sm:text-[14.5px]"
                 >
                   See the components
-                </a>
+                </Link>
                 <a
                   href={GITHUB}
                   target="_blank"

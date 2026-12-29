@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon } from "@phosphor-icons/react";
+import { COPIED } from "@/components/site/updates";
 
 export function CopySource({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -21,6 +22,7 @@ export function CopySource({ code }: { code: string }) {
       return;
     }
     setCopied(true);
+    if (code !== "bun add motion") window.dispatchEvent(new Event(COPIED));
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2000);
   }

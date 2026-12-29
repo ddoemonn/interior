@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Enter } from "@/components/docs/enter";
 import { Preview } from "@/components/docs/preview";
 import { NewBadge } from "@/components/site/new-badge";
+import { UpdatesNote } from "@/components/site/updates";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageActions } from "@/components/docs/page-actions";
 import { ProLink } from "@/components/docs/pro-link";
@@ -203,6 +204,7 @@ export default async function SheetPage({
         </>
       )}
 
+      <UpdatesNote />
       </Enter>
     </article>
   );
