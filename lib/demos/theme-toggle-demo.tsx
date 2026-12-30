@@ -12,8 +12,8 @@ export function ThemeToggleDemo() {
 
   return (
     <div
-      className={`mx-auto w-full max-w-[300px] rounded-[16px] border p-4 transition-colors duration-150 ${
-        dark ? "border-white/[0.12] bg-[#171717] text-[#EDEDED]" : "border-black/[0.08] bg-white text-[#171717]"
+      className={`mx-auto w-full max-w-[300px] rounded-[16px] p-4 transition-colors duration-150 ${
+        dark ? "bg-[#171717] text-[#EDEDED]" : "bg-white text-[#171717]"
       }`}
     >
       <div className="flex items-start justify-between">
