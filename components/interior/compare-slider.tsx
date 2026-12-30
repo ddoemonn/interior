@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 
-const FOLLOW = { stiffness: 1500, damping: 62, mass: 0.5 } as const;
+const REACH = { duration: 0.14, ease: "easeOut" } as const;
+const FOLLOW = { type: "spring", stiffness: 1500, damping: 62, mass: 0.5 } as const;
 const STRING = { stiffness: 560, damping: 25, mass: 0.5 } as const;
 const GRIP = { type: "spring", visualDuration: 0.16, bounce: 0.1 } as const;
 const INSTANT = { duration: 0 } as const;
@@ -13,6 +14,7 @@ const EDGE = 30;
 const LABEL = 96;
 
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
+type Drag = { from: number; x: number; y: number; hold: number; awayX: number; awayY: number };
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
 export type UseCompareSliderOptions = {
@@ -36,12 +38,11 @@ export function useCompareSlider({
   const root = useRef<HTMLDivElement>(null);
   const live = useRef(current);
   live.current = current;
-  const drag = useRef<{ from: number; offset: number } | null>(null);
+  const drag = useRef<Drag | null>(null);
 
-  const at = useSpring(current, FOLLOW);
+  const at = useMotionValue(current);
   const ends = useSpring(at, STRING);
-  const gripAt = useMotionValue(0.5);
-  const grip = useSpring(gripAt, FOLLOW);
+  const grip = useMotionValue(0.5);
 
   useBrowserLayout(() => {
     const node = root.current;
@@ -54,11 +55,15 @@ export function useCompareSlider({
   }, []);
 
   useEffect(() => {
+    if (held) return;
     if (reduced) {
       at.jump(current);
       ends.jump(current);
-    } else at.set(current);
-  }, [at, current, ends, reduced]);
+      return;
+    }
+    const run = animate(at, current, FOLLOW);
+    return () => run.stop();
+  }, [at, current, ends, held, reduced]);
 
   useEffect(() => {
     if (!held) return;
@@ -78,11 +83,21 @@ export function useCompareSlider({
     onValueChange?.(next);
   };
 
-  const follow = (event: PointerEvent<HTMLDivElement>, offset: number) => {
+  const place = (now: Drag) => {
     const box = root.current?.getBoundingClientRect();
     if (!box) return;
-    commit(((event.clientX - offset - box.left) / box.width) * 100);
-    if (!reduced) gripAt.set(clamp(event.clientY - box.top, EDGE, box.height - EDGE) / box.height);
+    const x = clamp(now.x - now.hold - box.left, 0, box.width);
+    const y = clamp(now.y - box.top, EDGE, box.height - EDGE);
+    at.set(((x - now.awayX) / box.width) * 100);
+    if (reduced) ends.jump(at.get());
+    else grip.set((y - now.awayY) / box.height);
+    commit((x / box.width) * 100);
+  };
+
+  const follow = (event: PointerEvent<HTMLDivElement>, now: Drag) => {
+    now.x = event.clientX;
+    now.y = event.clientY;
+    place(now);
   };
 
   const release = () => {
@@ -103,19 +118,34 @@ export function useCompareSlider({
       if (event.button !== 0 || event.ctrlKey) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
       const box = event.currentTarget.getBoundingClientRect();
-      const away = event.clientX - box.left - (live.current / 100) * box.width;
-      const offset = Math.abs(away) < 16 ? away : 0;
-      drag.current = { from: live.current, offset };
+      const x = event.clientX - box.left;
+      const y = clamp(event.clientY - box.top, EDGE, box.height - EDGE);
+      const away = x - (at.get() / 100) * box.width;
+      const onLine = Math.abs(away) < 16;
+      const awayX = onLine || reduced ? 0 : away;
+      const awayY = reduced ? 0 : y - grip.get() * box.height;
+      const now = { from: live.current, x: event.clientX, y: event.clientY, hold: onLine ? away : 0, awayX, awayY };
+      drag.current = now;
+      at.stop();
       setHeld(true);
-      follow(event, offset);
+      place(now);
+      if (awayX || awayY)
+        animate(1, 0, {
+          ...REACH,
+          onUpdate: (left) => {
+            now.awayX = awayX * left;
+            now.awayY = awayY * left;
+            if (drag.current === now) place(now);
+          },
+        });
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       if (!drag.current) return;
       if (event.buttons === 0) release();
-      else follow(event, drag.current.offset);
+      else follow(event, drag.current);
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
-      if (drag.current) follow(event, drag.current.offset);
+      if (drag.current) follow(event, drag.current);
       release();
     },
     onPointerCancel: release,

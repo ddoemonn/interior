@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import {
+  animate,
   motion,
   useMotionTemplate,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useSpring,
@@ -11,7 +13,8 @@ import {
   type MotionValue,
 } from "motion/react";
 
-const CARRIAGE = { stiffness: 620, damping: 27, mass: 0.45 } as const;
+const REACH = { duration: 0.14, ease: "easeOut" } as const;
+const CARRIAGE = { type: "spring", stiffness: 620, damping: 27, mass: 0.45 } as const;
 const TAIL = { stiffness: 520, damping: 22, mass: 0.4 } as const;
 const BAND = { stiffness: 420, damping: 17, mass: 0.5 } as const;
 const GRAB = { type: "spring", visualDuration: 0.16, bounce: 0 } as const;
@@ -24,6 +27,7 @@ const PULL = 0.05;
 
 export type RangeValue = readonly [number, number];
 type End = 0 | 1;
+type Drag = { end: End; x: number; hold: number; away: number; from: RangeValue };
 
 const plain = (value: number) => String(value);
 const tidy = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -65,14 +69,14 @@ export function useRangeSlider({
   const thumbs = useRef<(HTMLDivElement | null)[]>([null, null]);
   const live = useRef(current);
   live.current = current;
-  const drag = useRef<{ end: End; offset: number; from: RangeValue } | null>(null);
+  const drag = useRef<Drag | null>(null);
   const leader = useRef<End>(0);
 
   const part = (at: number) => Math.min(1, Math.max(0, (at - min) / span));
   const lowAt = part(current[0]);
   const highAt = part(current[1]);
-  const lowSpring = useSpring(lowAt, CARRIAGE);
-  const highSpring = useSpring(highAt, CARRIAGE);
+  const lowSpring = useMotionValue(lowAt);
+  const highSpring = useMotionValue(highAt);
 
   useEffect(() => {
     if (reduced) {
@@ -80,9 +84,12 @@ export function useRangeSlider({
       highSpring.jump(highAt);
       return;
     }
-    lowSpring.set(lowAt);
-    highSpring.set(highAt);
-  }, [highAt, highSpring, lowAt, lowSpring, reduced]);
+    const runs = [
+      held !== 0 && animate(lowSpring, lowAt, CARRIAGE),
+      held !== 1 && animate(highSpring, highAt, CARRIAGE),
+    ];
+    return () => runs.forEach((run) => run && run.stop());
+  }, [held, highAt, highSpring, lowAt, lowSpring, reduced]);
 
   const tension = useSpring(0, BAND);
   const low = useTransform(() => {
@@ -151,11 +158,18 @@ export function useRangeSlider({
   const centre = (end: End, width: number) =>
     thumbSize * (end + 0.5) + part(live.current[end]) * (width - thumbSize * 2);
 
-  const read = (clientX: number, end: End, offset: number) => {
+  const place = (now: Drag) => {
     const box = track.current?.getBoundingClientRect();
-    if (!box || box.width <= thumbSize * 2) return live.current[end];
-    const x = clientX - box.left - offset - thumbSize * (end + 0.5);
-    return min + (x / (box.width - thumbSize * 2)) * span;
+    if (!box || box.width <= thumbSize * 2) return;
+    const x = now.x - box.left - now.hold - thumbSize * (now.end + 0.5);
+    const to = min + (x / (box.width - thumbSize * 2)) * span;
+    if (!reduced) {
+      const free = now.end ? Math.min(max, Math.max(min + gap, to)) : Math.min(max - gap, Math.max(min, to));
+      const at = now.end ? highSpring : lowSpring;
+      at.set(part(free) - now.away / (box.width - thumbSize * 2));
+    }
+    strain(to);
+    setPushing(move(now.end, to));
   };
 
   const trackProps = {
@@ -169,14 +183,26 @@ export function useRangeSlider({
       const b = centre(1, box.width);
       const end: End = x < (a + b) / 2 ? 0 : 1;
       const from = end ? b : a;
-      const offset = Math.abs(x - from) <= thumbSize / 2 + 2 ? x - from : 0;
+      const onThumb = Math.abs(x - from) <= thumbSize / 2 + 2;
+      const away = onThumb || reduced ? 0 : x - from;
+      const now = { end, x: event.clientX, hold: onThumb ? x - from : 0, away, from: live.current };
       event.preventDefault();
       setKeyed(false);
       event.currentTarget.setPointerCapture?.(event.pointerId);
-      drag.current = { end, offset, from: live.current };
+      drag.current = now;
+      (end ? highSpring : lowSpring).stop();
       thumbs.current[end]?.focus({ preventScroll: true });
       setHeld(end);
-      if (!offset) move(end, read(event.clientX, end, 0));
+      if (onThumb) return;
+      place(now);
+      if (away)
+        animate(1, 0, {
+          ...REACH,
+          onUpdate: (left) => {
+            now.away = away * left;
+            if (drag.current === now) place(now);
+          },
+        });
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const now = drag.current;
@@ -185,13 +211,15 @@ export function useRangeSlider({
         release();
         return;
       }
-      const to = read(event.clientX, now.end, now.offset);
-      strain(to);
-      setPushing(move(now.end, to));
+      now.x = event.clientX;
+      place(now);
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
       const now = drag.current;
-      if (now) move(now.end, read(event.clientX, now.end, now.offset));
+      if (now) {
+        now.x = event.clientX;
+        place(now);
+      }
       release();
     },
     onPointerCancel: release,
