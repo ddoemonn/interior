@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   // without this, Next emits a relative og:image and no crawler can resolve it
   metadataBase: new URL(SITE),
   title: {
-    default: "Interior",
+    default: "Interior: Free React Micro-Interactions and Components",
     template: "%s · Interior",
   },
   description: SEO_DESCRIPTION,

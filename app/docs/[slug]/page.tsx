@@ -13,6 +13,7 @@ import { ProLink } from "@/components/docs/pro-link";
 import { componentReference } from "@/lib/component-reference";
 import { bleedDemos, demos } from "@/lib/demos";
 import { getCategoryOf, getEntry, readyEntries } from "@/lib/registry";
+import { pageCopy } from "@/lib/page-copy";
 import { GITHUB, MCP, SITE, SOCIAL_IMAGE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -29,8 +30,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const entry = getEntry(slug);
   if (!entry || entry.status !== "ready") return {};
-  const title = `React ${entry.name}`;
-  const description = `${entry.blurb}. Free React ${entry.name.toLowerCase()} component with TypeScript source, a live demo and shadcn CLI installation.`;
+  const copy = pageCopy[slug];
+  const title = copy?.title ?? `React ${entry.name}`;
+  const description = copy?.description ?? `${entry.blurb}. Free React ${entry.name.toLowerCase()} component with TypeScript source, a live demo and shadcn CLI installation.`;
   return {
     title,
     description,
@@ -67,6 +69,12 @@ export default async function SheetPage({
 
   const category = getCategoryOf(slug);
   const Demo = demos[slug];
+  const copy = pageCopy[slug];
+  const siblings = category?.entries.filter((other) => other.status === "ready") ?? [];
+  const place = siblings.findIndex((other) => other.slug === slug);
+  const related = copy
+    ? copy.related.flatMap((name) => getEntry(name) ?? [])
+    : [...siblings.slice(place + 1), ...siblings.slice(0, place)].slice(0, 4);
   // scoped to one folder so the build only traces that folder
   const source = await fs.readFile(
     path.join(process.cwd(), "components/interior", `${slug}.tsx`),
@@ -141,6 +149,17 @@ export default async function SheetPage({
       )}
 
       <Enter>
+      {copy ? (
+        <>
+          <H2>When to use it</H2>
+          <div className="grid max-w-[64ch] gap-3 text-[13.5px] leading-relaxed text-ink-2">
+            {copy.about.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+        </>
+      ) : null}
+
       <H2>Install</H2>
       <p className="mb-3 max-w-[58ch] text-[13.5px] leading-relaxed text-ink-2">
         One dependency. The component is copied into your project, so the file
@@ -181,6 +200,17 @@ export default async function SheetPage({
       <H2>Source</H2>
       <CodeBlock code={source} lang="tsx" filename={entry.src} />
 
+      {entry.notes?.length ? (
+        <>
+          <H2>Behaviour</H2>
+          <ul className="grid max-w-[64ch] gap-3 text-[13.5px] leading-relaxed text-ink-2">
+            {entry.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
       {entry.props && (
         <>
           <H2>Props</H2>
@@ -218,6 +248,22 @@ export default async function SheetPage({
           </div>
         </>
       )}
+
+      {related.length > 0 ? (
+        <>
+          <H2>Related</H2>
+          <ul className="grid gap-2.5 text-[13.5px] leading-relaxed text-ink-2">
+            {related.map((other) => (
+              <li key={other.slug}>
+                <Link href={`/docs/${other.slug}`} className="text-ink underline decoration-[var(--hairline)] underline-offset-[3px] hover:decoration-current">
+                  {other.name}
+                </Link>
+                : {other.blurb}.
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <UpdatesNote />
       </Enter>
