@@ -1,3 +1,4 @@
+import { fresh } from "./changelog";
 import { meta, type ComponentMeta, type Prop } from "./registry.meta";
 
 export type { Prop, ComponentMeta };
@@ -30,19 +31,6 @@ export type Category = {
 
 type Seed = [id: string, slug: string, name: string, blurb: string];
 
-/** Slugs added in the latest release; they carry a "New" badge in the menu and on their page. */
-const FRESH = new Set([
-  "segment-meter",
-  "spark-bars",
-  "quota-ring",
-  "spring-switch",
-  "reaction-bar",
-  "number-stepper",
-  "heat-cells",
-  "status-tag",
-  "shortcut-keys",
-]);
-
 const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
   [
     "01",
@@ -57,6 +45,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["01.7", "press-depth", "Press Depth", "The feeling that the press landed"],
       ["01.8", "reaction-bar", "Reaction Bar", "Counts roll and the order follows the vote"],
       ["01.9", "status-tag", "Status Tag", "The label changes tense in place"],
+      ["01.10", "theme-toggle", "Theme Toggle", "The moon slides in front of the sun"],
     ],
   ],
   [
@@ -72,6 +61,11 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["02.7", "spring-switch", "Spring Switch", "A switch you can drag, flick and let go"],
       ["02.8", "number-stepper", "Number Stepper", "Hold to run, and a wall you can feel"],
       ["02.9", "shortcut-keys", "Shortcut Keys", "Keycaps that go down when you press them"],
+      ["02.10", "checkbox", "Checkbox", "A tick drawn in one stroke, and taken back the same way"],
+      ["02.11", "radio-group", "Radio Group", "The surface closes down to the dot"],
+      ["02.12", "star-rating", "Star Rating", "Half stars, and a press the others feel"],
+      ["02.13", "range-slider", "Range Slider", "Two ends that push each other, never cross"],
+      ["02.14", "wheel-picker", "Wheel Picker", "Spin it, and it stops on a value"],
     ],
   ],
   [
@@ -83,6 +77,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["03.3", "load-more", "Load More", "Sentinel that loads before you hit the end"],
       ["03.4", "streaming-text", "Streaming Text", "Token by token with a caret"],
       ["03.5", "task-steps", "Task Steps", "The system narrates its work"],
+      ["03.6", "refresh-button", "Refresh Button", "Finishes its turn before it stops"],
     ],
   ],
   [
@@ -94,6 +89,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["04.3", "presence-avatars", "Presence Avatars", "Join and leave as a layout change"],
       ["04.4", "typing-indicator", "Typing Indicator", "Someone is writing"],
       ["04.5", "new-items-pill", "New Items Pill", "New content without stealing your scroll"],
+      ["04.6", "bell", "Bell", "Rings once when something lands, hushes when you look"],
     ],
   ],
   [
@@ -130,6 +126,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["07.3", "scroll-spy", "Scroll Spy", "The section you are actually in"],
       ["07.4", "snap-carousel", "Snap Carousel", "Momentum that lands on a slide"],
       ["07.5", "hide-on-scroll", "Hide on Scroll", "Toolbar yields to the content"],
+      ["07.6", "back-to-top", "Back to Top", "And back down to where you were"],
     ],
   ],
   [
@@ -155,6 +152,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["09.3", "reorder-list", "Reorder List", "The gap the siblings open is the drop target"],
       ["09.4", "long-press", "Long Press", "Intent confirmed by time, and cancelled by everything else"],
       ["09.5", "lightbox", "Lightbox", "Zoom that returns where it started"],
+      ["09.6", "compare-slider", "Compare Slider", "The line bends when you pull it"],
     ],
   ],
   [
@@ -165,6 +163,7 @@ const seeds: Array<[id: string, name: string, rows: Seed[]]> = [
       ["10.2", "logo-marquee", "Logo Marquee", "Stops when you look at it"],
       ["10.3", "blur-up-image", "Blur-up Image", "Placeholder resolves into the photo"],
       ["10.4", "show-more", "Show More", "Height animates, text does not reflow"],
+      ["10.5", "spoiler", "Spoiler", "Opens from where you touch it"],
     ],
   ],
 ];
@@ -181,7 +180,7 @@ export const categories: Category[] = seeds.map(([id, name, rows]) => ({
           name: entryName,
           blurb,
           status: "ready" as const,
-          isNew: FRESH.has(slug),
+          isNew: fresh.has(slug),
           src: `components/interior/${slug}.tsx`,
           export: m.export,
           usage: m.usage,

@@ -698,9 +698,9 @@ html:has(.landing-panel)::-webkit-scrollbar {
 /* the index list is opaque and only as tall as its rows, so the ring shows in the empty space under it and never behind the names */
 .docs-side .docs-nav-scroll {
   flex: 0 1 auto;
-  margin: 0 -16px;
-  padding-left: 16px;
-  padding-right: 16px;
+  margin: 0 -20px;
+  padding-left: 20px;
+  padding-right: 20px;
   background: var(--slab);
 }
 

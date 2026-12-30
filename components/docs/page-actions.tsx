@@ -48,10 +48,10 @@ export function PageActions({
   const prompt = `Read ${reference} and add the ${name} component from interior.dev to my project.`;
   const q = encodeURIComponent(prompt);
   const targets = [
-    { label: "ChatGPT", href: `https://chatgpt.com/?q=${q}` },
-    { label: "Claude", href: `https://claude.ai/new?q=${q}` },
-    { label: "Cursor", href: `https://cursor.com/link/prompt?text=${q}` },
-    { label: "v0", href: `https://v0.app/chat?q=${q}` },
+    { label: "ChatGPT", logo: "/logos/openai.svg", flip: true, href: `https://chatgpt.com/?q=${q}` },
+    { label: "Claude", logo: "/logos/claude.svg", flip: false, href: `https://claude.ai/new?q=${q}` },
+    { label: "Cursor", logo: "/logos/cursor.svg", flip: true, href: `https://cursor.com/link/prompt?text=${q}` },
+    { label: "v0", logo: "/logos/v0.svg", flip: true, href: `https://v0.app/chat?q=${q}` },
   ];
 
   useEffect(
@@ -274,7 +274,7 @@ export function PageActions({
 
             <Link role="menuitem" tabIndex={-1} href="/docs/ai" className={row} {...hover} onClick={() => setOpen(false)}>
               <PlugsConnectedIcon size={15} aria-hidden className="shrink-0 text-ink-3" />
-              <span className="flex-1">Connect your agent</span>
+              <span className="flex-1">Connect the MCP server</span>
             </Link>
 
             {targets.map((target) => (
@@ -288,6 +288,11 @@ export function PageActions({
               {...hover}
                 onClick={() => setOpen(false)}
               >
+                <span
+                  aria-hidden
+                  className={`size-[15px] shrink-0 bg-contain bg-center bg-no-repeat ${target.flip ? "dark:invert" : ""}`}
+                  style={{ backgroundImage: `url(${target.logo})` }}
+                />
                 <span className="flex-1">Open in {target.label}</span>
                 <ArrowUpRightIcon size={12} aria-hidden className="text-ink-3" />
               </a>

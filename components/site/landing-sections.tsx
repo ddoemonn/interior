@@ -119,6 +119,7 @@ export function LandingSections() {
           </p>
         </div>
         <div className="relative z-[1] flex items-center gap-5">
+          <Link href="/changelog" className="inline-flex min-h-11 items-center hover:text-ink">Changelog</Link>
           <a href={`${GITHUB}/blob/main/LICENSE`} className="inline-flex min-h-11 items-center hover:text-ink">MIT license</a>
           <a href="https://x.com/ozzyxs1a" target="_blank" rel="noreferrer" aria-label="Made with love by Ozzy" className="inline-flex min-h-11 items-center gap-1.5 hover:text-ink">
             Made with <PixelHeart /> by

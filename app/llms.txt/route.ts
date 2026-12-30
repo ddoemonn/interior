@@ -28,6 +28,7 @@ export function GET() {
     `- Install for any component: \`bun add motion\`, then copy the file from its docs page`,
     `- shadcn registry: \`bunx shadcn@latest add @interior/<name>\` — catalog at ${SITE}/r/registry.json`,
     `- MCP server, free and without a key: ${MCP} (setup: ${SITE}/docs/ai)`,
+    `- Changelog: ${SITE}/changelog (RSS: ${SITE}/changelog/rss.xml)`,
     "",
     sections,
     "",

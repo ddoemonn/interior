@@ -57,6 +57,17 @@ import { SegmentMeterDemo } from "./segment-meter-demo";
 import { SparkBarsDemo } from "./spark-bars-demo";
 import { QuotaRingDemo } from "./quota-ring-demo";
 import { SpringSwitchDemo } from "./spring-switch-demo";
+import { CheckboxDemo } from "./checkbox-demo";
+import { BellDemo } from "./bell-demo";
+import { ThemeToggleDemo } from "./theme-toggle-demo";
+import { RefreshButtonDemo } from "./refresh-button-demo";
+import { BackToTopDemo } from "./back-to-top-demo";
+import { CompareSliderDemo } from "./compare-slider-demo";
+import { SpoilerDemo } from "./spoiler-demo";
+import { RadioGroupDemo } from "./radio-group-demo";
+import { StarRatingDemo } from "./star-rating-demo";
+import { RangeSliderDemo } from "./range-slider-demo";
+import { WheelPickerDemo } from "./wheel-picker-demo";
 import { ReactionBarDemo } from "./reaction-bar-demo";
 import { NumberStepperDemo } from "./number-stepper-demo";
 import { HeatCellsDemo } from "./heat-cells-demo";
@@ -130,6 +141,17 @@ export const demos: Record<string, ComponentType> = {
   "spark-bars": SparkBarsDemo,
   "quota-ring": QuotaRingDemo,
   "spring-switch": SpringSwitchDemo,
+  checkbox: CheckboxDemo,
+  bell: BellDemo,
+  "theme-toggle": ThemeToggleDemo,
+  "refresh-button": RefreshButtonDemo,
+  "back-to-top": BackToTopDemo,
+  "compare-slider": CompareSliderDemo,
+  spoiler: SpoilerDemo,
+  "radio-group": RadioGroupDemo,
+  "star-rating": StarRatingDemo,
+  "range-slider": RangeSliderDemo,
+  "wheel-picker": WheelPickerDemo,
   "reaction-bar": ReactionBarDemo,
   "number-stepper": NumberStepperDemo,
   "heat-cells": HeatCellsDemo,

@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Enter } from "@/components/docs/enter";
 import { Preview } from "@/components/docs/preview";
@@ -12,7 +13,7 @@ import { ProLink } from "@/components/docs/pro-link";
 import { componentReference } from "@/lib/component-reference";
 import { bleedDemos, demos } from "@/lib/demos";
 import { getCategoryOf, getEntry, readyEntries } from "@/lib/registry";
-import { GITHUB, SITE, SOCIAL_IMAGE } from "@/lib/site";
+import { GITHUB, MCP, SITE, SOCIAL_IMAGE } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -152,6 +153,20 @@ export default async function SheetPage({
       </p>
       <CodeBlock
         code={`bunx shadcn@latest add @interior/${slug}`}
+        lang="bash"
+        filename="terminal"
+      />
+      <p className="mb-3 mt-5 max-w-[58ch] text-[13.5px] leading-relaxed text-ink-2">
+        Or let your agent do it. Connect the MCP server once, free and without
+        a key, then ask for {entry.name} by name. This is the line for Claude
+        Code,{" "}
+        <Link href="/docs/ai" className="text-ink underline decoration-[var(--hairline)] underline-offset-[3px] hover:decoration-current">
+          Codex, Cursor and the others are here
+        </Link>
+        .
+      </p>
+      <CodeBlock
+        code={`claude mcp add --transport http interior ${MCP}`}
         lang="bash"
         filename="terminal"
       />

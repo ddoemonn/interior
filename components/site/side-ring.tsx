@@ -28,7 +28,7 @@ export function SideRing() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+      className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
       style={{ opacity: shown ? 1 : 0, transform: shown ? "translateY(0)" : "translateY(28px)" }}
     >
       <Ring size={430} className="docs-ring absolute -bottom-[170px] -left-[130px] text-ink" />

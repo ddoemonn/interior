@@ -43,7 +43,7 @@ export default async function AiPage() {
   return (
     <div className="mx-auto max-w-[680px] px-6 py-12 sm:px-10">
       <header>
-        <h1 className="text-[27px] font-medium leading-[1.15] tracking-[-0.03em] text-ink">Use with AI</h1>
+        <h1 className="text-[27px] font-medium leading-[1.15] tracking-[-0.03em] text-ink">MCP server</h1>
         <p className="mt-3.5 text-[15px] leading-relaxed text-ink-2">
           Left alone, an agent writes the eighty percent version too. Connect it to interior.dev and it can find the finished component, read how it behaves and copy the file into your project.
         </p>
