@@ -39,8 +39,8 @@ const handAuthored: Record<string, ComponentMeta> = {
     ],
     notes: [
       "A segment's colour comes from where it sits on the track, not from the current value, so the meter reads like a level meter: green, then amber, then red.",
-      "Unfilled segments are hatched rather than empty. Solid means measured; hatched means still available.",
-      "A change fills outward from the previous level and drains back toward it, one segment after another, using transform and opacity only.",
+      "One edge moves along the track, so the level flows from where it was to where it is and can turn back halfway.",
+      "The figure and the colours follow the same edge. The number turns amber when the edge passes the mark, not before.",
       "It is a real meter for assistive tech: role, range, value and a sentence with the percentage.",
       "With reduced motion the segments change at once.",
     ],
@@ -369,7 +369,8 @@ const handAuthored: Record<string, ComponentMeta> = {
     notes: [
       "Levels are steps of one tone measured against the busiest day, and a day with nothing stays neutral, so the scale never invents activity.",
       "The readout above the grid is the legend: the total at rest, the day under the pointer otherwise.",
-      "Cells arrive once in a diagonal wave using a CSS transition with a per-cell delay; there is no animation loop and no per-cell script.",
+      "The weeks fill from left to right when the grid comes into view, and the total counts up with them.",
+      "Point at a day and the cells around it come forward while the rest step back. It follows the pointer between cells, so it glides instead of jumping.",
       "The grid takes focus as one stop and the arrow keys walk it a day or a week at a time; each cell announces its date and count.",
       "A scale from less to more sits under the grid so the colours can be read without hovering.",
     ],

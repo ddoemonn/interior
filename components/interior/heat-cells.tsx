@@ -1,10 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
-import { useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { animate, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 
 const ROWS = 7;
-const WAVE = 14;
+const CELL = 11;
+const PITCH = 14;
+const FILL = { duration: 0.95, ease: [0.3, 0, 0.3, 1] } as const;
+const GLIDE = { stiffness: 700, damping: 48, mass: 0.6 } as const;
+const RISE = { stiffness: 420, damping: 42 } as const;
+
+const near = (distance: number, reach: number) => Math.exp(-(distance * distance) / (2 * reach * reach));
 
 export type HeatDay = { label: string; value: number };
 
@@ -99,8 +105,6 @@ const TONE: Record<HeatTone, string> = {
   pink: "[--heat:#F02D92] dark:[--heat:#FF4BAB]",
 };
 
-const SHADE = [0, 0.26, 0.48, 0.72, 1, 1, 1, 1];
-
 const longest = (options: string[]) =>
   options.reduce((a, b) => (b.length > a.length ? b : a), "");
 
@@ -122,21 +126,87 @@ export function HeatCells({
   const reduced = useReducedMotion();
   const id = useId();
   const { cells, columns, active, total, setActive, grid } = useHeatCells({ data, levels });
-  const [arrived, setArrived] = useState(false);
+  const field = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLSpanElement>(null);
+  const seen = useInView(field, { once: true, amount: 0.4 });
+  const pointing = useRef(false);
+  const fill = useMotionValue(0);
+  const x = useSpring(0, GLIDE);
+  const y = useSpring(0, GLIDE);
+  const focus = useSpring(0, RISE);
 
-  const [settled, setSettled] = useState(false);
+  const paint = useCallback(() => {
+    const nodes = field.current?.children;
+    if (!nodes) return;
+    const front = fill.get() * (columns + ROWS * 0.5 + 2);
+    const on = focus.get();
+    let sum = 0;
+    for (const cell of cells) {
+      const node = nodes[cell.index] as HTMLElement | undefined;
+      const heat = node?.firstElementChild as HTMLElement | null | undefined;
+      if (!node || !heat) continue;
+      const here = Math.min(1, Math.max(0, (front - cell.column - cell.row * 0.5) / 2));
+      if (here >= 0.5) sum += cell.value;
+      const away = Math.hypot(cell.column + 0.5 - x.get(), cell.row + 0.5 - y.get());
+      heat.style.opacity = String(here * (cell.level / levels));
+      node.style.opacity = String(1 - on * 0.55 * (1 - near(away, 2.4)));
+      node.style.transform = `scale(${1 + on * (0.4 * near(away, 1.5) - 0.16)})`;
+    }
+    if (figure.current) figure.current.textContent = sum.toLocaleString("en-US");
+  }, [cells, columns, fill, focus, levels, x, y]);
+
+  useEffect(paint, [paint]);
+  useMotionValueEvent(fill, "change", paint);
+  useMotionValueEvent(focus, "change", paint);
+  useMotionValueEvent(x, "change", paint);
+  useMotionValueEvent(y, "change", paint);
 
   useEffect(() => {
-    setArrived(true);
-    const timer = setTimeout(() => setSettled(true), (columns + ROWS) * WAVE + 300);
-    return () => clearTimeout(timer);
-  }, [columns]);
+    if (reduced) {
+      fill.jump(1);
+      return;
+    }
+    if (!seen) return;
+    const run = animate(fill, 1, FILL);
+    return () => run.stop();
+  }, [fill, reduced, seen]);
+
+  const look = useCallback(
+    (column: number, row: number) => {
+      if (reduced) return;
+      if (focus.get() < 0.05) {
+        x.jump(column);
+        y.jump(row);
+      } else {
+        x.set(column);
+        y.set(row);
+      }
+      focus.set(1);
+    },
+    [focus, reduced, x, y],
+  );
+
+  const point = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const column = Math.min(columns - 0.01, Math.max(0, (event.clientX - box.left - 4) / PITCH));
+    const row = Math.min(ROWS - 0.01, Math.max(0, (event.clientY - box.top - 4) / PITCH));
+    const index = Math.floor(column) * ROWS + Math.floor(row);
+    if (index >= cells.length) return;
+    look(column, row);
+    pointing.current = index !== active;
+    setActive(index);
+  };
+
+  useEffect(() => {
+    if (active === null) focus.set(0);
+    else if (!pointing.current) look(Math.floor(active / ROWS) + 0.5, (active % ROWS) + 0.5);
+    pointing.current = false;
+  }, [active, focus, look]);
 
   const widestLabel = longest([label, ...cells.map((cell) => cell.label)]);
   const widestValue = longest([total, ...cells.map((cell) => cell.value)].map((n) => n.toLocaleString("en-US")));
 
   const day = active !== null ? cells[active] : null;
-  const scale = SHADE.map((_, i) => (i === 0 ? 0 : Math.min(1, i / levels)));
 
   return (
     <div className={`inline-block ${TONE[tone]} ${className}`}>
@@ -152,32 +222,34 @@ export function HeatCells({
             <span aria-hidden className="invisible col-start-1 row-start-1">
               {widestValue}
             </span>
-            <span className="col-start-1 row-start-1">
-              {(day ? day.value : total).toLocaleString("en-US")}
+            <span ref={figure} className={`col-start-1 row-start-1 ${day ? "invisible" : ""}`}>
+              0
             </span>
+            {day ? <span className="col-start-1 row-start-1">{day.value.toLocaleString("en-US")}</span> : null}
           </span>
           {unit ? ` ${unit}` : ""}
         </span>
       </div>
 
       <div
+        ref={field}
         role="listbox"
         aria-label={label}
         aria-activedescendant={day ? `${id}-${day.index}` : undefined}
         tabIndex={0}
         onKeyDown={grid.onKeyDown}
         onBlur={grid.onBlur}
+        onPointerMove={point}
+        onPointerDown={point}
         onPointerLeave={grid.onPointerLeave}
         className="grid grid-flow-col gap-[3px] -m-1 rounded-[6px] p-1 outline-none focus-visible:shadow-[0_0_0_2px_#0F6FFF]"
         style={{
-          gridTemplateRows: `repeat(${ROWS}, 11px)`,
-          gridTemplateColumns: `repeat(${columns}, 11px)`,
+          gridTemplateRows: `repeat(${ROWS}, ${CELL}px)`,
+          gridTemplateColumns: `repeat(${columns}, ${CELL}px)`,
         }}
       >
         {cells.map((cell) => {
           const on = cell.index === active;
-          const near =
-            day && !on && Math.abs(cell.column - day.column) <= 1 && Math.abs(cell.row - day.row) <= 1;
           return (
             <span
               key={cell.index}
@@ -185,22 +257,10 @@ export function HeatCells({
               role="option"
               aria-label={`${cell.label}: ${cell.value}${unit ? ` ${unit}` : ""}`}
               aria-selected={on}
-              onPointerEnter={() => setActive(cell.index)}
-              className={`relative block rounded-[3px] bg-neutral-900/[0.07] transition-[transform,opacity,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:bg-white/[0.07] ${
-                on ? "shadow-[0_0_0_1.5px_#171717] dark:shadow-[0_0_0_1.5px_#f5f5f5]" : ""
-              }`}
-              style={{
-                opacity: arrived ? 1 : 0,
-                transform: reduced ? undefined : !arrived ? "scale(0.4)" : on ? "scale(1.28)" : near ? "scale(1.1)" : "scale(1)",
-                transitionDelay:
-                  reduced || settled || active !== null ? "0ms" : `${(cell.column + cell.row) * WAVE}ms`,
-              }}
+              className="relative block rounded-[3px] bg-neutral-900/[0.07] dark:bg-white/[0.07]"
             >
-              <span
-                aria-hidden
-                className="absolute inset-0 rounded-[3px] bg-[var(--heat)]"
-                style={{ opacity: scale[cell.level] ?? 1 }}
-              />
+              <span aria-hidden className="absolute inset-0 rounded-[3px] bg-[var(--heat)]" style={{ opacity: 0 }} />
+              {on ? <span aria-hidden className="absolute inset-0 rounded-[3px] shadow-[inset_0_0_0_1.5px_#171717] dark:shadow-[inset_0_0_0_1.5px_#FFFFFF]" /> : null}
             </span>
           );
         })}
@@ -216,7 +276,7 @@ export function HeatCells({
           >
             <span
               className="absolute inset-0 rounded-[2px] bg-[var(--heat)]"
-              style={{ opacity: scale[i] }}
+              style={{ opacity: i / levels }}
             />
           </span>
         ))}

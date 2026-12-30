@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
 
-const STEP = 16;
-const COUNT = { stiffness: 150, damping: 24, mass: 1 } as const;
+const FLOW = { type: "spring", visualDuration: 0.38, bounce: 0 } as const;
+const CUT = 2;
 
 const plain = (value: number) => value.toLocaleString("en-US");
 
@@ -52,31 +52,6 @@ const INK: Record<MeterTone, string> = {
   over: "text-[#D11F2E] dark:text-[#FF2D2D]",
 };
 
-function Figure({
-  value,
-  format,
-  still,
-}: {
-  value: number;
-  format: (value: number) => string;
-  still: boolean;
-}) {
-  const node = useRef<HTMLSpanElement>(null);
-  const spring = useSpring(value, COUNT);
-
-  useEffect(() => {
-    if (still) spring.jump(value);
-    else spring.set(value);
-  }, [value, still, spring]);
-
-  useMotionValueEvent(spring, "change", (latest) => {
-    if (node.current) node.current.textContent = format(Math.round(latest));
-  });
-
-  const [first] = useState(() => format(value));
-  return <span ref={node}>{first}</span>;
-}
-
 export type SegmentMeterProps = UseSegmentMeterOptions & {
   label: string;
   unit?: string;
@@ -104,15 +79,37 @@ export function SegmentMeter({
     overAt,
   });
 
-  const [mounted, setMounted] = useState(false);
-  const shown = mounted ? filled : 0;
-  const [drawn, setDrawn] = useState(false);
+  const level = useMotionValue(0);
+  const amount = useMotionValue(value);
+  const figure = useRef<HTMLSpanElement>(null);
+  const [first] = useState(() => format(value));
+  const [passed, setPassed] = useState<MeterTone>(tone);
 
   useEffect(() => {
-    setMounted(true);
-    const timer = setTimeout(() => setDrawn(true), segments * STEP + 300);
-    return () => clearTimeout(timer);
-  }, [segments]);
+    if (reduced) {
+      level.jump(filled);
+      amount.jump(value);
+      return;
+    }
+    const runs = [animate(level, filled, FLOW), animate(amount, value, FLOW)];
+    return () => runs.forEach((run) => run.stop());
+  }, [amount, filled, level, reduced, value]);
+
+  useMotionValueEvent(amount, "change", (now) => {
+    if (figure.current) figure.current.textContent = format(Math.round(now));
+    const share = max > 0 ? now / max : 0;
+    setPassed(share > overAt ? "over" : share > warnAt ? "warn" : "good");
+  });
+
+  const clip = useTransform(level, (now) => {
+    const at = Math.min(segments, Math.max(0, now));
+    const whole = Math.floor(at);
+    const x = `(100% + 3px) * ${whole / segments} - 1.5px + ((100% + 3px) / ${segments} - 1.5px) * ${at - whole}`;
+    return `inset(0 calc(100% - (${x})) 0 0 round ${CUT}px)`;
+  });
+
+  const row = "grid h-[18px] gap-[3px]";
+  const columns = { gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` };
 
   return (
     <div className={`w-full ${className}`}>
@@ -121,8 +118,8 @@ export function SegmentMeter({
           {label}
         </span>
         <span className="text-[12.5px] tabular-nums text-neutral-500 dark:text-neutral-400">
-          <span className={`font-medium transition-colors duration-200 ${INK[tone]}`}>
-            <Figure value={value} format={format} still={Boolean(reduced)} />
+          <span ref={figure} className={`font-medium ${INK[passed]}`}>
+            {first}
           </span>
           {" / "}
           {format(max)}
@@ -137,29 +134,18 @@ export function SegmentMeter({
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={`${format(value)} of ${format(max)}${unit ? ` ${unit}` : ""}, ${Math.round(ratio * 100)} percent`}
-        className="grid h-[18px] gap-[3px]"
-        style={{ gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` }}
+        className="relative"
       >
-        {tones.map((segmentTone, i) => {
-          const on = i < shown;
-          const delay = reduced || drawn ? 0 : i * STEP;
-          return (
-            <span
-              key={i}
-              aria-hidden
-              className="relative overflow-hidden rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.1]"
-            >
-              <span
-                className={`absolute inset-0 origin-bottom rounded-[2px] ${reduced ? "transition-opacity" : "transition-[transform,opacity]"} duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${FILL[segmentTone]}`}
-                style={{
-                  transform: on ? "scaleY(1)" : "scaleY(0.2)",
-                  opacity: on ? 1 : 0,
-                  transitionDelay: `${delay}ms`,
-                }}
-              />
-            </span>
-          );
-        })}
+        <div aria-hidden className={row} style={columns}>
+          {tones.map((_, i) => (
+            <span key={i} className="rounded-[2px] bg-neutral-900/[0.08] dark:bg-white/[0.1]" />
+          ))}
+        </div>
+        <motion.div aria-hidden className={`absolute inset-0 ${row}`} style={{ ...columns, clipPath: clip }}>
+          {tones.map((segmentTone, i) => (
+            <span key={i} className={`rounded-[2px] ${FILL[segmentTone]}`} />
+          ))}
+        </motion.div>
       </div>
 
       <div aria-hidden className="relative mt-1.5 h-4 text-[10.5px] tabular-nums">
@@ -169,8 +155,8 @@ export function SegmentMeter({
         ].map((mark) => (
           <span
             key={mark.tone}
-            className={`absolute top-0 flex -translate-x-1/2 flex-col items-center gap-0.5 transition-opacity duration-300 ${
-              ratio >= mark.at ? `opacity-100 ${INK[mark.tone]}` : "text-neutral-400 opacity-70 dark:text-neutral-500"
+            className={`absolute top-0 flex -translate-x-1/2 flex-col items-center gap-0.5 ${
+              (mark.tone === "warn" ? passed !== "good" : passed === "over") ? `opacity-100 ${INK[mark.tone]}` : "text-neutral-400 opacity-70 dark:text-neutral-500"
             }`}
             style={{ left: `${mark.at * 100}%` }}
           >
