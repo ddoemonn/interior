@@ -114,6 +114,13 @@ export function Sidebar() {
         {!query && (
           <>
             <Link
+              href="/docs"
+              aria-current={pathname === "/docs" ? "page" : undefined}
+              className={`flex h-[32px] items-center rounded-[9px] px-2.5 text-[13px] hover:bg-well ${pathname === "/docs" ? "font-medium text-ink" : "text-ink-2 hover:text-ink"}`}
+            >
+              Introduction
+            </Link>
+            <Link
               href="/docs/ai"
               aria-current={slug === "ai" ? "page" : undefined}
               className={`flex h-[32px] items-center rounded-[9px] px-2.5 text-[13px] hover:bg-well ${slug === "ai" ? "font-medium text-ink" : "text-ink-2 hover:text-ink"}`}
