@@ -6,8 +6,12 @@ const note = (line: string) => process.stderr.write(`${line}\n`);
 type Sent = "ok" | "failed" | "off";
 
 const apiKey = () => process.env.RESEND_API_KEY ?? "";
-const segment = () => process.env.RESEND_SEGMENT_ID ?? "";
-const configured = () => Boolean(apiKey() && segment());
+const BLOG = new Set(["https://www.ozzyx.xyz", "https://ozzyx.xyz"]);
+
+export type List = "updates" | "blog";
+
+const segmentOf = (list: List) =>
+  (list === "blog" ? process.env.RESEND_BLOG_SEGMENT_ID : process.env.RESEND_SEGMENT_ID) ?? "";
 
 export function readEmail(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -15,9 +19,11 @@ export function readEmail(value: unknown): string | null {
   return email.length <= 254 && EMAIL.test(email) ? email : null;
 }
 
-export function sameSite(request: Request) {
+export function listFor(request: Request): List | null {
   const origin = request.headers.get("origin");
-  return origin !== null && URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
+  if (origin === null || !URL.canParse(origin)) return null;
+  if (BLOG.has(origin)) return "blog";
+  return new URL(origin).host === request.headers.get("host") ? "updates" : null;
 }
 
 function call(method: string, path: string, body?: unknown) {
@@ -29,14 +35,15 @@ function call(method: string, path: string, body?: unknown) {
   });
 }
 
-export async function join(email: string): Promise<Sent> {
-  if (!configured()) return DEV ? "ok" : "off";
+export async function join(email: string, list: List = "updates"): Promise<Sent> {
+  const segment = segmentOf(list);
+  if (!apiKey() || !segment) return DEV ? "ok" : "off";
   const path = `/contacts/${encodeURIComponent(email)}`;
   try {
-    const made = await call("POST", "/contacts", { email, unsubscribed: false, segments: [{ id: segment() }] });
+    const made = await call("POST", "/contacts", { email, unsubscribed: false, segments: [{ id: segment }] });
     if (made.ok) return "ok";
     const back = await call("PATCH", path, { unsubscribed: false });
-    const placed = back.ok ? await call("POST", `${path}/segments/${segment()}`) : back;
+    const placed = back.ok ? await call("POST", `${path}/segments/${segment}`) : back;
     if (placed.ok) return "ok";
     note(`[updates] contact failed: ${made.status}, ${back.status}, ${placed.status}`);
   } catch {
